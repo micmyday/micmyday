@@ -55,7 +55,7 @@ extension TranscriptionProviderKind {
         // is the only one where the words appear while the user is still
         // talking. The rest stream a finished recording back in pieces.
         case .appleSpeech, .openAI, .custom: return true
-        case .whisper, .parakeet, .nemotron, .gemini: return false
+        case .whisper, .parakeet, .nemotron, .cohere, .gemini: return false
         }
     }
 }

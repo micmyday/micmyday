@@ -55,7 +55,7 @@ struct EnginePane: View {
 
         SettingsCard(eyebrow: requirementEyebrow, anchor: "Engine account") {
             switch settings.provider {
-            case .whisper, .parakeet, .nemotron: WhisperModelPicker()
+            case .whisper, .parakeet, .nemotron, .cohere: WhisperModelPicker()
             case .openAI: OpenAIConnectSection()
             case .gemini: GeminiConnectSection()
             case .custom: CustomEndpointSection()
@@ -98,6 +98,13 @@ struct EnginePane: View {
                         symbol: "exclamationmark.triangle"
                     )
                 }
+                if let unsupported = unsupportedCohereLanguage {
+                    StatusLabel(
+                        text: "Cohere Transcribe does not support \(unsupported). Choose Whisper or Nemotron to transcribe this language.",
+                        tone: .warn,
+                        symbol: "exclamationmark.triangle"
+                    )
+                }
                 languageDescription(languageCaption)
             }
             .task(id: "\(settings.provider.rawValue)|\(settings.preferOnDevice)|\(languageAvailabilityRefresh)") {
@@ -128,8 +135,9 @@ struct EnginePane: View {
             }
         }
 
-        // Parakeet takes no contextual strings either, so the same rule applies.
-        if settings.provider != .parakeet, settings.provider != .nemotron {
+        // Parakeet takes no contextual strings either, so the same rule
+        // applies; nor do Nemotron and Cohere Transcribe.
+        if settings.provider != .parakeet, settings.provider != .nemotron, settings.provider != .cohere {
             SettingsCard(
                 eyebrow: "Vocabulary",
                 caption: "Add words or phrases you want the transcription engine to recognise more accurately."
@@ -266,14 +274,33 @@ struct EnginePane: View {
     }
 
     private var selectableLanguages: [SpokenLanguage] {
+        if settings.provider == .cohere {
+            // Offering a language the model was never trained on would be
+            // offering a transcript in some other language.
+            return SpokenLanguageCatalog.all.filter {
+                $0.id.isEmpty || SpokenLanguageCatalog.cohereLanguageCodes.contains($0.id)
+            }
+        }
         guard settings.provider == .appleSpeech else { return SpokenLanguageCatalog.all }
         return appleLanguagesAreLoading ? [SpokenLanguageCatalog.automatic] : appleSupportedLanguages
+    }
+
+    /// The chosen language's name when Cohere Transcribe cannot transcribe
+    /// it, nil when it can, when the choice is automatic, or when another
+    /// engine is selected.
+    private var unsupportedCohereLanguage: String? {
+        guard settings.provider == .cohere else { return nil }
+        let code = settings.selectedLanguage.id
+        guard !code.isEmpty, !SpokenLanguageCatalog.cohereLanguageCodes.contains(code) else { return nil }
+        return settings.selectedLanguage.name
     }
 
     private var languageCaption: String {
         switch settings.provider {
         case .appleSpeech:
             return "Apple Speech cannot detect the language. Automatic means whatever your Mac is set to, so if you dictate in another language, name it here."
+        case .cohere:
+            return "Cohere Transcribe supports 14 languages. Automatic lets it detect which one you are speaking. Naming the language helps when a recording is short."
         default:
             return "Automatic lets the engine detect the language, which works well for most people. Naming it helps when a recording is short or mixes languages."
         }
@@ -285,7 +312,7 @@ struct EnginePane: View {
 
     private var requirementEyebrow: String {
         switch settings.provider {
-        case .whisper, .parakeet, .nemotron: return "Models"
+        case .whisper, .parakeet, .nemotron, .cohere: return "Models"
         case .openAI, .gemini: return "Account"
         case .custom: return "Your server"
         case .appleSpeech: return "Options"

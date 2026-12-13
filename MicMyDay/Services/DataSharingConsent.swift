@@ -17,7 +17,7 @@ struct DataSharingRequest: Equatable {
 
     static func transcription(_ configuration: TranscriptionConfiguration) throws -> Self? {
         switch configuration.provider {
-        case .whisper, .parakeet, .nemotron: return nil
+        case .whisper, .parakeet, .nemotron, .cohere: return nil
         case .appleSpeech:
             return configuration.preferOnDevice ? nil : Self(recipient: "Apple Speech", content: .audio)
         case .gemini:

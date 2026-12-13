@@ -1,7 +1,8 @@
 import Foundation
 import OSLog
 
-/// Downloads and stores whisper.cpp GGML models under Application Support.
+/// Downloads and stores the local speech models under Application Support:
+/// GGML files for whisper.cpp, and the Core ML directories FluidAudio fetches.
 @MainActor
 final class WhisperModelManager: NSObject, ObservableObject {
     static let shared = WhisperModelManager()
@@ -43,13 +44,45 @@ final class WhisperModelManager: NSObject, ObservableObject {
     }
 
     nonisolated static func isInstalled(modelID: String) -> Bool {
-        if WhisperModelCatalog.model(withID: modelID)?.engine == .nemotron {
+        if let engine = WhisperModelCatalog.model(withID: modelID)?.engine, engine.isCoreMLPackage {
             // A directory of Core ML bundles, ready only once its one-time
             // compile has run; the engine keeps that record.
-            return NemotronEngine.isReady(modelID)
+            return packageIsReady(modelID, engine: engine)
         }
         guard let url = localURL(forModelID: modelID) else { return false }
         return FileManager.default.fileExists(atPath: url.path)
+    }
+
+    // The Core ML engines each keep their own download, readiness record and
+    // clean-up. These three are the only places that know which is which, so
+    // the bookkeeping below is written once for both.
+
+    nonisolated private static func packageIsReady(_ modelID: String, engine: LocalModelEngine) -> Bool {
+        switch engine {
+        case .nemotron: return NemotronEngine.isReady(modelID)
+        case .cohere: return CohereEngine.isReady
+        case .whisper, .parakeet: return false
+        }
+    }
+
+    private static func packageDownloadAndPrepare(
+        _ modelID: String,
+        engine: LocalModelEngine,
+        progress: @escaping @MainActor (Double) -> Void
+    ) async throws {
+        switch engine {
+        case .nemotron: try await NemotronEngine.downloadAndPrepare(modelID: modelID, progress: progress)
+        case .cohere: try await CohereEngine.downloadAndPrepare(progress: progress)
+        case .whisper, .parakeet: break
+        }
+    }
+
+    private static func packageDelete(_ modelID: String, engine: LocalModelEngine) async {
+        switch engine {
+        case .nemotron: NemotronEngine.delete(modelID)
+        case .cohere: await CohereEngine.delete()
+        case .whisper, .parakeet: break
+        }
     }
 
     override private init() {
@@ -67,31 +100,32 @@ final class WhisperModelManager: NSObject, ObservableObject {
 
     func download(_ model: WhisperModel) {
         guard tasksByModelID[model.id] == nil, !installedModelIDs.contains(model.id) else { return }
-        if model.engine == .nemotron {
-            guard nemotronDownloadTask == nil else { return }
+        if model.engine.isCoreMLPackage {
+            let engine = model.engine
+            guard packageDownloads[engine] == nil else { return }
             lastError = nil
             downloadProgress[model.id] = 0
             // Every callback and cleanup below checks this attempt is still
             // the current one, so a cancelled attempt's tail cannot wipe the
             // progress or the handle of the attempt started after it.
-            nemotronDownloadAttempt += 1
-            let attempt = nemotronDownloadAttempt
+            let attempt = (packageAttempts[engine] ?? 0) + 1
+            packageAttempts[engine] = attempt
             let task = Task { [weak self] in
                 do {
-                    try await NemotronEngine.downloadAndPrepare(modelID: model.id) { fraction in
-                        guard let self, self.nemotronDownloadAttempt == attempt else { return }
+                    try await Self.packageDownloadAndPrepare(model.id, engine: engine) { fraction in
+                        guard let self, self.packageAttempts[engine] == attempt else { return }
                         self.downloadProgress[model.id] = fraction
                     }
                     guard let self else { return }
                     // A run that finished after being superseded still owns
                     // its handle and its progress row; only the state that
                     // belongs to the current attempt is fenced.
-                    if self.nemotronDownloadAttempt == attempt {
+                    if self.packageAttempts[engine] == attempt {
                         self.refreshInstalledModels()
                     }
-                    if self.nemotronDownloadTask?.attempt == attempt {
+                    if self.packageDownloads[engine]?.attempt == attempt {
                         self.downloadProgress[model.id] = nil
-                        self.nemotronDownloadTask = nil
+                        self.packageDownloads[engine] = nil
                     }
                 } catch {
                     // A cancellation arrives in two spellings, the Swift one
@@ -100,7 +134,7 @@ final class WhisperModelManager: NSObject, ObservableObject {
                         || (error as? URLError)?.code == .cancelled
                         || Task.isCancelled
                     guard let self else { return }
-                    if self.nemotronDownloadAttempt == attempt, !cancelled {
+                    if self.packageAttempts[engine] == attempt, !cancelled {
                         self.lastError = "The model could not be downloaded: \(error.localizedDescription)"
                     }
                     // Only this attempt's own tail releases the handle and
@@ -110,18 +144,19 @@ final class WhisperModelManager: NSObject, ObservableObject {
                     // lingering progress row is deliberate — it is what shows
                     // a cancelled download still winding down instead of a
                     // Get button that silently swallows the click.
-                    if self.nemotronDownloadTask?.attempt == attempt {
+                    if self.packageDownloads[engine]?.attempt == attempt {
                         self.downloadProgress[model.id] = nil
-                        self.nemotronDownloadTask = nil
+                        self.packageDownloads[engine] = nil
                     }
                     // Cleanup after cancellation, once nothing newer owns the
                     // directory and no prepared model stands.
-                    if cancelled, self.nemotronDownloadTask == nil, !NemotronEngine.isReady(model.id) {
-                        NemotronEngine.delete(model.id)
+                    if cancelled, self.packageDownloads[engine] == nil,
+                       !Self.packageIsReady(model.id, engine: engine) {
+                        await Self.packageDelete(model.id, engine: engine)
                     }
                 }
             }
-            nemotronDownloadTask = (attempt, task)
+            packageDownloads[engine] = (attempt, task)
             return
         }
         lastError = nil
@@ -135,14 +170,14 @@ final class WhisperModelManager: NSObject, ObservableObject {
 
     func cancelDownload(_ modelID: String) {
         lastError = nil
-        if WhisperModelCatalog.model(withID: modelID)?.engine == .nemotron {
-            nemotronDownloadAttempt += 1
+        if let engine = WhisperModelCatalog.model(withID: modelID)?.engine, engine.isCoreMLPackage {
+            packageAttempts[engine, default: 0] += 1
             // Cancelled but not released: the handle and the progress row
             // fall only when the task's own tail runs, which is what holds a
             // retry off the directory until the cancelled download has
             // stopped writing — and what keeps the row visibly busy instead
             // of showing a Get button that would swallow the click.
-            nemotronDownloadTask?.task.cancel()
+            packageDownloads[engine]?.task.cancel()
             return
         }
         tasksByModelID[modelID]?.cancel()
@@ -150,26 +185,39 @@ final class WhisperModelManager: NSObject, ObservableObject {
         downloadProgress[modelID] = nil
     }
 
-    /// The one in-flight Nemotron download-and-prepare, so a second click
-    /// cannot start a competing copy of a multi-hundred-megabyte fetch. The
-    /// handle stays until its task's own tail clears it, even after a
-    /// cancel: a retry that started while the cancelled attempt's download
-    /// callbacks were still writing shared the very directory the tail was
-    /// about to delete.
-    private var nemotronDownloadTask: (attempt: Int, task: Task<Void, Never>)?
-    /// Which attempt owns the handle above; see `download`.
-    private var nemotronDownloadAttempt = 0
+    /// The one in-flight download-and-prepare of each Core ML engine, so a
+    /// second click cannot start a competing copy of a multi-hundred-megabyte
+    /// fetch. One per engine rather than per model, because Nemotron's two
+    /// builds share a directory. The handle stays until its task's own tail
+    /// clears it, even after a cancel: a retry that started while the
+    /// cancelled attempt's download callbacks were still writing shared the
+    /// very directory the tail was about to delete.
+    private var packageDownloads: [LocalModelEngine: (attempt: Int, task: Task<Void, Never>)] = [:]
+    /// Which attempt owns each handle above; see `download`.
+    private var packageAttempts: [LocalModelEngine: Int] = [:]
 
     func delete(_ modelID: String) {
         // Deleting the file out from under an in-flight load leaves the
         // engine warmed for a model that no longer exists; the invariant
         // belongs here, not only in the row's enablement logic.
         guard loadingModelID != modelID else { return }
-        if WhisperModelCatalog.model(withID: modelID)?.engine == .nemotron {
+        if let engine = WhisperModelCatalog.model(withID: modelID)?.engine, engine.isCoreMLPackage {
             lastError = nil
-            NemotronEngine.delete(modelID)
-            refreshInstalledModels()
             if readyModelID == modelID { readyModelID = nil }
+            switch engine {
+            case .nemotron:
+                NemotronEngine.delete(modelID)
+                refreshInstalledModels()
+            case .cohere:
+                // Its loaded models are let go before the files are, which
+                // takes a hop to the store that holds them.
+                Task { [weak self] in
+                    await CohereEngine.delete()
+                    self?.refreshInstalledModels()
+                }
+            case .whisper, .parakeet:
+                break
+            }
             return
         }
         guard let url = Self.localURL(forModelID: modelID) else { return }
@@ -188,9 +236,13 @@ final class WhisperModelManager: NSObject, ObservableObject {
     /// repeatedly; a model that is already ready or loading is not reloaded.
     func preloadSelectedModel(id: String) {
         guard readyModelID != id, loadingModelID != id else { return }
-        // The Core ML engine was compiled at download time and its managers
-        // are created per dictation; there is nothing here to warm.
+        // Nemotron was compiled at download time and its managers are
+        // created per dictation; there is nothing here to warm.
         guard WhisperModelCatalog.model(withID: id)?.engine != .nemotron else { return }
+        if WhisperModelCatalog.model(withID: id)?.engine == .cohere {
+            preloadCohere(id: id)
+            return
+        }
         guard
             let model = WhisperModelCatalog.model(withID: id),
             let url = Self.localURL(forModelID: id),
@@ -214,6 +266,38 @@ final class WhisperModelManager: NSObject, ObservableObject {
                 // flight. A superseded model finishing late used to overwrite
                 // the cleared error, leaving a "could not be loaded" warning
                 // on screen next to a model that had gone Ready.
+                guard loadingModelID == id else { return }
+                loadingModelID = nil
+                lastError = "The model could not be loaded: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    /// Lets go of Cohere's loaded models once another engine is chosen. They
+    /// are kept between dictations so that each one starts at once, which is
+    /// no reason to keep them for an engine nobody is dictating with.
+    func releaseCohereUnlessSelected(_ provider: TranscriptionProviderKind) {
+        guard provider != .cohere else { return }
+        // In step with the store: a row that says Ready must be loaded.
+        if readyModelID == CohereEngine.modelID { readyModelID = nil }
+        Task { await CohereModelStore.shared.unload() }
+    }
+
+    /// Cohere's models are loaded once and kept, so a launch has the same
+    /// loading and ready states to show as a GGML model does.
+    private func preloadCohere(id: String) {
+        guard CohereEngine.isReady else { return }
+        loadingModelID = id
+        lastError = nil
+        if readyModelID != id { readyModelID = nil }
+        Task {
+            do {
+                try await CohereEngine.preload()
+                if loadingModelID == id {
+                    loadingModelID = nil
+                    readyModelID = id
+                }
+            } catch {
                 guard loadingModelID == id else { return }
                 loadingModelID = nil
                 lastError = "The model could not be loaded: \(error.localizedDescription)"

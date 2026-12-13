@@ -47,6 +47,12 @@ struct EngineChapter: View {
                         facts: ["Free", "Offline", "Live"]
                     ),
                     EngineOption(
+                        provider: .cohere,
+                        name: "Cohere Transcribe",
+                        tag: nil,
+                        facts: ["Free", "Offline", "14 languages"]
+                    ),
+                    EngineOption(
                         provider: .appleSpeech,
                         name: "Apple Speech",
                         tag: nil,

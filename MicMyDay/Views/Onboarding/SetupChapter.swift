@@ -10,7 +10,7 @@ struct SetupChapter: View {
             ChapterHeading(title: heading, lede: lede)
 
             switch settings.provider {
-            case .whisper, .parakeet, .nemotron: WhisperModelPicker()
+            case .whisper, .parakeet, .nemotron, .cohere: WhisperModelPicker()
             case .openAI: OpenAIConnectSection()
             case .gemini: GeminiConnectSection()
             case .custom: CustomEndpointSection()
@@ -21,7 +21,7 @@ struct SetupChapter: View {
 
     private var heading: String {
         switch settings.provider {
-        case .whisper, .parakeet, .nemotron: return "Choose a transcription model"
+        case .whisper, .parakeet, .nemotron, .cohere: return "Choose a transcription model"
         case .openAI, .gemini: return "Connect \(settings.provider.title)"
         case .custom: return "Connect your server"
         case .appleSpeech: return "Set up Apple Speech"
@@ -30,7 +30,7 @@ struct SetupChapter: View {
 
     private var lede: String {
         switch settings.provider {
-        case .whisper, .parakeet, .nemotron:
+        case .whisper, .parakeet, .nemotron, .cohere:
             return "Download a model to transcribe privately on your Mac, even offline."
         case .openAI, .gemini:
             return "Paste an API key from your chosen provider. It is stored securely in your Mac's Keychain."
@@ -263,6 +263,7 @@ private struct BeaconModelRow: View {
         case .whisper: provider = .whisper
         case .parakeet: provider = .parakeet
         case .nemotron: provider = .nemotron
+        case .cohere: provider = .cohere
         }
         return EngineCatalog.assessment(for: provider, modelID: model.id)
     }

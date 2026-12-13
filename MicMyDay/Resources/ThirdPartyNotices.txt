@@ -82,5 +82,20 @@ that only Moondream's own software uses, and quantizes the weights to 8 bits.
 MicMyDay does not train these weights. The script that made the file is
 published beside it. No endorsement by Moondream or NVIDIA is implied.
 
+Downloaded Cohere Transcribe model
+
+Cohere Transcribe 2.0 Nano by Cohere
+Original model: https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano
+Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+MicMyDay downloads the Core ML conversion supplied by FluidInference:
+https://huggingface.co/FluidInference/cohere-transcribe-2.0-nano-coreml
+It converts the original model format and quantizes the encoder's weights to
+8 bits. MicMyDay does not train or further modify these downloaded weights.
+The model is run by the FluidAudio package, also by FluidInference and also
+under the Apache License, Version 2.0: https://github.com/FluidInference/FluidAudio
+No endorsement by Cohere or FluidInference is implied.
+
 Model weights are downloaded on request, not bundled executable plug-ins.
 All trademarks belong to their respective owners.

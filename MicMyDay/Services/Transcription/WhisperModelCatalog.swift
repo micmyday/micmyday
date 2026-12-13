@@ -10,6 +10,16 @@ enum LocalModelEngine: String {
     /// bundles rather than a single GGML file, so every file-shaped code
     /// path branches on this.
     case nemotron
+    /// Cohere Transcribe, also Core ML bundles run by FluidAudio, and like
+    /// Nemotron a directory the package downloads rather than one file. Unlike
+    /// Nemotron it transcribes a finished recording.
+    case cohere
+
+    /// Whether the model is a directory of Core ML bundles that the
+    /// FluidAudio package fetches and that has to be loaded once before it
+    /// counts as installed, rather than a single GGML file MicMyDay downloads
+    /// itself.
+    var isCoreMLPackage: Bool { self == .nemotron || self == .cohere }
 }
 
 /// A downloadable GGML speech model hosted on Hugging Face.
@@ -37,6 +47,9 @@ struct WhisperModel: Identifiable, Equatable {
             // own file set. This is the model's page, for anything that
             // wants a link.
             return URL(string: "https://huggingface.co/FluidInference/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b-CoreML")!
+        case .cohere:
+            // The same: the package fetches the files, this is their page.
+            return URL(string: "https://huggingface.co/FluidInference/cohere-transcribe-2.0-nano-coreml")!
         }
     }
 
@@ -126,6 +139,12 @@ enum WhisperModelCatalog {
             id: NemotronEngine.steadyModelID, displayName: "Live, steadier",
             approximateSizeMB: 672, englishOnly: false, engine: .nemotron,
             note: "100+ languages. Preview words about two seconds later. Processes Chinese and Japanese more efficiently, with similar accuracy to Live.",
+            isRecommended: true
+        ),
+        WhisperModel(
+            id: CohereEngine.modelID, displayName: "Transcribe 2 Nano",
+            approximateSizeMB: 528, englishOnly: false, engine: .cohere,
+            note: "14 languages, including Chinese, Japanese, Korean, Vietnamese and Arabic. Fast and accurate, in a download about the size of Parakeet’s.",
             isRecommended: true
         ),
         WhisperModel(

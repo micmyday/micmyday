@@ -101,11 +101,11 @@ final class WhisperCppEngine: @unchecked Sendable {
                                 modelPath: modelPath,
                                 cancellation: cancellation
                             ))
-                        case .nemotron:
-                            // Routed to NemotronEngine before this engine is
+                        case .nemotron, .cohere:
+                            // Routed to their own engines before this one is
                             // ever asked; reaching here is a dispatch bug.
                             throw TranscriptionError.invalidConfiguration(
-                                "The streaming model does not run on this engine.")
+                                "This model does not run on this engine.")
                         }
                     }
                 } catch {
@@ -131,9 +131,9 @@ final class WhisperCppEngine: @unchecked Sendable {
                         _ = try runWhisper(samples: warmupSamples, modelPath: modelPath, language: "en", prompt: "")
                     case .parakeet:
                         _ = try runParakeet(samples: warmupSamples, modelPath: modelPath)
-                    case .nemotron:
+                    case .nemotron, .cohere:
                         throw TranscriptionError.invalidConfiguration(
-                            "The streaming model does not run on this engine.")
+                            "This model does not run on this engine.")
                     }
                     continuation.resume()
                 } catch {
@@ -171,7 +171,7 @@ final class WhisperCppEngine: @unchecked Sendable {
         case .whisper: whisper_free(context)
         case .parakeet: parakeet_free(context)
         // Never loaded here, so never freed here.
-        case .nemotron: break
+        case .nemotron, .cohere: break
         }
         self.context = nil
         contextModelPath = nil
@@ -304,9 +304,9 @@ final class WhisperCppEngine: @unchecked Sendable {
             var contextParams = parakeet_context_default_params()
             contextParams.use_gpu = true
             loaded = parakeet_init_from_file_with_params(modelPath, contextParams)
-        case .nemotron:
+        case .nemotron, .cohere:
             throw TranscriptionError.invalidConfiguration(
-                "The streaming model does not run on this engine.")
+                "This model does not run on this engine.")
         }
         guard let loaded else {
             throw TranscriptionError.localInferenceFailed("The local model could not be loaded. Re-download it in Settings.")

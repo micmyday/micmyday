@@ -781,6 +781,7 @@ final class AppState: ObservableObject {
         settings.$provider
             .combineLatest(settings.$whisperModelID)
             .sink { provider, modelID in
+                WhisperModelManager.shared.releaseCohereUnlessSelected(provider)
                 guard provider.isLocalModel else { return }
                 WhisperModelManager.shared.preloadSelectedModel(id: modelID)
             }
@@ -998,7 +999,7 @@ final class AppState: ObservableObject {
             // Its one requirement is the speech permission, and that is
             // already part of `permissionIssues`.
             return true
-        case .whisper, .parakeet, .nemotron:
+        case .whisper, .parakeet, .nemotron, .cohere:
             return WhisperModelManager.isInstalled(modelID: settings.whisperModelID)
         case .openAI, .gemini:
             let configuration = settings.transcriptionConfiguration()

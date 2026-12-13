@@ -51,7 +51,19 @@ enum TranscriptionService {
                 ),
                 model: "apple-speech", name: "Apple Speech", where: "This Mac"
             )
-        case .whisper, .parakeet, .nemotron:
+        case .whisper, .parakeet, .nemotron, .cohere:
+            if WhisperModelCatalog.model(withID: configuration.model)?.engine == .cohere {
+                return measured(
+                    try await CohereEngine.transcribe(
+                        fileURL: audioURL,
+                        language: configuration.language
+                    ),
+                    model: configuration.model,
+                    name: WhisperModelCatalog.model(withID: configuration.model)?.displayName
+                        ?? configuration.model,
+                    where: "This Mac"
+                )
+            }
             if WhisperModelCatalog.model(withID: configuration.model)?.engine == .nemotron {
                 return measured(
                     try await NemotronEngine.batchTranscribe(

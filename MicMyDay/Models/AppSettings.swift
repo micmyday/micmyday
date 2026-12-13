@@ -15,6 +15,7 @@ enum TranscriptionProviderKind: String, CaseIterable, Identifiable {
     case whisper = "localWhisper"
     case parakeet
     case nemotron
+    case cohere
     case openAI
     case gemini
     case custom
@@ -27,6 +28,7 @@ enum TranscriptionProviderKind: String, CaseIterable, Identifiable {
         case .whisper: return "Whisper"
         case .parakeet: return "Parakeet"
         case .nemotron: return "Nemotron"
+        case .cohere: return "Cohere Transcribe"
         case .openAI: return "OpenAI API"
         case .gemini: return "Gemini API"
         case .custom: return "Custom"
@@ -41,7 +43,7 @@ enum TranscriptionProviderKind: String, CaseIterable, Identifiable {
         switch self {
         case .openAI: return "https://api.openai.com/v1"
         case .gemini: return GeminiAPI.baseURL
-        case .appleSpeech, .whisper, .parakeet, .nemotron, .custom: return nil
+        case .appleSpeech, .whisper, .parakeet, .nemotron, .cohere, .custom: return nil
         }
     }
 
@@ -50,11 +52,11 @@ enum TranscriptionProviderKind: String, CaseIterable, Identifiable {
         switch self {
         case .openAI: return "gpt-transcribe"
         case .gemini: return GeminiModelCatalog.defaultModelID
-        case .appleSpeech, .whisper, .parakeet, .nemotron, .custom: return nil
+        case .appleSpeech, .whisper, .parakeet, .nemotron, .cohere, .custom: return nil
         }
     }
 
-    /// The three engines that run on this Mac, and which one a provider means.
+    /// The engines that run on this Mac, and which one a provider means.
     /// Most code that used to ask "is this localWhisper" meant one or the
     /// other of these, and the two questions had been the same question.
     var localEngine: LocalModelEngine? {
@@ -62,6 +64,7 @@ enum TranscriptionProviderKind: String, CaseIterable, Identifiable {
         case .whisper: return .whisper
         case .parakeet: return .parakeet
         case .nemotron: return .nemotron
+        case .cohere: return .cohere
         default: return nil
         }
     }
@@ -72,7 +75,7 @@ enum TranscriptionProviderKind: String, CaseIterable, Identifiable {
     var requiresAPIKey: Bool {
         switch self {
         case .openAI, .gemini: return true
-        case .appleSpeech, .whisper, .parakeet, .nemotron, .custom: return false
+        case .appleSpeech, .whisper, .parakeet, .nemotron, .cohere, .custom: return false
         }
     }
 }
@@ -950,6 +953,7 @@ final class SettingsStore: ObservableObject {
             case .whisper: break
             case .parakeet: loadedProvider = .parakeet
             case .nemotron: loadedProvider = .nemotron
+            case .cohere: loadedProvider = .cohere
             }
         }
         provider = loadedProvider
@@ -1298,7 +1302,7 @@ final class SettingsStore: ObservableObject {
                 prompt: prompt,
                 preferOnDevice: preferOnDevice
             )
-        case .whisper, .parakeet, .nemotron:
+        case .whisper, .parakeet, .nemotron, .cohere:
             return TranscriptionConfiguration(
                 provider: provider,
                 baseURL: "",

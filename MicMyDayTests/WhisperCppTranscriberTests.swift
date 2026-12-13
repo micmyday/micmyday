@@ -6,9 +6,9 @@ final class WhisperCppTranscriberTests: XCTestCase {
     func testCatalogContainsDefaultModel() {
         XCTAssertNotNil(WhisperModelCatalog.model(withID: WhisperModelCatalog.defaultModelID))
         for model in WhisperModelCatalog.models {
-            // The Core ML model is fetched by its own package, not by file
-            // name; its URL is the model's page rather than a download.
-            guard model.engine != .nemotron else { continue }
+            // The Core ML models are fetched by their own package, not by
+            // file name; their URL is the model's page rather than a download.
+            guard !model.engine.isCoreMLPackage else { continue }
             XCTAssertTrue(model.downloadURL.absoluteString.hasSuffix("\(model.fileName)"))
         }
     }

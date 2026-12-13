@@ -282,7 +282,7 @@ struct OnboardingView: View {
 
     private var setupLabel: String {
         switch settings.provider {
-        case .whisper, .parakeet, .nemotron: return "Model"
+        case .whisper, .parakeet, .nemotron, .cohere: return "Model"
         case .openAI, .gemini: return "API key"
         case .custom: return "Server"
         case .appleSpeech: return "Options"
@@ -325,7 +325,7 @@ struct OnboardingView: View {
 
     private var setupSummary: String? {
         switch settings.provider {
-        case .whisper, .parakeet, .nemotron:
+        case .whisper, .parakeet, .nemotron, .cohere:
             guard let model = WhisperModelCatalog.model(withID: settings.whisperModelID) else { return nil }
             return "\(model.displayName) \u{00B7} \(model.approximateSizeMB) MB"
         case .openAI:
@@ -381,7 +381,7 @@ struct OnboardingView: View {
 
     private var setupSatisfied: Bool {
         switch settings.provider {
-        case .whisper, .parakeet, .nemotron:
+        case .whisper, .parakeet, .nemotron, .cohere:
             return WhisperModelManager.isInstalled(modelID: settings.whisperModelID)
         case .openAI:
             return !settings.openAIApiKey.trimmingCharacters(in: .whitespaces).isEmpty
@@ -410,7 +410,7 @@ struct OnboardingView: View {
             return "Continue"
         case .engine:
             switch settings.provider {
-            case .whisper, .parakeet, .nemotron: return "Pick a model"
+            case .whisper, .parakeet, .nemotron, .cohere: return "Pick a model"
             case .openAI, .gemini: return "Add an API key"
             case .custom: return "Connect your server"
             case .appleSpeech: return "Continue"
@@ -418,7 +418,7 @@ struct OnboardingView: View {
         case .setup:
             if setupSatisfied { return "Continue" }
             switch settings.provider {
-            case .whisper, .parakeet, .nemotron:
+            case .whisper, .parakeet, .nemotron, .cohere:
                 // The selected model's progress, not an arbitrary one: several
                 // downloads can be in flight at once.
                 if let progress = whisperModels.downloadProgress[settings.whisperModelID] {

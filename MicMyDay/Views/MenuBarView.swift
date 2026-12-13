@@ -501,7 +501,7 @@ struct MenuBarView: View {
     private var transcriptionNote: String {
         let name = settings.provider.title
         switch settings.provider {
-        case .whisper, .parakeet, .nemotron:
+        case .whisper, .parakeet, .nemotron, .cohere:
             return "\(name) · audio stays on this Mac"
         case .appleSpeech:
             return "\(name) · on-device when the language supports it"

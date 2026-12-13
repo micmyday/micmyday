@@ -34,6 +34,13 @@ enum SpokenLanguageCatalog {
         "hu", "it", "lv", "lt", "mt", "pl", "pt", "ro", "sk", "sl", "sv", "ru", "uk",
     ]
 
+    /// What Cohere Transcribe 2 can transcribe: fourteen languages, per
+    /// Cohere's model card. Unlike Parakeet it takes a language as well as
+    /// detecting one, so for that engine this list is what the picker offers.
+    static let cohereLanguageCodes: Set<String> = [
+        "ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh",
+    ]
+
     /// The languages Whisper, Gemini and the hosted APIs all handle well.
     /// Sorted by English name; `automatic` stays first in the picker.
     static let all: [SpokenLanguage] = [

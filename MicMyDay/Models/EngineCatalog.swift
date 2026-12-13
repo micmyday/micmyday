@@ -43,6 +43,12 @@ enum EngineCatalog {
             privacy: 4, cost: "Free"
         ),
         EngineDescription(
+            provider: .cohere,
+            tag: "14 languages",
+            line: "Fast, private transcription on your Mac in 14 languages, including Chinese, Japanese, Korean, Vietnamese and Arabic, which Parakeet does not cover.",
+            privacy: 4, cost: "Free"
+        ),
+        EngineDescription(
             provider: .appleSpeech,
             tag: "No setup",
             line: "Uses speech recognition built into macOS, with no model download. Convenient for basic dictation, but generally less accurate than the larger models.",
@@ -77,7 +83,7 @@ enum EngineCatalog {
     static func assessment(for settings: SettingsStore) -> TranscriptionAssessment {
         let modelID: String?
         switch settings.provider {
-        case .whisper, .parakeet, .nemotron: modelID = settings.whisperModelID
+        case .whisper, .parakeet, .nemotron, .cohere: modelID = settings.whisperModelID
         case .openAI: modelID = settings.openAIModel
         case .gemini: modelID = settings.geminiModel
         case .custom: modelID = settings.customModel
@@ -112,6 +118,12 @@ enum EngineCatalog {
             case "tiny", "tiny.en": (speed, accuracy) = (4, 2)
             case NemotronEngine.modelID: (speed, accuracy) = (3, 2)
             case NemotronEngine.steadyModelID: (speed, accuracy) = (4, 2)
+            // Cohere publishes fewer English errors than Parakeet v3 for it
+            // (5.2 % against 6.4 % on the Open ASR sets), and on this app's
+            // own German and English test dictation it stood level with
+            // Parakeet at a similar speed. The same marks, then, not higher:
+            // one maker's numbers and a small check are not a benchmark.
+            case CohereEngine.modelID: (speed, accuracy) = (4, 3)
             default: return .unrated
             }
             return TranscriptionAssessment(speed: speed, accuracy: accuracy, note: model.note)
