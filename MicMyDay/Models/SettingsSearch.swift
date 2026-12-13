@@ -122,7 +122,7 @@ enum SettingsIndex {
 
         // MARK: Engine
         SettingsEntry(pane: .engine, card: "Engine", aliases: [
-            "model", "whisper", "parakeet", "nemotron", "provider", "openai",
+            "model", "whisper", "parakeet", "parakeet ultra", "ultra", "nemotron", "provider", "openai",
             "gemini", "apple speech", "local", "cloud", "accuracy",
             "download model", "speech to text", "api", "offline",
         ], anchorOverride: "Transcription engine"),

@@ -125,6 +125,7 @@
 		723C26E5923D35BBB05C292C /* IndicatorSchematic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C12BC0684A398195B5458FD /* IndicatorSchematic.swift */; };
 		723DDB4343DEFB227289FA3C /* FillerWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9F84E7A5DCF9BADEE4733EB /* FillerWords.swift */; };
 		728A47C29D6EDF67A8A1427F /* VoiceEditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DDA0175FADE1E8FC32E80B4 /* VoiceEditTests.swift */; };
+		73253C1D29B620A6288EC73E /* ParakeetUltraTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00726349771902D3B6DE9154 /* ParakeetUltraTests.swift */; };
 		742354EFB6470ABEA130968A /* FeedbackSoundPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFD02A4456D8620C875AD490 /* FeedbackSoundPlayer.swift */; };
 		74E7D6DD74C16C5ED2C367B2 /* ShortcutRecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A74671028FC0A509AA3FFA35 /* ShortcutRecorderView.swift */; };
 		75366F45B3C265355A0C8BDA /* FluidAudio in Frameworks */ = {isa = PBXBuildFile; productRef = 0C821B73902D38FFBEA1124F /* FluidAudio */; };
@@ -334,6 +335,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		00726349771902D3B6DE9154 /* ParakeetUltraTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParakeetUltraTests.swift; sourceTree = "<group>"; };
 		00F2A88D646DD335E1091050 /* PreviewStabilizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewStabilizer.swift; sourceTree = "<group>"; };
 		018B58F6F8452E342395BAA5 /* SettingsPanes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPanes.swift; sourceTree = "<group>"; };
 		0382854B3F8083899B2815D8 /* LicenseManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenseManagerTests.swift; sourceTree = "<group>"; };
@@ -651,6 +653,7 @@
 				D992E236C8DC4D51F9F3A504 /* OpenAICompatibleTranscriberTests.swift */,
 				2CE806FF8EA2B314DD5520E6 /* OverlayPreparationTests.swift */,
 				5553291324870135022C5772 /* ParakeetSilenceProbeTests.swift */,
+				00726349771902D3B6DE9154 /* ParakeetUltraTests.swift */,
 				95437222E2F15289B0C60774 /* PermissionConfigurationTests.swift */,
 				752B4CEAE85BF5ACC26D6281 /* PermissionIssueTests.swift */,
 				BC16DCE103AF061C2A244D9C /* PermissionReturnFlowTests.swift */,
@@ -1241,6 +1244,7 @@
 				D7834C82BA75867B6C08532B /* OpenAICompatibleTranscriberTests.swift in Sources */,
 				0F0AE15CE67AFB742A800897 /* OverlayPreparationTests.swift in Sources */,
 				351FF33353373FE5430AA97A /* ParakeetSilenceProbeTests.swift in Sources */,
+				73253C1D29B620A6288EC73E /* ParakeetUltraTests.swift in Sources */,
 				695BAE3CBB42E8A6E5F2B1E0 /* PermissionConfigurationTests.swift in Sources */,
 				4041E812B2BD9EA5F36176F8 /* PermissionIssueTests.swift in Sources */,
 				55C93250410A9730542B196F /* PermissionReturnFlowTests.swift in Sources */,

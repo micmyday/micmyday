@@ -68,5 +68,19 @@ MicMyDay does not train or further modify these downloaded weights. The
 conversion repository labels its work MIT; the original NVIDIA weights remain
 subject to their CC BY 4.0 terms. No endorsement by NVIDIA or ggml-org is implied.
 
+Parakeet Ultra by Moondream
+Original model and attribution: https://huggingface.co/moondream/parakeet-ultra
+A further-trained version of NVIDIA's Parakeet TDT 0.6B v3, named above.
+Licensed under Creative Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+Legal text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+MicMyDay downloads its own conversion of these weights:
+https://huggingface.co/micmyday/parakeet-ultra-ggml
+The conversion changes the file format, leaves out the voice-activity head
+that only Moondream's own software uses, and quantizes the weights to 8 bits.
+MicMyDay does not train these weights. The script that made the file is
+published beside it. No endorsement by Moondream or NVIDIA is implied.
+
 Model weights are downloaded on request, not bundled executable plug-ins.
 All trademarks belong to their respective owners.

@@ -48,6 +48,13 @@ final class WhisperCppTranscriberTests: XCTestCase {
         try await assertTranscribesSynthesizedSpeech(modelID: "parakeet-tdt-0.6b-v3-q8_0", language: "")
     }
 
+    /// Ultra's file is converted by MicMyDay rather than by the people who
+    /// wrote the runtime, so this is the test that says the runtime bundled
+    /// with the app reads it and hears speech with it.
+    func testTranscribesSynthesizedSpeechWithParakeetUltra() async throws {
+        try await assertTranscribesSynthesizedSpeech(modelID: "parakeet-ultra-q8_0", language: "")
+    }
+
     private func assertTranscribesSynthesizedSpeech(modelID: String, language: String) async throws {
         guard let modelURL = WhisperModelManager.localURL(forModelID: modelID),
               FileManager.default.fileExists(atPath: modelURL.path)

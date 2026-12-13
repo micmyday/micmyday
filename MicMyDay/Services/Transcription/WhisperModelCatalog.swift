@@ -31,13 +31,21 @@ struct WhisperModel: Identifiable, Equatable {
         case .whisper:
             return URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/\(fileName)")!
         case .parakeet:
-            return URL(string: "https://huggingface.co/ggml-org/parakeet-GGUF/resolve/main/\(fileName)")!
+            return URL(string: "https://huggingface.co/\(parakeetRepository)/resolve/main/\(fileName)")!
         case .nemotron:
             // Never fetched directly; the FluidAudio package downloads its
             // own file set. This is the model's page, for anything that
             // wants a link.
             return URL(string: "https://huggingface.co/FluidInference/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b-CoreML")!
         }
+    }
+
+    /// ggml-org publishes Parakeet v3 in the format whisper.cpp loads and
+    /// nothing later. Ultra is published by moondream in another layout, so
+    /// its file is MicMyDay's own conversion of those weights, kept under
+    /// MicMyDay's own account with the script that made it.
+    private var parakeetRepository: String {
+        id.hasPrefix("parakeet-ultra") ? WhisperModelCatalog.parakeetUltraRepository : "ggml-org/parakeet-GGUF"
     }
 
     var sizeLabel: String {
@@ -66,18 +74,30 @@ enum WhisperModelCatalog {
         return SpokenLanguageCatalog.parakeetLanguageCodes.contains(code) ? .parakeet : .whisper
     }
 
+    static let parakeetUltraRepository = "micmyday/parakeet-ultra-ggml"
+
     static var defaultModelID: String {
         models.first { $0.engine == recommendedEngine && $0.isRecommended }?.id
             ?? "parakeet-tdt-0.6b-v3-q8_0"
     }
 
-    /// Ordered as the model list shows them: the four recommended models
-    /// first, then the rest.
+    /// Ordered as the model list shows them: the recommended models first,
+    /// then the rest.
     static let models: [WhisperModel] = [
         WhisperModel(
             id: "parakeet-tdt-0.6b-v3-q8_0", displayName: "Parakeet v3 (quantized)",
             approximateSizeMB: 637, englishOnly: false, engine: .parakeet,
             note: "Recommended. Fast, private transcription in 25 languages, with a smaller download than the 16-bit version.", isRecommended: true
+        ),
+        // After v3 on purpose. The first recommended model of an engine is
+        // the one a new setup gets, and Ultra has its maker's measurements
+        // behind it but not yet months of dictation in this app. It is
+        // offered beside the default, one click away, until it has earned
+        // the place.
+        WhisperModel(
+            id: "parakeet-ultra-q8_0", displayName: "Parakeet Ultra",
+            approximateSizeMB: 637, englishOnly: false, engine: .parakeet,
+            note: "25 languages. Parakeet v3 trained further by Moondream: fewer mistakes in published tests, at the same speed and download size.", isRecommended: true
         ),
         WhisperModel(
             id: "large-v3-turbo-q5_0", displayName: "Large v3 Turbo (quantized)",

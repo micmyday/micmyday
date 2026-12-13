@@ -97,6 +97,13 @@ enum EngineCatalog {
             switch id {
             case "parakeet-tdt-0.6b-v3-q8_0", "parakeet-tdt-0.6b-v3-f16":
                 (speed, accuracy) = (4, 3)
+            // Rated as v3, not above it. Its maker measures fewer errors in
+            // every language (9.6 % against 11.6 % across the 25 of FLEURS),
+            // which is a real difference and still the same class on a scale
+            // of four; the top mark belongs to models an independent
+            // benchmark puts there.
+            case "parakeet-ultra-q8_0":
+                (speed, accuracy) = (4, 3)
             case "large-v3-turbo-q5_0", "large-v3-turbo":
                 (speed, accuracy) = (3, 3)
             case "medium": (speed, accuracy) = (1, 3)
