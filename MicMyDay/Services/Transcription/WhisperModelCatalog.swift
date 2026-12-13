@@ -110,7 +110,7 @@ enum WhisperModelCatalog {
         WhisperModel(
             id: "parakeet-ultra-q8_0", displayName: "Parakeet Ultra",
             approximateSizeMB: 637, englishOnly: false, engine: .parakeet,
-            note: L("25 languages. Parakeet v3 trained further by Moondream: fewer mistakes in published tests, at the same speed and download size."), isRecommended: true
+            note: L("25 languages. Parakeet v3, trained further: fewer mistakes in published tests, at the same speed and download size."), isRecommended: true
         ),
         WhisperModel(
             id: "large-v3-turbo-q5_0", displayName: "Large v3 Turbo (quantized)",

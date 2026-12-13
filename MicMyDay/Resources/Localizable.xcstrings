@@ -1437,36 +1437,36 @@
         }
       }
     },
-    "25 languages. Parakeet v3 trained further by Moondream: fewer mistakes in published tests, at the same speed and download size." : {
+    "25 languages. Parakeet v3, trained further: fewer mistakes in published tests, at the same speed and download size." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "25 Sprachen. Parakeet v3, von Moondream weitertrainiert: weniger Fehler in veröffentlichten Tests, bei gleichem Tempo und gleicher Download-Größe."
+            "value" : "25 Sprachen. Parakeet v3, weitertrainiert: weniger Fehler in veröffentlichten Tests, bei gleichem Tempo und gleicher Download-Größe."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "25 idiomas. Parakeet v3 con entrenamiento adicional de Moondream: menos errores en las pruebas publicadas, con la misma velocidad y el mismo tamaño de descarga."
+            "value" : "25 idiomas. Parakeet v3 con entrenamiento adicional: menos errores en las pruebas publicadas, con la misma velocidad y el mismo tamaño de descarga."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "25 langues. Parakeet v3, entraîné davantage par Moondream : moins d’erreurs dans les tests publiés, à vitesse et taille de téléchargement égales."
+            "value" : "25 langues. Parakeet v3, entraîné davantage : moins d’erreurs dans les tests publiés, à vitesse et taille de téléchargement égales."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "25言語。MoondreamがParakeet v3を追加学習させたモデル。公開テストでは誤りがより少なく、速度とダウンロードサイズは同じです。"
+            "value" : "25言語。Parakeet v3を追加学習させたモデル。公開テストでは誤りがより少なく、速度とダウンロードサイズは同じです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "25 种语言。由 Moondream 在 Parakeet v3 基础上进一步训练：在公开测试中错误更少，速度和下载体积不变。"
+            "value" : "25 种语言。在 Parakeet v3 基础上进一步训练：在公开测试中错误更少，速度和下载体积不变。"
           }
         }
       }
