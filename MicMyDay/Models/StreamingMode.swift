@@ -20,20 +20,20 @@ enum StreamingMode: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .off: return "Off"
-        case .overlay: return "Show in the overlay"
-        case .directPaste: return "Type into the app as it arrives"
+        case .off: return L("Off")
+        case .overlay: return L("Show in the overlay")
+        case .directPaste: return L("Type into the app as it arrives")
         }
     }
 
     var detail: String {
         switch self {
         case .off:
-            return "The transcript appears in one go when it is ready."
+            return L("The transcript appears in one go when it is ready.")
         case .overlay:
-            return "Words appear in MicMyDay's overlay as the provider produces them, and the finished text is pasted once. Nothing unfinished reaches the app you are typing into."
+            return L("Words appear in MicMyDay's overlay as the provider produces them, and the finished text is pasted once. Nothing unfinished reaches the app you are typing into.")
         case .directPaste:
-            return "Words are typed into the focused app as they arrive, leaving your clipboard untouched. Fastest to read, and Escape stops it. Two things to know: stopping partway leaves an unfinished sentence behind, and if the focus moves while the words are still arriving, the rest can land in whatever is focused then. MicMyDay stops as soon as it sees you click or type, but it cannot see a window move focus on its own."
+            return L("Words are typed into the focused app as they arrive, leaving your clipboard untouched. Fastest to read, and Escape stops it. Two things to know: stopping partway leaves an unfinished sentence behind, and if the focus moves while the words are still arriving, the rest can land in whatever is focused then. MicMyDay stops as soon as it sees you click or type, but it cannot see a window move focus on its own.")
         }
     }
 

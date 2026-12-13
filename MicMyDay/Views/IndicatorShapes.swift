@@ -77,10 +77,10 @@ struct IndicatorState {
     /// case simply reads, which is all this has to do.
     var kicker: String {
         switch content {
-        case .starting: return "Starting"
-        case .recording: return "Listening"
+        case .starting: return L("Starting")
+        case .recording: return L("Listening")
         case let .busy(phase): return phase.title
-        case .profileToast: return "Profile"
+        case .profileToast: return L("Profile")
         }
     }
 }

@@ -100,7 +100,7 @@ enum WhisperModelCatalog {
         WhisperModel(
             id: "parakeet-tdt-0.6b-v3-q8_0", displayName: "Parakeet v3 (quantized)",
             approximateSizeMB: 637, englishOnly: false, engine: .parakeet,
-            note: "Recommended. Fast, private transcription in 25 languages, with a smaller download than the 16-bit version.", isRecommended: true
+            note: L("Recommended. Fast, private transcription in 25 languages, with a smaller download than the 16-bit version."), isRecommended: true
         ),
         // After v3 on purpose. The first recommended model of an engine is
         // the one a new setup gets, and Ultra has its maker's measurements
@@ -110,20 +110,20 @@ enum WhisperModelCatalog {
         WhisperModel(
             id: "parakeet-ultra-q8_0", displayName: "Parakeet Ultra",
             approximateSizeMB: 637, englishOnly: false, engine: .parakeet,
-            note: "25 languages. Parakeet v3 trained further by Moondream: fewer mistakes in published tests, at the same speed and download size.", isRecommended: true
+            note: L("25 languages. Parakeet v3 trained further by Moondream: fewer mistakes in published tests, at the same speed and download size."), isRecommended: true
         ),
         WhisperModel(
             id: "large-v3-turbo-q5_0", displayName: "Large v3 Turbo (quantized)",
             approximateSizeMB: 574, englishOnly: false,
-            note: "100 languages. A good balance of accuracy and download size; recommended for most Whisper users.", isRecommended: true
+            note: L("100 languages. A good balance of accuracy and download size; recommended for most Whisper users."), isRecommended: true
         ),
         WhisperModel(
             id: "base", displayName: "Base", approximateSizeMB: 148, englishOnly: false,
-            note: "99 languages. A small download for everyday dictation; expect more corrections than with Turbo.", isRecommended: true
+            note: L("99 languages. A small download for everyday dictation; expect more corrections than with Turbo."), isRecommended: true
         ),
         WhisperModel(
             id: "tiny", displayName: "Tiny", approximateSizeMB: 78, englishOnly: false,
-            note: "99 languages. The smallest, quickest Whisper option, with the most transcription errors.", isRecommended: true
+            note: L("99 languages. The smallest, quickest Whisper option, with the most transcription errors."), isRecommended: true
         ),
         // Two builds of the same model, differing only in how much audio they
         // take at a time. Named for how they feel to dictate into rather than
@@ -132,50 +132,50 @@ enum WhisperModelCatalog {
         WhisperModel(
             id: NemotronEngine.modelID, displayName: "Live",
             approximateSizeMB: 672, englishOnly: false, engine: .nemotron,
-            note: "100+ languages. Preview words about a second after you speak; choose this for quicker live feedback.",
+            note: L("100+ languages. Preview words about a second after you speak; choose this for quicker live feedback."),
             isRecommended: true
         ),
         WhisperModel(
             id: NemotronEngine.steadyModelID, displayName: "Live, steadier",
             approximateSizeMB: 672, englishOnly: false, engine: .nemotron,
-            note: "100+ languages. Preview words about two seconds later. Processes Chinese and Japanese more efficiently, with similar accuracy to Live.",
+            note: L("100+ languages. Preview words about two seconds later. Processes Chinese and Japanese more efficiently, with similar accuracy to Live."),
             isRecommended: true
         ),
         WhisperModel(
             id: CohereEngine.modelID, displayName: "Transcribe 2 Nano",
             approximateSizeMB: 528, englishOnly: false, engine: .cohere,
-            note: "14 languages, including Chinese, Japanese, Korean, Vietnamese and Arabic. Fast and accurate, in a download about the size of Parakeet’s.",
+            note: L("14 languages, including Chinese, Japanese, Korean, Vietnamese and Arabic. Fast and accurate, in a download about the size of Parakeet’s."),
             isRecommended: true
         ),
         WhisperModel(
             id: "parakeet-tdt-0.6b-v3-f16", displayName: "Parakeet v3",
             approximateSizeMB: 1197, englishOnly: false, engine: .parakeet,
-            note: "25 languages. A larger, 16-bit download; a clear accuracy advantage over the smaller version has not been established."
+            note: L("25 languages. A larger, 16-bit download; a clear accuracy advantage over the smaller version has not been established.")
         ),
         WhisperModel(
             id: "large-v3-turbo", displayName: "Large v3 Turbo",
             approximateSizeMB: 1620, englishOnly: false,
-            note: "100 languages. The larger, uncompressed Turbo model. Choose the quantized version for a smaller download."
+            note: L("100 languages. The larger, uncompressed Turbo model. Choose the quantized version for a smaller download.")
         ),
         WhisperModel(
             id: "medium", displayName: "Medium", approximateSizeMB: 1530, englishOnly: false,
-            note: "99 languages. More accurate than Small, but slower and a larger download. Turbo is a better starting point for most Macs."
+            note: L("99 languages. More accurate than Small, but slower and a larger download. Turbo is a better starting point for most Macs.")
         ),
         WhisperModel(
             id: "small", displayName: "Small", approximateSizeMB: 488, englishOnly: false,
-            note: "99 languages. Fewer errors than Base or Tiny, with a larger download and slower processing."
+            note: L("99 languages. Fewer errors than Base or Tiny, with a larger download and slower processing.")
         ),
         WhisperModel(
             id: "small.en", displayName: "Small (English)", approximateSizeMB: 488, englishOnly: true,
-            note: "English only. A mid-sized option with fewer errors than Base or Tiny; choose Turbo for stronger accuracy."
+            note: L("English only. A mid-sized option with fewer errors than Base or Tiny; choose Turbo for stronger accuracy.")
         ),
         WhisperModel(
             id: "base.en", displayName: "Base (English)", approximateSizeMB: 148, englishOnly: true,
-            note: "English only. A small download, generally more accurate for English than multilingual Base."
+            note: L("English only. A small download, generally more accurate for English than multilingual Base.")
         ),
         WhisperModel(
             id: "tiny.en", displayName: "Tiny (English)", approximateSizeMB: 78, englishOnly: true,
-            note: "English only. The smallest download, generally more accurate for English than multilingual Tiny."
+            note: L("English only. The smallest download, generally more accurate for English than multilingual Tiny.")
         ),
     ]
 

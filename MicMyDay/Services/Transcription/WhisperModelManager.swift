@@ -135,7 +135,7 @@ final class WhisperModelManager: NSObject, ObservableObject {
                         || Task.isCancelled
                     guard let self else { return }
                     if self.packageAttempts[engine] == attempt, !cancelled {
-                        self.lastError = "The model could not be downloaded: \(error.localizedDescription)"
+                        self.lastError = L("The model could not be downloaded: \(error.localizedDescription)")
                     }
                     // Only this attempt's own tail releases the handle and
                     // its progress row: that is the event that says its
@@ -268,7 +268,7 @@ final class WhisperModelManager: NSObject, ObservableObject {
                 // on screen next to a model that had gone Ready.
                 guard loadingModelID == id else { return }
                 loadingModelID = nil
-                lastError = "The model could not be loaded: \(error.localizedDescription)"
+                lastError = L("The model could not be loaded: \(error.localizedDescription)")
             }
         }
     }
@@ -300,7 +300,7 @@ final class WhisperModelManager: NSObject, ObservableObject {
             } catch {
                 guard loadingModelID == id else { return }
                 loadingModelID = nil
-                lastError = "The model could not be loaded: \(error.localizedDescription)"
+                lastError = L("The model could not be loaded: \(error.localizedDescription)")
             }
         }
     }
@@ -323,7 +323,7 @@ final class WhisperModelManager: NSObject, ObservableObject {
         downloadProgress[modelID] = nil
         if let error {
             if (error as? URLError)?.code != .cancelled {
-                lastError = "Model download failed: \(error.localizedDescription)"
+                lastError = L("Model download failed: \(error.localizedDescription)")
                 Self.logger.error("Model download failed: \(modelID, privacy: .public), \(error.localizedDescription, privacy: .public)")
             }
         } else if destination != nil {

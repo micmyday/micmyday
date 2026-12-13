@@ -643,17 +643,17 @@ struct RecordingOverlay: View {
 
     private func kicker(for phase: AppPhase) -> String {
         switch phase {
-        case .enhancing: return "Rewriting"
-        case .inserting: return "Typing"
+        case .enhancing: return L("Rewriting")
+        case .inserting: return L("Typing")
         default: return engineName
         }
     }
 
     private func busyTitle(for phase: AppPhase) -> String {
         switch phase {
-        case .enhancing: return profileName ?? "Rewriting"
-        case .inserting: return "Back to your app"
-        default: return "Transcribing"
+        case .enhancing: return profileName ?? L("Rewriting")
+        case .inserting: return L("Back to your app")
+        default: return L("Transcribing")
         }
     }
 }

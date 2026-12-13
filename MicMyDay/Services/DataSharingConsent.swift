@@ -30,7 +30,7 @@ struct DataSharingRequest: Equatable {
 
 enum DataSharingError: LocalizedError {
     case declined
-    var errorDescription: String? { "Sharing was cancelled. Nothing was sent to this provider." }
+    var errorDescription: String? { L("Sharing was cancelled. Nothing was sent to this provider.") }
 }
 
 /// Separate from macOS recording permission: approval is specific to both the
@@ -59,14 +59,16 @@ final class DataSharingConsent {
 
     private static func showPrompt(_ request: DataSharingRequest) -> Bool {
         let alert = NSAlert()
-        alert.messageText = "Allow \(request.content == .audio ? "audio" : "text") sharing with this provider?"
+        alert.messageText = request.content == .audio
+            ? L("Allow audio sharing with this provider?")
+            : L("Allow text sharing with this provider?")
         let data = request.content == .audio
-            ? "Your recording and any vocabulary hints will be sent for speech recognition."
-            : "Your transcript and rewrite instructions will be sent for AI rewriting."
-        alert.informativeText = "Destination: \(request.recipient)\n\n\(data) This can include personal information you dictate. The provider or server operator handles this data under their own privacy and retention terms.\n\nOnly allow a destination you trust. This choice is remembered for this destination and type of data. Reset it in Settings → Permissions. Local speech models do not require audio sharing."
+            ? L("Your recording and any vocabulary hints will be sent for speech recognition.")
+            : L("Your transcript and rewrite instructions will be sent for AI rewriting.")
+        alert.informativeText = L("Destination: \(request.recipient)\n\n\(data) This can include personal information you dictate. The provider or server operator handles this data under their own privacy and retention terms.\n\nOnly allow a destination you trust. This choice is remembered for this destination and type of data. Reset it in Settings → Permissions. Local speech models do not require audio sharing.")
         // Default to cancellation, so a stray Return cannot approve an upload.
-        alert.addButton(withTitle: "Cancel")
-        alert.addButton(withTitle: "Allow for This Provider")
+        alert.addButton(withTitle: L("Cancel"))
+        alert.addButton(withTitle: L("Allow for This Provider"))
         NSApp.activate(ignoringOtherApps: true)
         return alert.runModal() == .alertSecondButtonReturn
     }

@@ -28,32 +28,32 @@ struct AccessChapter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             ChapterHeading(
-                title: "Set up permissions",
-                lede: "Allow microphone, Speech Recognition, Input Monitoring and Accessibility access to continue."
+                title: L("Set up permissions"),
+                lede: L("Allow microphone, Speech Recognition, Input Monitoring and Accessibility access to continue.")
             )
 
             VStack(spacing: 10) {
                 PermissionRow(
-                    title: "Microphone",
-                    explanation: "Required to record your voice.",
-                    doneText: "Microphone access is enabled.",
-                    grantedLabel: "Allowed",
-                    actionTitle: appState.microphoneDenied ? "Try again" : "Allow",
+                    title: L("Microphone"),
+                    explanation: L("Required to record your voice."),
+                    doneText: L("Microphone access is enabled."),
+                    grantedLabel: L("Allowed"),
+                    actionTitle: appState.microphoneDenied ? L("Try again") : L("Allow"),
                     prominent: true,
                     optional: false,
                     isGranted: appState.microphoneGranted,
                     warning: appState.microphoneDenied
-                        ? "MicMyDay can't hear you without the microphone. Allow it here, or later in System Settings \u{2192} Privacy & Security \u{2192} Microphone."
+                        ? L("MicMyDay can't hear you without the microphone. Allow it here, or later in System Settings \u{2192} Privacy & Security \u{2192} Microphone.")
                         : nil,
                     action: { appState.requestMicrophonePermission() }
                 )
 
                 PermissionRow(
-                    title: "Speech Recognition",
-                    explanation: "Required for Apple Speech. Audio may be sent to Apple’s cloud unless “Transcribe on this Mac only” is enabled.",
-                    doneText: "Speech recognition is available.",
-                    grantedLabel: "Allowed",
-                    actionTitle: "Allow",
+                    title: L("Speech Recognition"),
+                    explanation: L("Required for Apple Speech. Audio may be sent to Apple’s cloud unless “Transcribe on this Mac only” is enabled."),
+                    doneText: L("Speech recognition is available."),
+                    grantedLabel: L("Allowed"),
+                    actionTitle: L("Allow"),
                     prominent: false,
                     optional: false,
                     isGranted: appState.speechGranted,
@@ -70,11 +70,11 @@ struct AccessChapter: View {
                 // which is the worst possible first impression: the app
                 // appears broken at the exact moment it is meant to work.
                 PermissionRow(
-                    title: "Input Monitoring",
-                    explanation: "Required for the shortcut. MicMyDay watches for the key you press to start dictation, and nothing else.",
-                    doneText: "MicMyDay can see your shortcut.",
-                    grantedLabel: "Allowed",
-                    actionTitle: "Open System Settings",
+                    title: L("Input Monitoring"),
+                    explanation: L("Required for the shortcut. MicMyDay watches for the key you press to start dictation, and nothing else."),
+                    doneText: L("MicMyDay can see your shortcut."),
+                    grantedLabel: L("Allowed"),
+                    actionTitle: L("Open System Settings"),
                     prominent: false,
                     optional: false,
                     isGranted: appState.inputMonitoringGranted,
@@ -83,11 +83,11 @@ struct AccessChapter: View {
                 )
 
                 PermissionRow(
-                    title: "Accessibility",
-                    explanation: "Allow automatic pasting into other apps. Without this permission, paste with ⌘V.",
-                    doneText: "MicMyDay can paste where your cursor is.",
-                    grantedLabel: "Allowed",
-                    actionTitle: "Open System Settings",
+                    title: L("Accessibility"),
+                    explanation: L("Allow automatic pasting into other apps. Without this permission, paste with ⌘V."),
+                    doneText: L("MicMyDay can paste where your cursor is."),
+                    grantedLabel: L("Allowed"),
+                    actionTitle: L("Open System Settings"),
                     prominent: false,
                     optional: false,
                     isGranted: appState.accessibilityGranted,
@@ -166,8 +166,8 @@ private struct PermissionRow: View {
                         .font(.system(size: 11))
                     VStack(alignment: .leading, spacing: 6) {
                         Text(allowedButUnusable
-                             ? "Permission granted. Restart MicMyDay to apply it."
-                             : "After allowing access in System Settings, restart MicMyDay.")
+                             ? L("Permission granted. Restart MicMyDay to apply it.")
+                             : L("After allowing access in System Settings, restart MicMyDay."))
                             .font(.system(size: 11))
                             .lineSpacing(2)
                             .fixedSize(horizontal: false, vertical: true)

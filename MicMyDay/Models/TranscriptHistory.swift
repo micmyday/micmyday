@@ -19,9 +19,9 @@ struct TranscriptEntry: Identifiable, Equatable, Codable {
 
     /// `Cursor · AI agent prompt`, the mono sub-line in the list.
     var subtitle: String {
-        let destination = destinationApp ?? "Clipboard"
+        let destination = destinationApp ?? L("Clipboard")
         guard let profileName else { return destination }
-        return "\(destination) \u{00B7} \(profileName)"
+        return L("\(destination) \u{00B7} \(profileName)")
     }
 }
 
@@ -173,9 +173,9 @@ final class TranscriptHistory: ObservableObject {
         for entry in entries {
             let title: String
             if calendar.isDateInToday(entry.date) {
-                title = "Today"
+                title = L("Today")
             } else if calendar.isDateInYesterday(entry.date) {
-                title = "Yesterday"
+                title = L("Yesterday")
             } else {
                 title = entry.date.formatted(.dateTime.weekday(.wide).day().month(.wide))
             }

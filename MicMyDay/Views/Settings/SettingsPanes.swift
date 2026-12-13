@@ -30,7 +30,7 @@ struct GeneralPane: View {
         SettingsCard(
             eyebrow: "Startup"
         ) {
-            SettingsRow(title: "Open at login", detail: "Start MicMyDay automatically when you sign in to your Mac.") {
+            SettingsRow(title: L("Open at login"), detail: L("Start MicMyDay automatically when you sign in to your Mac.")) {
                 Toggle("", isOn: Binding(
                     get: { appState.launchAtLoginEnabled },
                     set: { appState.setLaunchAtLogin($0) }
@@ -44,16 +44,16 @@ struct GeneralPane: View {
 
         SettingsCard(eyebrow: "Sounds") {
             SettingsRow(
-                title: "Play sound cues",
-                detail: "Sound cues when recording starts, during transcription, and on completion or errors."
+                title: L("Play sound cues"),
+                detail: L("Sound cues when recording starts, during transcription, and on completion or errors.")
             ) {
                 Toggle("", isOn: $settings.playFeedbackSounds)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
             }
             if settings.playFeedbackSounds {
                 SettingsRow(
-                    title: "Volume",
-                    detail: "How loud the cues are, on top of your Mac’s own volume."
+                    title: L("Volume"),
+                    detail: L("How loud the cues are, on top of your Mac’s own volume.")
                 ) {
                     Picker("", selection: Binding(
                         get: { settings.soundCueLevel },
@@ -72,8 +72,8 @@ struct GeneralPane: View {
             eyebrow: "History"
         ) {
             SettingsRow(
-                title: "Keep recent transcripts",
-                detail: "Save recent transcripts on this Mac. Turning this off deletes the saved history."
+                title: L("Keep recent transcripts"),
+                detail: L("Save recent transcripts on this Mac. Turning this off deletes the saved history.")
             ) {
                 Toggle("", isOn: Binding(
                     get: { settings.keepRecentTranscripts },
@@ -82,7 +82,7 @@ struct GeneralPane: View {
                 .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
             }
             if settings.keepRecentTranscripts {
-                SettingsRow(title: "How many to keep") {
+                SettingsRow(title: L("How many to keep")) {
                     Picker("", selection: Binding(
                         get: { settings.historyLimit },
                         set: { settings.historyLimit = $0; history.limit = $0 }
@@ -125,15 +125,15 @@ SettingsCard(
             eyebrow: "After you speak"
         ) {
             SettingsRow(
-                title: "Paste automatically",
-                detail: "Insert finished text at the cursor in the app you were using."
+                title: L("Paste automatically"),
+                detail: L("Insert finished text at the cursor in the app you were using.")
             ) {
                 Toggle("", isOn: $settings.automaticPasteEnabled)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
             }
             if settings.automaticPasteEnabled, !appState.accessibilityGranted {
                 StatusLabel(
-                    text: "Allow Accessibility to paste automatically. Until then, paste with ⌘V.",
+                    text: L("Allow Accessibility to paste automatically. Until then, paste with ⌘V."),
                     tone: .warn,
                     symbol: "exclamationmark.triangle"
                 )
@@ -142,8 +142,8 @@ SettingsCard(
             // pressed when a transcript falls back to the clipboard.
             if settings.automaticPasteEnabled {
                 SettingsRow(
-                    title: "Key to press after pasting",
-                    detail: "Choose the key MicMyDay presses after pasting. Use the send shortcut for your app."
+                    title: L("Key to press after pasting"),
+                    detail: L("Choose the key MicMyDay presses after pasting. Use the send shortcut for your app.")
                 ) {
                     Picker("", selection: $settings.autoSendKey) {
                         ForEach(AutoSendKey.allCases) { key in Text(key.title).tag(key) }
@@ -152,15 +152,15 @@ SettingsCard(
                 }
             }
             SettingsRow(
-                title: "End with a space",
-                detail: "Add a space after each transcript to separate it from the next word."
+                title: L("End with a space"),
+                detail: L("Add a space after each transcript to separate it from the next word.")
             ) {
                 Toggle("", isOn: $settings.appendTrailingSpace)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
             }
             SettingsRow(
-                title: "Restore clipboard after pasting",
-                detail: "Restore what was copied before the transcript was pasted. Turn this off to keep the transcript on the clipboard."
+                title: L("Restore clipboard after pasting"),
+                detail: L("Restore what was copied before the transcript was pasted. Turn this off to keep the transcript on the clipboard.")
             ) {
                 Toggle("", isOn: $settings.restoreClipboardAfterPaste)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
@@ -169,7 +169,7 @@ SettingsCard(
 
 SettingsCard(
             eyebrow: "Insert again",
-            caption: "Insert the last transcript at your current cursor, even if the clipboard has changed."
+            caption: L("Insert the last transcript at your current cursor, even if the clipboard has changed.")
         ) {
             InsertAgainShortcutRow()
         }
@@ -179,7 +179,7 @@ SettingsCard(
         if settings.automaticPasteEnabled {
             SettingsCard(
                 eyebrow: "Never paste into",
-                caption: "These apps get the transcript on the clipboard instead. Nothing is typed into them."
+                caption: L("These apps get the transcript on the clipboard instead. Nothing is typed into them.")
             ) {
                 NeverPasteList()
             }
@@ -196,7 +196,7 @@ struct VoicePane: View {
         SettingsCard(
             eyebrow: "Shortcut",
             caption: capturing
-                ? "Press a key combination, a function key or a single modifier such as right Shift. Press Esc to cancel."
+                ? L("Press a key combination, a function key or a single modifier such as right Shift. Press Esc to cancel.")
                 : nil
         ) {
             HStack(spacing: 14) {
@@ -204,7 +204,7 @@ struct VoicePane: View {
                     .frame(width: 290)
                 Spacer(minLength: 0)
                 if appState.hotKeyRegistered {
-                    BeaconChip(text: "Active system-wide", symbol: "checkmark.circle.fill", tone: .ready)
+                    BeaconChip(text: L("Active system-wide"), symbol: "checkmark.circle.fill", tone: .ready)
                 } else if let error = appState.hotKeyError {
                     BeaconChip(text: error, symbol: "exclamationmark.triangle", tone: .warn)
                 }
@@ -224,9 +224,9 @@ struct VoicePane: View {
         if settings.shortcutMode != .tapToggle {
             SettingsCard(
                 eyebrow: "Hands-free",
-                caption: "While holding the shortcut, tapping Space keeps the recording running after you let go. Space is only intercepted during the hold itself."
+                caption: L("While holding the shortcut, tapping Space keeps the recording running after you let go. Space is only intercepted during the hold itself.")
             ) {
-                SettingsRow(title: "Tap Space while holding to go hands-free") {
+                SettingsRow(title: L("Tap Space while holding to go hands-free")) {
                     Toggle("", isOn: $settings.spaceUpgradesHold)
                         .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
                 }
@@ -236,7 +236,7 @@ struct VoicePane: View {
         if settings.shortcut.isModifierOnly && !appState.inputMonitoringGranted {
             SettingsCard(
                 eyebrow: "Input Monitoring",
-                caption: "Only needed for a modifier-only shortcut such as right Shift or Fn. A regular key combination doesn't need this permission."
+                caption: L("Only needed for a modifier-only shortcut such as right Shift or Fn. A regular key combination doesn't need this permission.")
             ) {
                 Button("Allow Input Monitoring") { appState.requestInputMonitoringPermission() }
                     .buttonStyle(.beacon)
@@ -247,7 +247,7 @@ struct VoicePane: View {
         // what it actually holds. The anchor keeps the old word, so search
         // and the coverage tests still address the same card.
         SettingsCard(eyebrow: "Microphone", anchor: "Recording") {
-            SettingsRow(title: "Microphone") {
+            SettingsRow(title: L("Microphone")) {
                 Picker("", selection: $settings.inputDeviceUID) {
                     Text("System default").tag("")
                     ForEach(appState.inputDevices) { device in
@@ -260,8 +260,8 @@ struct VoicePane: View {
                 StatusLabel(text: error, tone: .warn, symbol: "exclamationmark.triangle")
             }
             SettingsRow(
-                title: "Start recording when you speak",
-                detail: "Start speaking to record—no shortcut needed."
+                title: L("Start recording when you speak"),
+                detail: L("Start speaking to record—no shortcut needed.")
             ) {
                 Toggle("", isOn: $settings.voiceActivationEnabled)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
@@ -273,8 +273,8 @@ struct VoicePane: View {
                 StatusLabel(text: error, tone: .warn, symbol: "exclamationmark.triangle")
             }
             SettingsRow(
-                title: "Stop after silence",
-                detail: "Stop after a pause when recording with the shortcut. Voice-activated recordings always stop after silence."
+                title: L("Stop after silence"),
+                detail: L("Stop after a pause when recording with the shortcut. Voice-activated recordings always stop after silence.")
             ) {
                 Toggle("", isOn: $settings.autoStopOnSilence)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
@@ -284,7 +284,7 @@ struct VoicePane: View {
             // has to be reachable even when auto-stop itself is off, otherwise
             // the pause that ends a phrase has no visible control.
             if settings.autoStopOnSilence || settings.voiceActivationEnabled {
-                SettingsRow(title: "Silence before stopping") {
+                SettingsRow(title: L("Silence before stopping")) {
                     Picker("", selection: $settings.silenceStopSeconds) {
                         ForEach([0.5, 0.75, 1.0, 1.5, 2.0, 2.5, 3.0], id: \.self) { value in
                             Text(String(format: "%g s", value)).tag(value)
@@ -294,15 +294,15 @@ struct VoicePane: View {
                 }
             }
             SettingsRow(
-                title: "Mute other audio while recording",
-                detail: "Audio fades out during recording and back in afterward."
+                title: L("Mute other audio while recording"),
+                detail: L("Audio fades out during recording and back in afterward.")
             ) {
                 Toggle("", isOn: $settings.duckOtherAudio)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
             }
             SettingsRow(
-                title: "Maximum recording",
-                detail: "Set how long a recording can last before it stops automatically."
+                title: L("Maximum recording"),
+                detail: L("Set how long a recording can last before it stops automatically.")
             ) {
                 Stepper(
                     value: $settings.maximumRecordingSeconds,
@@ -317,8 +317,8 @@ struct VoicePane: View {
                 .controlSize(.small)
             }
             SettingsRow(
-                title: "Count down the last five seconds",
-                detail: "A tick sounds each second during the final five seconds before the recording limit is reached."
+                title: L("Count down the last five seconds"),
+                detail: L("A tick sounds each second during the final five seconds before the recording limit is reached.")
             ) {
                 Toggle("", isOn: $settings.countdownBeforeMaximum)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
@@ -329,7 +329,7 @@ struct VoicePane: View {
             }
             if settings.countdownBeforeMaximum, !settings.playFeedbackSounds {
                 StatusLabel(
-                    text: "Sound cues are off under General → Sounds, so the countdown will not be heard.",
+                    text: L("Sound cues are off under General → Sounds, so the countdown will not be heard."),
                     tone: .warn,
                     symbol: "speaker.slash"
                 )
@@ -410,9 +410,9 @@ struct RewritePane: View {
 
         SettingsCard(
             eyebrow: "Rewriting",
-            caption: "The selected AI model rewrites your transcript using the active profile’s instructions."
+            caption: L("The selected AI model rewrites your transcript using the active profile’s instructions.")
         ) {
-            SettingsRow(title: "Rewrite transcripts before inserting") {
+            SettingsRow(title: L("Rewrite transcripts before inserting")) {
                 Toggle("", isOn: $settings.enhancementEnabled)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
             }
@@ -430,22 +430,22 @@ struct RewritePane: View {
                 }
                 SettingsCard(
                     eyebrow: "Edit by voice",
-                    caption: "Select text, press the shortcut and say how to change it, such as “make it shorter”. MicMyDay replaces the selection with the edited text."
+                    caption: L("Select text, press the shortcut and say how to change it, such as “make it shorter”. MicMyDay replaces the selection with the edited text.")
                 ) {
                     EditSelectionShortcutRow()
                 }
 
                 SettingsCard(
                     eyebrow: "Cycle profiles",
-                    caption: "Switch between rewrite profiles without starting a recording. The shortcuts wrap around at either end of the list."
+                    caption: L("Switch between rewrite profiles without starting a recording. The shortcuts wrap around at either end of the list.")
                 ) {
-                    CycleProfileShortcutRow(title: "Next profile", shortcut: $settings.cycleProfilesShortcut)
-                    CycleProfileShortcutRow(title: "Previous profile", shortcut: $settings.previousProfileShortcut)
+                    CycleProfileShortcutRow(title: L("Next profile"), shortcut: $settings.cycleProfilesShortcut)
+                    CycleProfileShortcutRow(title: L("Previous profile"), shortcut: $settings.previousProfileShortcut)
                 }
 
                 SettingsCard(
                     eyebrow: "Profile shortcuts",
-                    caption: "Start recording with a specific rewrite profile using its own shortcut."
+                    caption: L("Start recording with a specific rewrite profile using its own shortcut.")
                 ) {
                     ProfileShortcutList()
                 }
@@ -470,7 +470,7 @@ struct RewritePane: View {
         if settings.rewriteProvider == .onDevice {
             SettingsCard(
                 eyebrow: "Model",
-                caption: "Rewrite privately on your Mac with Apple’s built-in model or a downloaded model. Downloaded models work offline."
+                caption: L("Rewrite privately on your Mac with Apple’s built-in model or a downloaded model. Downloaded models work offline.")
             ) {
                 LocalRewriteModelPicker()
             }
@@ -722,7 +722,7 @@ struct StatesPane: View {
     var body: some View {
         SettingsCard(
             eyebrow: "Phases",
-            caption: "Choose a state to preview its appearance without recording or transcribing. The next dictation returns the app to normal."
+            caption: L("Choose a state to preview its appearance without recording or transcribing. The next dictation returns the app to normal.")
         ) {
             LazyVGrid(columns: columns, spacing: 10) {
                 ForEach(phases, id: \.0) { name, phase in
@@ -902,13 +902,13 @@ private struct UpdatesCard: View {
     var body: some View {
         SettingsCard(eyebrow: "Updates") {
             SettingsRow(
-                title: "Check automatically",
-                detail: "Check for new versions in the background. Current version: \(UpdateController.currentVersion)."
+                title: L("Check automatically"),
+                detail: L("Check for new versions in the background. Current version: \(UpdateController.currentVersion).")
             ) {
                 Toggle("", isOn: $updates.automaticallyChecks)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
             }
-            SettingsRow(title: "Check now") {
+            SettingsRow(title: L("Check now")) {
                 Button("Check for Updates") { updates.checkForUpdates() }
                     .buttonStyle(.beaconQuiet)
                     .disabled(!updates.canCheck)

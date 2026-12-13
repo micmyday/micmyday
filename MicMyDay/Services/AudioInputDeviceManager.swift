@@ -20,7 +20,7 @@ struct AudioInputDevice: Identifiable, Equatable {
     /// Stands in when the engine was left to choose its own input and macOS
     /// could not name a default — rare, and better than an empty label.
     static let systemDefaultPlaceholder = AudioInputDevice(
-        deviceID: 0, uid: "", name: "System microphone",
+        deviceID: 0, uid: "", name: L("System microphone"),
         isDefault: true, isWireless: false)
 }
 
@@ -32,11 +32,11 @@ enum AudioInputDeviceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case let .propertyReadFailed(property, status):
-            return "Core Audio could not read \(property) (macOS error \(status))."
+            return L("Core Audio could not read \(property) (macOS error \(String(status))).")
         case .noInputDevices:
-            return "No microphone or audio input device is currently available."
+            return L("No microphone or audio input device is currently available.")
         case .selectedDeviceUnavailable:
-            return "The selected microphone is no longer connected. Choose another device in MicMyDay Settings → Voice."
+            return L("The selected microphone is no longer connected. Choose another device in MicMyDay Settings → Voice.")
         }
     }
 }

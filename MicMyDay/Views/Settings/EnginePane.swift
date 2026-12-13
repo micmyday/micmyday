@@ -16,7 +16,7 @@ struct EnginePane: View {
 
     var body: some View {
         SettingsCard(eyebrow: "Engine", anchor: "Transcription engine") {
-            SettingsRow(title: "Transcription engine") {
+            SettingsRow(title: L("Transcription engine")) {
                 Picker("", selection: $settings.provider) {
                     ForEach(EngineCatalog.selectableProviders(current: settings.provider)) { provider in
                         Text(provider.title).tag(provider)
@@ -34,10 +34,10 @@ struct EnginePane: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 0) {
-                    badge("SPEED", rating: assessment.speed)
-                    badge("ACCURACY", rating: assessment.accuracy)
-                    badge("PRIVACY", rating: engine.privacy)
-                    badge("COST", text: engine.cost)
+                    badge(L("SPEED"), rating: assessment.speed)
+                    badge(L("ACCURACY"), rating: assessment.accuracy)
+                    badge(L("PRIVACY"), rating: engine.privacy)
+                    badge(L("COST"), text: engine.cost)
                 }
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity)
@@ -72,7 +72,7 @@ struct EnginePane: View {
             parakeetLanguageCard
         } else {
             SettingsCard(eyebrow: "Language") {
-                SettingsRow(title: "Spoken language") {
+                SettingsRow(title: L("Spoken language")) {
                     Picker("", selection: $settings.language) {
                         // Keep an existing selection visible when a provider or
                         // mode change makes it unsupported, without offering it
@@ -80,7 +80,7 @@ struct EnginePane: View {
                         if !selectableLanguages.contains(where: { $0.id == settings.language }) {
                             Text(appleLanguagesAreLoading
                                  ? settings.selectedLanguage.name
-                                 : "\(settings.selectedLanguage.name) (unavailable)")
+                                 : L("\(settings.selectedLanguage.name) (unavailable)"))
                                 .tag(settings.language)
                                 .disabled(true)
                         }
@@ -100,7 +100,7 @@ struct EnginePane: View {
                 }
                 if let unsupported = unsupportedCohereLanguage {
                     StatusLabel(
-                        text: "Cohere Transcribe does not support \(unsupported). Choose Whisper or Nemotron to transcribe this language.",
+                        text: L("Cohere Transcribe does not support \(unsupported). Choose Whisper or Nemotron to transcribe this language."),
                         tone: .warn,
                         symbol: "exclamationmark.triangle"
                     )
@@ -140,7 +140,7 @@ struct EnginePane: View {
         if settings.provider != .parakeet, settings.provider != .nemotron, settings.provider != .cohere {
             SettingsCard(
                 eyebrow: "Vocabulary",
-                caption: "Add words or phrases you want the transcription engine to recognise more accurately."
+                caption: L("Add words or phrases you want the transcription engine to recognise more accurately.")
             ) {
                 TextField("Words or phrases…", text: $settings.prompt, axis: .vertical)
                     .textFieldStyle(.plain)
@@ -155,18 +155,18 @@ struct EnginePane: View {
 
         SettingsCard(
             eyebrow: "Corrections",
-            caption: "Automatically replace words or phrases in transcripts. Use corrections to fix spellings or expand a short phrase into longer text."
+            caption: L("Automatically replace words or phrases in transcripts. Use corrections to fix spellings or expand a short phrase into longer text.")
         ) {
             TextReplacementList()
         }
 
         SettingsCard(
             eyebrow: "Silence",
-            caption: "Skip recordings with no speech to prevent unwanted text in transcripts."
+            caption: L("Skip recordings with no speech to prevent unwanted text in transcripts.")
         ) {
             SettingsRow(
-                title: "Ignore recordings with no voice in them",
-                detail: "Turn this off if a quiet dictation is ever missed."
+                title: L("Ignore recordings with no voice in them"),
+                detail: L("Turn this off if a quiet dictation is ever missed.")
             ) {
                 Toggle("", isOn: $settings.requireVoiceActivity)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
@@ -184,11 +184,11 @@ struct EnginePane: View {
 
         SettingsCard(
             eyebrow: "Filler words",
-            caption: "Add or remove words to customise the list."
+            caption: L("Add or remove words to customise the list.")
         ) {
             SettingsRow(
-                title: "Remove filler words",
-                detail: "Automatically remove fillers like “um” and “uh” from transcripts."
+                title: L("Remove filler words"),
+                detail: L("Automatically remove fillers like “um” and “uh” from transcripts.")
             ) {
                 Toggle("", isOn: $settings.removeFillerWords)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
@@ -202,9 +202,9 @@ struct EnginePane: View {
         if settings.provider.supportsStreamingTranscription {
             SettingsCard(
                 eyebrow: "Live text",
-                caption: "Engines that support it send the transcript back word by word instead of all at once, so you see it forming rather than waiting for the finished text. With Apple Speech the words appear while you are still talking; every other engine takes a finished recording, so there it shortens the wait after you stop rather than removing it."
+                caption: L("Engines that support it send the transcript back word by word instead of all at once, so you see it forming rather than waiting for the finished text. With Apple Speech the words appear while you are still talking; every other engine takes a finished recording, so there it shortens the wait after you stop rather than removing it.")
             ) {
-                SettingsRow(title: "While the transcript arrives") {
+                SettingsRow(title: L("While the transcript arrives")) {
                     Picker("", selection: $settings.streamingMode) {
                         ForEach(StreamingMode.allCases) { mode in
                             Text(mode.title).tag(mode)
@@ -238,12 +238,12 @@ struct EnginePane: View {
         SettingsCard(eyebrow: "Language") {
             if let unsupported = unsupportedParakeetLanguage {
                 StatusLabel(
-                    text: "Parakeet does not support \(unsupported). Choose Whisper or Nemotron to transcribe this language.",
+                    text: L("Parakeet does not support \(unsupported). Choose Whisper or Nemotron to transcribe this language."),
                     tone: .warn,
                     symbol: "exclamationmark.triangle"
                 )
             }
-            languageDescription("Parakeet detects the language automatically. It supports 25 European languages.")
+            languageDescription(L("Parakeet detects the language automatically. It supports 25 European languages."))
         }
     }
 
@@ -298,11 +298,11 @@ struct EnginePane: View {
     private var languageCaption: String {
         switch settings.provider {
         case .appleSpeech:
-            return "Apple Speech cannot detect the language. Automatic means whatever your Mac is set to, so if you dictate in another language, name it here."
+            return L("Apple Speech cannot detect the language. Automatic means whatever your Mac is set to, so if you dictate in another language, name it here.")
         case .cohere:
-            return "Cohere Transcribe supports 14 languages. Automatic lets it detect which one you are speaking. Naming the language helps when a recording is short."
+            return L("Cohere Transcribe supports 14 languages. Automatic lets it detect which one you are speaking. Naming the language helps when a recording is short.")
         default:
-            return "Automatic lets the engine detect the language, which works well for most people. Naming it helps when a recording is short or mixes languages."
+            return L("Automatic lets the engine detect the language, which works well for most people. Naming it helps when a recording is short or mixes languages.")
         }
     }
 
@@ -312,10 +312,10 @@ struct EnginePane: View {
 
     private var requirementEyebrow: String {
         switch settings.provider {
-        case .whisper, .parakeet, .nemotron, .cohere: return "Models"
-        case .openAI, .gemini: return "Account"
-        case .custom: return "Your server"
-        case .appleSpeech: return "Options"
+        case .whisper, .parakeet, .nemotron, .cohere: return L("Models")
+        case .openAI, .gemini: return L("Account")
+        case .custom: return L("Your server")
+        case .appleSpeech: return L("Options")
         }
     }
 
@@ -347,7 +347,7 @@ struct EnginePane: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-        .accessibilityValue(text ?? (rating == 0 ? "Unrated" : "\(rating) out of 4"))
+        .accessibilityValue(text ?? (rating == 0 ? L("Unrated") : L("\(rating) out of 4")))
     }
 }
 
@@ -370,15 +370,15 @@ private struct TextReplacementList: View {
                     Toggle("", isOn: $rule.isEnabled)
                         .labelsHidden()
                         .toggleStyle(.checkbox)
-                        .help(rule.isEnabled ? "Applied" : "Kept but skipped")
+                        .help(rule.isEnabled ? L("Applied") : L("Kept but skipped"))
 
-                    field("Heard", text: $rule.spoken)
+                    field(L("Heard"), text: $rule.spoken)
 
                     Image(systemName: "arrow.right")
                         .font(.system(size: 10))
                         .foregroundStyle(Color.mfTextPrimary.opacity(0.35))
 
-                    field("Written", text: $rule.written)
+                    field(L("Written"), text: $rule.written)
 
                     Button {
                         settings.textReplacements.removeAll { $0.id == rule.id }
@@ -429,7 +429,7 @@ private struct TextReplacementList: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
         panel.allowsMultipleSelection = false
-        panel.message = "Choose a corrections file exported from MicMyDay."
+        panel.message = L("Choose a corrections file exported from MicMyDay.")
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
@@ -439,7 +439,7 @@ private struct TextReplacementList: View {
         } catch let failure as TextReplacementExchange.Failure {
             exchangeNote = failure.errorDescription
         } catch {
-            exchangeNote = "That file could not be read."
+            exchangeNote = L("That file could not be read.")
         }
     }
 
@@ -454,9 +454,9 @@ private struct TextReplacementList: View {
             // goes through a temporary file beside it, which the sandbox has
             // not been asked about.
             try TextReplacementExchange.export(settings.textReplacements).write(to: url)
-            exchangeNote = "Exported to \(url.lastPathComponent)."
+            exchangeNote = L("Exported to \(url.lastPathComponent).")
         } catch {
-            exchangeNote = "The file could not be saved."
+            exchangeNote = L("The file could not be saved.")
         }
     }
 
@@ -618,18 +618,18 @@ private struct VoiceActivityReadiness: View {
             EmptyView()
         case .fetching:
             StatusLabel(
-                text: "Getting what this check needs. Recordings are transcribed as usual until it arrives.",
+                text: L("Getting what this check needs. Recordings are transcribed as usual until it arrives."),
                 tone: .neutral,
                 symbol: "arrow.down.circle"
             )
         case .absent:
             row(
-                text: "This check is not ready yet. Recordings are transcribed as usual until it is.",
+                text: L("This check is not ready yet. Recordings are transcribed as usual until it is."),
                 tone: .warn
             )
         case .failed:
             row(
-                text: "What this check needs could not be downloaded. MicMyDay will try again by itself, and recordings are transcribed as usual in the meantime.",
+                text: L("What this check needs could not be downloaded. MicMyDay will try again by itself, and recordings are transcribed as usual in the meantime."),
                 tone: .warn
             )
         }

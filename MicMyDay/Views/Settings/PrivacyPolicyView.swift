@@ -6,7 +6,7 @@ struct PrivacyPolicyView: View {
     private var policy: String {
         guard let url = Bundle.main.url(forResource: "Privacy", withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else {
-            return "Privacy information could not be loaded. Please contact the developer before using a network provider."
+            return L("Privacy information could not be loaded. Please contact the developer before using a network provider.")
         }
         return text
     }

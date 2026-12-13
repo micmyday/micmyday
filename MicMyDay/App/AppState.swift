@@ -23,13 +23,13 @@ enum AppPhase: Equatable {
 
     var title: String {
         switch self {
-        case .idle: return "Ready"
-        case .requestingPermission: return "Checking permissions…"
-        case .recording: return "Listening…"
-        case .transcribing: return "Transcribing…"
-        case .enhancing: return "Enhancing…"
-        case .inserting: return "Typing…"
-        case .failed: return "Needs attention"
+        case .idle: return L("Ready")
+        case .requestingPermission: return L("Checking permissions…")
+        case .recording: return L("Listening…")
+        case .transcribing: return L("Transcribing…")
+        case .enhancing: return L("Enhancing…")
+        case .inserting: return L("Typing…")
+        case .failed: return L("Needs attention")
         }
     }
 
@@ -93,30 +93,30 @@ struct RecoveryAdvice: Equatable {
             }
         }
         if let urlError = error as? URLError {
-            let host = urlError.failingURL?.host() ?? "the transcription server"
-            return RecoveryAdvice(message: "The transcription request failed: the server at \(host) could not be reached. Your recording was deleted; nothing was sent anywhere else.")
+            let host = urlError.failingURL?.host() ?? L("the transcription server")
+            return RecoveryAdvice(message: L("The transcription request failed: the server at \(host) could not be reached. Your recording was deleted; nothing was sent anywhere else."))
         }
         return RecoveryAdvice(message: error.localizedDescription)
     }
 
-    static let silence = "No speech was recognized. Check the selected microphone in Settings → Voice, make sure it is not muted, and try again."
+    static let silence = L("No speech was recognized. Check the selected microphone in Settings → Voice, make sure it is not muted, and try again.")
 
     /// Why a dictation did not start, when entitlement is the reason. Phrased
     /// as the state's own explanation so the trial and a failed check do not
     /// read as the same problem.
     static func licenceRequired(_ state: LicenseState) -> RecoveryAdvice {
-        RecoveryAdvice(message: state.blockedReason ?? "A licence is required to dictate.")
+        RecoveryAdvice(message: state.blockedReason ?? L("A licence is required to dictate."))
     }
 
     /// A step ran past the point where waiting could still be the right thing.
     static func tookTooLong(_ step: String) -> RecoveryAdvice {
         RecoveryAdvice(
-            message: "\(step) was taking too long, so MicMyDay stopped waiting. If this keeps happening, check your connection, or switch to a local model in Settings so dictation does not depend on a server."
+            message: L("\(step) was taking too long, so MicMyDay stopped waiting. If this keeps happening, check your connection, or switch to a local model in Settings so dictation does not depend on a server.")
         )
     }
 
     static let accessibility = RecoveryAdvice(
-        message: "Transcription finished, but MicMyDay could not paste it: Accessibility access is turned off. The text is on the clipboard, so press ⌘V, or turn the permission on to paste automatically.",
+        message: L("Transcription finished, but MicMyDay could not paste it: Accessibility access is turned off. The text is on the clipboard, so press ⌘V, or turn the permission on to paste automatically."),
         offersAccessibility: true,
         permissionIssue: .accessibility
     )
@@ -167,18 +167,18 @@ struct CoachingTip: Equatable {
     static let all: [CoachingTip] = [
         CoachingTip(
             symbol: "keyboard",
-            title: "Talk from anywhere",
-            text: "Put your cursor where the text should land, whether a terminal, an editor, or a browser field, then press the shortcut. MicMyDay returns focus to that app and types there."
+            title: L("Talk from anywhere"),
+            text: L("Put your cursor where the text should land, whether a terminal, an editor, or a browser field, then press the shortcut. MicMyDay returns focus to that app and types there.")
         ),
         CoachingTip(
             symbol: "clipboard.fill",
-            title: "The clipboard is the safety net",
-            text: "Every transcript is also copied. If auto-paste is not possible, your words are one ⌘V away."
+            title: L("The clipboard is the safety net"),
+            text: L("Every transcript is also copied. If auto-paste is not possible, your words are one ⌘V away.")
         ),
         CoachingTip(
             symbol: "wand.and.stars",
-            title: "Speak in whole thoughts",
-            text: "Long, rambling sentences transcribe better than short fragments, and rewriting can restructure them into a crisp agent prompt."
+            title: L("Speak in whole thoughts"),
+            text: L("Long, rambling sentences transcribe better than short fragments, and rewriting can restructure them into a crisp agent prompt.")
         ),
     ]
 }
@@ -314,9 +314,9 @@ final class AppState: ObservableObject {
     private var overlayFinalTextSession = -1
     @Published private(set) var hotKeyError: String?
     @Published private(set) var hotKeyRegistered = false
-    @Published private(set) var microphoneStatus = "Not requested"
-    @Published private(set) var speechStatus = "Not requested"
-    @Published private(set) var accessibilityStatus = "Not granted"
+    @Published private(set) var microphoneStatus = L("Not requested")
+    @Published private(set) var speechStatus = L("Not requested")
+    @Published private(set) var accessibilityStatus = L("Not granted")
     /// Set when a restart could not be started, so the user is told to quit and
     /// reopen rather than being left with an unexplained dead button.
     @Published private(set) var relaunchFailed = false
@@ -714,7 +714,7 @@ final class AppState: ObservableObject {
         // looks like the app got worse.
         recorder.onInputFellBack = { [weak self] name in
             Task { @MainActor [weak self] in
-                self?.announceProfile("Using “\(name)”")
+                self?.announceProfile(L("Using “\(name)”"))
             }
         }
 
@@ -1032,7 +1032,7 @@ final class AppState: ObservableObject {
         onboardingWindow = presentChromelessWindow(
             root: root,
             size: CGSize(width: 960, height: 750),
-            accessibilityTitle: "MicMyDay Setup"
+            accessibilityTitle: L("MicMyDay Setup")
         )
         updateWindowVisibility()
     }
@@ -1054,7 +1054,7 @@ final class AppState: ObservableObject {
             // The design specifies 660 x 470; opening a little larger leaves
             // room for the detail pane without an immediate resize.
             size: CGSize(width: 820, height: 600),
-            accessibilityTitle: "MicMyDay History",
+            accessibilityTitle: L("MicMyDay History"),
             centresTrafficLights: true
         )
         updateWindowVisibility()
@@ -1106,7 +1106,7 @@ final class AppState: ObservableObject {
         settingsWindow = presentChromelessWindow(
             root: root,
             size: CGSize(width: 900, height: 680),
-            accessibilityTitle: "MicMyDay Settings",
+            accessibilityTitle: L("MicMyDay Settings"),
             opensWithNothingFocused: true
         )
         updateWindowVisibility()
@@ -2344,13 +2344,16 @@ final class AppState: ObservableObject {
         let speech = Self.speechDescription(AppleSpeechTranscriber.authorizationStatus)
         if speechStatus != speech { speechStatus = speech }
 
-        let accessibility = TextInjector.isAccessibilityTrusted ? "Granted" : "Not granted"
+        // The fact is kept beside the words for it. The words are shown and
+        // translated; nothing may be decided by comparing them.
+        let accessibilityGranted = TextInjector.isAccessibilityTrusted
+        let accessibility = accessibilityGranted ? L("Granted") : L("Not granted")
         if accessibilityStatus != accessibility { accessibilityStatus = accessibility }
         let monitoring = inputMonitoringPermission.isGranted
         if inputMonitoringGranted != monitoring { inputMonitoringGranted = monitoring }
         let issues = PermissionIssue.missing(
             microphone: microphoneGranted, speech: speechGranted,
-            accessibility: accessibility == "Granted", inputMonitoring: monitoring,
+            accessibility: accessibilityGranted, inputMonitoring: monitoring,
             provider: settings.provider, modifierOnlyShortcut: settings.shortcut.isModifierOnly,
             automaticPaste: settings.automaticPasteEnabled
         )
@@ -2362,7 +2365,7 @@ final class AppState: ObservableObject {
         if let helped = permissionDragHelper.issue {
             let granted: Bool
             switch helped {
-            case .accessibility: granted = accessibility == "Granted"
+            case .accessibility: granted = accessibilityGranted
             case .inputMonitoring: granted = monitoring
             default: granted = false
             }
@@ -2407,7 +2410,7 @@ final class AppState: ObservableObject {
             launchAtLoginEnabled = enabled
         } catch {
             launchAtLoginEnabled = SMAppService.mainApp.status == .enabled
-            enterFailedState(RecoveryAdvice(message: "Launch at Login could not be changed: \(error.localizedDescription)"))
+            enterFailedState(RecoveryAdvice(message: L("Launch at Login could not be changed: \(error.localizedDescription)")))
         }
     }
 
@@ -2774,13 +2777,13 @@ final class AppState: ObservableObject {
         let text = exact ? lastTranscript : lastTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             enterFailedState(RecoveryAdvice(
-                message: "There is no transcript to insert yet."
+                message: L("There is no transcript to insert yet.")
             ))
             return
         }
         guard let target = currentExternalApplicationPID() else {
             enterFailedState(RecoveryAdvice(
-                message: "Inserting again needs another app in front to type into. Click where the text should go, then press the shortcut."
+                message: L("Inserting again needs another app in front to type into. Click where the text should go, then press the shortcut.")
             ))
             return
         }
@@ -2851,26 +2854,26 @@ final class AppState: ObservableObject {
         // which sends the user hunting in the wrong place entirely.
         guard AXIsProcessTrusted() else {
             enterFailedState(RecoveryAdvice(
-                message: "Editing by voice needs Accessibility access, which reads the selection and types the result.",
+                message: L("Editing by voice needs Accessibility access, which reads the selection and types the result."),
                 offersAccessibility: true
             ))
             return
         }
         guard settings.enhancementEnabled, settings.rewriteProviderIsConfigured else {
             enterFailedState(RecoveryAdvice(
-                message: "Editing by voice needs rewriting switched on, since a model is what carries out the instruction."
+                message: L("Editing by voice needs rewriting switched on, since a model is what carries out the instruction.")
             ))
             return
         }
         guard settings.automaticPasteEnabled else {
             enterFailedState(RecoveryAdvice(
-                message: "Editing by voice replaces the selection for you, which needs automatic pasting switched on."
+                message: L("Editing by voice replaces the selection for you, which needs automatic pasting switched on.")
             ))
             return
         }
         guard let target = currentExternalApplicationPID() else {
             enterFailedState(RecoveryAdvice(
-                message: "Editing by voice needs another app in front, since the selection lives there. Click into the text you want changed, then press the shortcut."
+                message: L("Editing by voice needs another app in front, since the selection lives there. Click into the text you want changed, then press the shortcut.")
             ))
             return
         }
@@ -2911,7 +2914,7 @@ final class AppState: ObservableObject {
             guard let captured else {
                 stopEditWatcher()
                 enterFailedState(RecoveryAdvice(
-                    message: "Nothing is selected. Select the text you want changed, then press the shortcut."
+                    message: L("Nothing is selected. Select the text you want changed, then press the shortcut.")
                 ))
                 return
             }
@@ -3007,7 +3010,7 @@ final class AppState: ObservableObject {
         guard phase.isRecording || phase == .requestingPermission else { return }
         hotKeyPressStartedAt = nil
         handsFreeKey.disarm()
-        showOverlayNote("Hands-free")
+        showOverlayNote(L("Hands-free"))
     }
 
     /// Shows a short-lived chip on the recording pill, where the armed
@@ -3146,7 +3149,7 @@ final class AppState: ObservableObject {
             // judged without dictating; a real take shows the words so far,
             // then the settled text once it exists.
             livePreviewText: overlayPreviewing && !controllable
-                ? "The words you say appear here, a moment before they land in your app."
+                ? L("The words you say appear here, a moment before they land in your app.")
                 : overlayWords(final: finalText),
             livePreviewFirm: !finalText.isEmpty || (overlayPreviewing && !controllable),
             livePreviewFirmWords: previewSession == dictationSession ? previewFirmWords : nil,
@@ -3834,7 +3837,7 @@ final class AppState: ObservableObject {
             } catch {
                 guard let self, self.dictationSession == session, !(error is CancellationError) else { return }
                 self.enterFailedState(RecoveryAdvice(
-                    message: "That file could not be read as audio. MicMyDay can transcribe the audio formats macOS itself can play."
+                    message: L("That file could not be read as audio. MicMyDay can transcribe the audio formats macOS itself can play.")
                 ))
                 return
             }
@@ -3851,7 +3854,7 @@ final class AppState: ObservableObject {
             if let hostedLimit, prepared.seconds > hostedLimit {
                 try? FileManager.default.removeItem(at: prepared.url)
                 self.enterFailedState(RecoveryAdvice(
-                    message: "This recording is longer than the hosted provider accepts in one piece. Choose a local engine in Settings \u{2192} Engine to transcribe long files."
+                    message: L("This recording is longer than the hosted provider accepts in one piece. Choose a local engine in Settings \u{2192} Engine to transcribe long files.")
                 ))
                 return
             }
@@ -3949,26 +3952,26 @@ final class AppState: ObservableObject {
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard textInjector.currentChangeCount == readChangeCount else {
             enterFailedState(RecoveryAdvice(
-                message: "The clipboard changed just as it was read, so nothing was rewritten. Try again."
+                message: L("The clipboard changed just as it was read, so nothing was rewritten. Try again.")
             ))
             return
         }
         guard !clipboard.isEmpty else {
             enterFailedState(RecoveryAdvice(
-                message: "There is no text on the clipboard to rewrite. Copy some text first, then choose a profile here."
+                message: L("There is no text on the clipboard to rewrite. Copy some text first, then choose a profile here.")
             ))
             return
         }
         guard clipboard.count <= Self.clipboardRewriteLimit else {
             enterFailedState(RecoveryAdvice(
-                message: "That is more text than MicMyDay will rewrite in one go. Copy a smaller passage and try again."
+                message: L("That is more text than MicMyDay will rewrite in one go. Copy a smaller passage and try again.")
             ))
             return
         }
         guard let configuration = settings.enhancementConfiguration(forProfileID: profileID) else {
             enterFailedState(RecoveryAdvice(
                 message: settings.rewriteUnavailableReason
-                    ?? "Rewriting needs a provider. Choose one in Settings \u{2192} Rewrite, then try again."
+                    ?? L("Rewriting needs a provider. Choose one in Settings \u{2192} Rewrite, then try again.")
             ))
             showSettings(selecting: .rewrite)
             return
@@ -4005,13 +4008,13 @@ final class AppState: ObservableObject {
                 self.keepTranscript(rewritten, from: session)
                 guard self.textInjector.currentChangeCount == readChangeCount else {
                     self.enterFailedState(RecoveryAdvice(
-                        message: "You copied something else while the rewrite was running, so the clipboard was left as you left it. The rewritten text is here in the panel."
+                        message: L("You copied something else while the rewrite was running, so the clipboard was left as you left it. The rewritten text is here in the panel.")
                     ))
                     return
                 }
                 guard self.textInjector.copyToClipboard(rewritten) else {
                     self.enterFailedState(RecoveryAdvice(
-                        message: "The rewrite finished but the clipboard would not accept it. The text is here in the panel, where it can be copied by hand."
+                        message: L("The rewrite finished but the clipboard would not accept it. The text is here in the panel, where it can be copied by hand.")
                     ))
                     return
                 }
@@ -4048,14 +4051,14 @@ final class AppState: ObservableObject {
     /// neither of which this path has.
     private static func rewriteAdvice(for error: Error) -> RecoveryAdvice {
         if error is CancellationError {
-            return RecoveryAdvice(message: "The rewrite stopped before it finished. The clipboard was left as it was.")
+            return RecoveryAdvice(message: L("The rewrite stopped before it finished. The clipboard was left as it was."))
         }
         if let transcription = error as? TranscriptionError, case .emptyResponse = transcription {
-            return RecoveryAdvice(message: "The rewrite came back empty, so the clipboard was left as it was.")
+            return RecoveryAdvice(message: L("The rewrite came back empty, so the clipboard was left as it was."))
         }
         if let urlError = error as? URLError {
-            let host = urlError.failingURL?.host() ?? "the rewrite server"
-            return RecoveryAdvice(message: "The rewrite failed: the server at \(host) could not be reached. The clipboard was left as it was.")
+            let host = urlError.failingURL?.host() ?? L("the rewrite server")
+            return RecoveryAdvice(message: L("The rewrite failed: the server at \(host) could not be reached. The clipboard was left as it was."))
         }
         // The stock descriptions name the transcription provider, which would
         // send someone to the wrong half of Settings for a rewrite that a
@@ -4063,9 +4066,9 @@ final class AppState: ObservableObject {
         if let transcription = error as? TranscriptionError {
             switch transcription {
             case let .server(statusCode, message):
-                return RecoveryAdvice(message: "The rewrite provider returned HTTP \(statusCode): \(message) The clipboard was left as it was.")
+                return RecoveryAdvice(message: L("The rewrite provider returned HTTP \(String(statusCode)): \(message) The clipboard was left as it was."))
             case .invalidResponse:
-                return RecoveryAdvice(message: "The rewrite provider returned something MicMyDay could not read. The clipboard was left as it was.")
+                return RecoveryAdvice(message: L("The rewrite provider returned something MicMyDay could not read. The clipboard was left as it was."))
             default:
                 break
             }
@@ -4144,7 +4147,7 @@ final class AppState: ObservableObject {
             // so the transcript envelope would be a second, contradictory wrapper.
             enhancement?.quotesTranscript = false
             enhancement?.profileID = "edit-selection"
-            enhancement?.profileName = "Edit selection"
+            enhancement?.profileName = L("Edit selection")
             _ = edit
         }
         // Why no rewrite will run, when none will. A tool answers for itself:
@@ -4159,7 +4162,7 @@ final class AppState: ObservableObject {
             enhancementBlocked = nil
         case .profile:
             enhancementBlocked = enhancement == nil
-                ? "the chosen rewrite profile could not be prepared. Check the rewrite provider in Settings."
+                ? L("the chosen rewrite profile could not be prepared. Check the rewrite provider in Settings.")
                 : nil
         case nil:
             enhancementBlocked = settings.rewriteUnavailableReason
@@ -4311,7 +4314,7 @@ final class AppState: ObservableObject {
                     // rewrite to run still says why, rather than looking like
                     // one that ran and changed nothing.
                     var enhancementNote: String? = enhancementBlocked.map {
-                        "Rewriting was skipped: \($0) Inserted the raw transcript."
+                        L("Rewriting was skipped: \($0) Inserted the raw transcript.")
                     }
                     // Checked before the rewrite: starting one for a cancelled
                     // dictation strands the app in .enhancing and spends a
@@ -4395,11 +4398,11 @@ final class AppState: ObservableObject {
                                 // user can try again without saying it twice.
                                 keepTranscript(spoken, from: session)
                                 enterFailedState(RecoveryAdvice(
-                                    message: "The edit could not be carried out (\(error.localizedDescription)). Your text was left as it was, and what you said is kept; the insert-again shortcut types it wherever your cursor is."
+                                    message: L("The edit could not be carried out (\(error.localizedDescription)). Your text was left as it was, and what you said is kept; the insert-again shortcut types it wherever your cursor is.")
                                 ))
                                 return
                             }
-                            enhancementNote = "Rewriting failed (\(error.localizedDescription)); inserted the raw transcript."
+                            enhancementNote = L("Rewriting failed (\(error.localizedDescription)); inserted the raw transcript.")
                         }
                     } else if edit != nil {
                         // Rewriting was switched off, or its setup was undone,
@@ -4409,7 +4412,7 @@ final class AppState: ObservableObject {
                         returnEditClipboard(edit, watcher: editWatcherOwned)
                         keepTranscript(spoken, from: session)
                         enterFailedState(RecoveryAdvice(
-                            message: "The edit needs rewriting switched on. Your text was left as it was, and what you said is kept; the insert-again shortcut types it wherever your cursor is."
+                            message: L("The edit needs rewriting switched on. Your text was left as it was, and what you said is kept; the insert-again shortcut types it wherever your cursor is.")
                         ))
                         return
                     }
@@ -4817,21 +4820,21 @@ final class AppState: ObservableObject {
 
     private static func microphoneDescription(_ status: AVAuthorizationStatus) -> String {
         switch status {
-        case .authorized: return "Granted"
-        case .denied: return "Denied"
-        case .restricted: return "Restricted"
-        case .notDetermined: return "Not requested"
-        @unknown default: return "Unknown"
+        case .authorized: return L("Granted")
+        case .denied: return L("Denied")
+        case .restricted: return L("Restricted")
+        case .notDetermined: return L("Not requested")
+        @unknown default: return L("Unknown")
         }
     }
 
     private static func speechDescription(_ status: SFSpeechRecognizerAuthorizationStatus) -> String {
         switch status {
-        case .authorized: return "Granted"
-        case .denied: return "Denied"
-        case .restricted: return "Restricted"
-        case .notDetermined: return "Not requested"
-        @unknown default: return "Unknown"
+        case .authorized: return L("Granted")
+        case .denied: return L("Denied")
+        case .restricted: return L("Restricted")
+        case .notDetermined: return L("Not requested")
+        @unknown default: return L("Unknown")
         }
     }
 }
@@ -4865,8 +4868,8 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         app.append(.states)
         #endif
         return [
-            Section(label: "Dictation", panes: [.voice, .engine, .rewrite, .output, .overlay]),
-            Section(label: "App", panes: app),
+            Section(label: L("Dictation"), panes: [.voice, .engine, .rewrite, .output, .overlay]),
+            Section(label: L("App"), panes: app),
         ]
     }
 
@@ -4882,16 +4885,16 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: return "General"
-        case .voice: return "Recording"
-        case .engine: return "Transcription"
-        case .output: return "Output"
-        case .rewrite: return "Rewrite"
-        case .overlay: return "Overlay"
-        case .usage: return "Usage"
-        case .licence: return "Licence"
-        case .permissions: return "Permissions"
-        case .states: return "States"
+        case .general: return L("General")
+        case .voice: return L("Recording")
+        case .engine: return L("Transcription")
+        case .output: return L("Output")
+        case .rewrite: return L("Rewrite")
+        case .overlay: return L("Overlay")
+        case .usage: return L("Usage")
+        case .licence: return L("Licence")
+        case .permissions: return L("Permissions")
+        case .states: return L("States")
         }
     }
 
@@ -4921,32 +4924,32 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     var lede: String {
         switch self {
         case .general:
-            return "Adjust appearance, startup, sound cues and transcript history to suit your preferences."
+            return L("Adjust appearance, startup, sound cues and transcript history to suit your preferences.")
         case .voice:
-            return "Adjust recording controls to suit how you dictate."
+            return L("Adjust recording controls to suit how you dictate.")
         case .engine:
-            return "Choose your transcription engine and adjust how your speech is turned into text."
+            return L("Choose your transcription engine and adjust how your speech is turned into text.")
         case .rewrite:
-            return "An optional step after transcription that refines your text the way you want."
+            return L("An optional step after transcription that refines your text the way you want.")
         case .output:
-            return "Choose how transcripts are inserted and how the clipboard is used."
+            return L("Choose how transcripts are inserted and how the clipboard is used.")
         case .overlay:
-            return "Adjust the recording overlay’s appearance, position and live text preview."
+            return L("Adjust the recording overlay’s appearance, position and live text preview.")
         case .usage:
-            return "View transcription and rewriting activity by model, profile and time period."
+            return L("View transcription and rewriting activity by model, profile and time period.")
         case .permissions:
-            return "Manage macOS permissions and sharing choices for the features you use."
+            return L("Manage macOS permissions and sharing choices for the features you use.")
         case .licence:
             // The Mac App Store edition has no trial and nothing to activate,
             // so the heading must not promise either above a pane that offers
             // neither.
             #if APP_STORE
-            return "See how this copy of MicMyDay is licensed and updated."
+            return L("See how this copy of MicMyDay is licensed and updated.")
             #else
-            return "Check your trial or licence status and manage activation on this Mac."
+            return L("Check your trial or licence status and manage activation on this Mac.")
             #endif
         case .states:
-            return "Preview how the app looks during each stage of dictation."
+            return L("Preview how the app looks during each stage of dictation.")
         }
     }
 }

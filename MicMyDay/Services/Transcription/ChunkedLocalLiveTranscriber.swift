@@ -334,15 +334,15 @@ final class ChunkedLocalLiveTranscriber: LiveTranscribing, @unchecked Sendable {
             converter = AVAudioConverter(from: buffer.format, to: Self.targetFormat)
         }
         guard let converter else {
-            throw TranscriptionError.localInferenceFailed("The audio format could not be converted.")
+            throw TranscriptionError.localInferenceFailed(L("The audio format could not be converted."))
         }
         guard buffer.format == converter.inputFormat else {
-            throw TranscriptionError.localInferenceFailed("The audio format changed mid-recording.")
+            throw TranscriptionError.localInferenceFailed(L("The audio format changed mid-recording."))
         }
         let ratio = Self.targetFormat.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 64
         guard let output = AVAudioPCMBuffer(pcmFormat: Self.targetFormat, frameCapacity: capacity) else {
-            throw TranscriptionError.localInferenceFailed("The audio buffer could not be allocated.")
+            throw TranscriptionError.localInferenceFailed(L("The audio buffer could not be allocated."))
         }
         var fed = false
         var conversionError: NSError?
@@ -357,7 +357,7 @@ final class ChunkedLocalLiveTranscriber: LiveTranscribing, @unchecked Sendable {
         }
         if let conversionError { throw conversionError }
         guard status != .error else {
-            throw TranscriptionError.localInferenceFailed("The audio could not be resampled.")
+            throw TranscriptionError.localInferenceFailed(L("The audio could not be resampled."))
         }
         return output
     }

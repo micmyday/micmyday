@@ -19,11 +19,11 @@ struct OverlayChapter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             ChapterHeading(
-                title: "Overlay",
-                lede: "A small indicator shows that MicMyDay is listening. It is on screen now — pick the shape you want and watch it change."
+                title: L("Overlay"),
+                lede: L("A small indicator shows that MicMyDay is listening. It is on screen now — pick the shape you want and watch it change.")
             )
 
-            SettingsRow(title: "Show the overlay while recording") {
+            SettingsRow(title: L("Show the overlay while recording")) {
                 Toggle("", isOn: $settings.overlayEnabled)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
             }
@@ -42,7 +42,7 @@ struct OverlayChapter: View {
                 preview
             } else {
                 StatusLabel(
-                    text: "Nothing will appear while you dictate. You can turn this back on in Settings → Overlay.",
+                    text: L("Nothing will appear while you dictate. You can turn this back on in Settings → Overlay."),
                     tone: .neutral,
                     symbol: "info.circle"
                 )
@@ -57,7 +57,7 @@ struct OverlayChapter: View {
     }
 
     private var shape: some View {
-        section("SHAPE") {
+        section(L("SHAPE")) {
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2),
                 spacing: 8
@@ -72,7 +72,7 @@ struct OverlayChapter: View {
     }
 
     private var size: some View {
-        section("SIZE") {
+        section(L("SIZE")) {
             HStack(alignment: .top, spacing: 8) {
                 ForEach(OverlaySize.allCases) { option in
                     SizeCard(option: option, selected: settings.overlaySize == option) {
@@ -84,7 +84,7 @@ struct OverlayChapter: View {
     }
 
     private var design: some View {
-        section("DESIGN") {
+        section(L("DESIGN")) {
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3),
                 spacing: 10
@@ -102,10 +102,10 @@ struct OverlayChapter: View {
     }
 
     private var preview: some View {
-        section("LIVE TEXT") {
+        section(L("LIVE TEXT")) {
             SettingsRow(
-                title: "Show words as you speak them",
-                detail: "Works with models that run on this Mac, and with Apple Speech in local mode."
+                title: L("Show words as you speak them"),
+                detail: L("Works with models that run on this Mac, and with Apple Speech in local mode.")
             ) {
                 Toggle("", isOn: $settings.overlayLivePreview)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)

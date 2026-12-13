@@ -218,7 +218,7 @@ final class WhisperCppEngine: @unchecked Sendable {
 
         let elapsed = began.duration(to: .now)
         guard status == 0 else {
-            throw TranscriptionError.localInferenceFailed("whisper.cpp inference failed (status \(status)).")
+            throw TranscriptionError.localInferenceFailed(L("whisper.cpp inference failed (status \(String(status)))."))
         }
 
         var transcript = ""
@@ -259,7 +259,7 @@ final class WhisperCppEngine: @unchecked Sendable {
         }
         let elapsed = began.duration(to: .now)
         guard status == 0 else {
-            throw TranscriptionError.localInferenceFailed("Parakeet inference failed (status \(status)).")
+            throw TranscriptionError.localInferenceFailed(L("Parakeet inference failed (status \(String(status)))."))
         }
 
         var transcript = ""
@@ -280,7 +280,7 @@ final class WhisperCppEngine: @unchecked Sendable {
 
     private func loadContext(modelPath: String, engine: LocalModelEngine) throws -> OpaquePointer {
         guard !terminating else {
-            throw TranscriptionError.localInferenceFailed("The app is quitting.")
+            throw TranscriptionError.localInferenceFailed(L("The app is quitting."))
         }
         if let context, contextModelPath == modelPath, contextEngine == engine {
             return context
@@ -289,7 +289,7 @@ final class WhisperCppEngine: @unchecked Sendable {
 
         guard FileManager.default.fileExists(atPath: modelPath) else {
             throw TranscriptionError.invalidConfiguration(
-                "The selected local model is not downloaded. Download it in Settings → Engine."
+                L("The selected local model is not downloaded. Download it in Settings → Engine.")
             )
         }
 
@@ -309,7 +309,7 @@ final class WhisperCppEngine: @unchecked Sendable {
                 "This model does not run on this engine.")
         }
         guard let loaded else {
-            throw TranscriptionError.localInferenceFailed("The local model could not be loaded. Re-download it in Settings.")
+            throw TranscriptionError.localInferenceFailed(L("The local model could not be loaded. Re-download it in Settings."))
         }
         context = loaded
         contextModelPath = modelPath

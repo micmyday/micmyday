@@ -15,23 +15,23 @@ enum AudioRecorderError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .microphoneDenied:
-            return "Microphone access is required. Enable it in System Settings → Privacy & Security → Microphone."
+            return L("Microphone access is required. Enable it in System Settings → Privacy & Security → Microphone.")
         case .unavailableInput:
-            return "No usable microphone input is available."
+            return L("No usable microphone input is available.")
         case let .deviceConfigurationFailed(name, status):
-            return "MicMyDay could not use the selected microphone “\(name)” (macOS error \(status))."
+            return L("MicMyDay could not use the selected microphone “\(name)” (macOS error \(String(status))).")
         case .notRecording:
-            return "There is no active recording to stop."
+            return L("There is no active recording to stop.")
         case let .noAudioCaptured(name):
-            return "The selected microphone “\(name)” delivered no audio frames. Choose another input device in Settings → Voice."
+            return L("The selected microphone “\(name)” delivered no audio frames. Choose another input device in Settings → Voice.")
         case let .silentInput(name, peakDecibels):
             return String(
-                format: "The selected microphone “%@” produced a very weak signal (peak %.0f dBFS). Check that it is connected and unmuted, or choose another input device in Settings → Voice.",
+                format: L("The selected microphone “%@” produced a very weak signal (peak %.0f dBFS). Check that it is connected and unmuted, or choose another input device in Settings → Voice."),
                 name,
                 peakDecibels
             )
         case let .writeFailed(error):
-            return "The microphone recording could not be saved: \(error.localizedDescription)"
+            return L("The microphone recording could not be saved: \(error.localizedDescription)")
         }
     }
 }
@@ -213,7 +213,7 @@ final class AudioRecorder {
 
         var lastError: Error?
         for (index, device) in candidates.enumerated() {
-            let label = device?.name ?? "the system microphone"
+            let label = device?.name ?? L("the system microphone")
             // The preferred device gets a second go: a failure during a
             // configuration change is usually gone a quarter of a second later,
             // and silently moving to another microphone because of a transient
@@ -458,7 +458,7 @@ final class AudioRecorder {
         }
         audioFile = nil
         self.outputURL = nil
-        let deviceName = activeDeviceName ?? "Unknown Input"
+        let deviceName = activeDeviceName ?? L("Unknown Input")
         activeDeviceName = nil
         let sampleRate = activeSampleRate
         activeSampleRate = 0

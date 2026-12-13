@@ -14,14 +14,14 @@ struct EngineChapter: View {
         let whisper = EngineOption(
             provider: .whisper,
             name: "Whisper",
-            tag: WhisperModelCatalog.recommendedEngine == .whisper ? "RECOMMENDED" : nil,
-            facts: ["Free", "Offline", "Up to 100 languages"]
+            tag: WhisperModelCatalog.recommendedEngine == .whisper ? L("RECOMMENDED") : nil,
+            facts: [L("Free"), L("Offline"), L("Up to 100 languages")]
         )
         let parakeet = EngineOption(
             provider: .parakeet,
             name: "Parakeet",
-            tag: WhisperModelCatalog.recommendedEngine == .parakeet ? "RECOMMENDED" : nil,
-            facts: ["Free", "Offline", "25 languages"]
+            tag: WhisperModelCatalog.recommendedEngine == .parakeet ? L("RECOMMENDED") : nil,
+            facts: [L("Free"), L("Offline"), L("25 languages")]
         )
         return WhisperModelCatalog.recommendedEngine == .parakeet
             ? [parakeet, whisper]
@@ -36,53 +36,53 @@ struct EngineChapter: View {
             )
 
             group(
-                label: "LOCAL MODELS & APPLE SPEECH",
-                caption: "Local models keep audio on your Mac. Apple Speech can also use Apple’s cloud.",
+                label: L("LOCAL MODELS & APPLE SPEECH"),
+                caption: L("Local models keep audio on your Mac. Apple Speech can also use Apple’s cloud."),
                 labelColor: .mfReady,
                 cards: localEngineCards + [
                     EngineOption(
                         provider: .nemotron,
                         name: "Nemotron",
                         tag: nil,
-                        facts: ["Free", "Offline", "Live"]
+                        facts: [L("Free"), L("Offline"), L("Live")]
                     ),
                     EngineOption(
                         provider: .cohere,
                         name: "Cohere Transcribe",
                         tag: nil,
-                        facts: ["Free", "Offline", "14 languages"]
+                        facts: [L("Free"), L("Offline"), L("14 languages")]
                     ),
                     EngineOption(
                         provider: .appleSpeech,
                         name: "Apple Speech",
                         tag: nil,
-                        facts: ["Free", "Local or Apple’s cloud", "Fast"]
+                        facts: [L("Free"), L("Local or Apple’s cloud"), L("Fast")]
                     ),
                 ]
             )
 
             group(
-                label: "CLOUD OR YOUR OWN SERVER",
-                caption: "Recordings are sent to your chosen provider or server.",
+                label: L("CLOUD OR YOUR OWN SERVER"),
+                caption: L("Recordings are sent to your chosen provider or server."),
                 labelColor: .mfTextPrimary.opacity(0.45),
                 cards: [
                     EngineOption(
                         provider: .openAI,
                         name: "OpenAI",
                         tag: nil,
-                        facts: ["Pay per use", "Audio sent to OpenAI"]
+                        facts: [L("Pay per use"), L("Audio sent to OpenAI")]
                     ),
                     EngineOption(
                         provider: .gemini,
                         name: "Gemini",
                         tag: nil,
-                        facts: ["API key", "Audio sent to Google"]
+                        facts: [L("API key"), L("Audio sent to Google")]
                     ),
                     EngineOption(
                         provider: .custom,
-                        name: "Custom",
+                        name: L("Custom"),
                         tag: nil,
-                        facts: ["Your server", "Your choice of model"]
+                        facts: [L("Your server"), L("Your choice of model")]
                     ),
                 ]
             )

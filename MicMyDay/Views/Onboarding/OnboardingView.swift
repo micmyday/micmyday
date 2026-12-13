@@ -273,19 +273,19 @@ struct OnboardingView: View {
         case .engine: return SettingsPane.engine.title
         case .setup: return setupLabel
         case .voice: return SettingsPane.voice.title
-        case .rewrite: return "Rewrite"
-        case .profiles: return "Profiles"
-        case .overlay: return "Overlay"
-        case .ready: return "Ready"
+        case .rewrite: return L("Rewrite")
+        case .profiles: return L("Profiles")
+        case .overlay: return L("Overlay")
+        case .ready: return L("Ready")
         }
     }
 
     private var setupLabel: String {
         switch settings.provider {
-        case .whisper, .parakeet, .nemotron, .cohere: return "Model"
-        case .openAI, .gemini: return "API key"
-        case .custom: return "Server"
-        case .appleSpeech: return "Options"
+        case .whisper, .parakeet, .nemotron, .cohere: return L("Model")
+        case .openAI, .gemini: return L("API key")
+        case .custom: return L("Server")
+        case .appleSpeech: return L("Options")
         }
     }
 
@@ -295,29 +295,29 @@ struct OnboardingView: View {
         switch candidate {
         case .access:
             var granted: [String] = []
-            if appState.microphoneGranted { granted.append("Mic") }
+            if appState.microphoneGranted { granted.append(L("Mic")) }
             if appState.speechGranted { granted.append("speech") }
             if appState.inputMonitoringGranted { granted.append("shortcut") }
             if appState.accessibilityGranted { granted.append("auto-paste") }
-            return granted.isEmpty ? "Nothing granted yet" : granted.joined(separator: ", ")
+            return granted.isEmpty ? L("Nothing granted yet") : granted.joined(separator: ", ")
         case .engine:
             return settings.provider.title
         case .setup:
             return setupSummary
         case .voice:
-            return "\(settings.shortcut.displayString) \u{00B7} \(settings.shortcutMode.shortTitle)"
+            return L("\(settings.shortcut.displayString) \u{00B7} \(settings.shortcutMode.shortTitle)")
         case .rewrite:
-            guard settings.enhancementEnabled else { return "Off \u{2014} no AI rewriting" }
+            guard settings.enhancementEnabled else { return L("Off \u{2014} no AI rewriting") }
             let profile = settings.currentRewriteProfile
-            return "\(profile?.name ?? "Rewrite") \u{00B7} \(settings.rewriteProvider.title)"
+            return L("\(profile?.name ?? L("Rewrite")) \u{00B7} \(settings.rewriteProvider.title)")
         case .profiles:
             guard settings.enhancementEnabled else { return nil }
             return settings.currentRewriteProfile?.name
         case .overlay:
-            guard settings.overlayEnabled else { return "Off" }
+            guard settings.overlayEnabled else { return L("Off") }
             return settings.overlayStyle == .dock
-                ? "Dock \u{00B7} \(settings.overlayDockStyle.title)"
-                : "Pill \u{00B7} \(settings.overlaySize.title)"
+                ? L("Dock \u{00B7} \(settings.overlayDockStyle.title)")
+                : L("Pill \u{00B7} \(settings.overlaySize.title)")
         case .ready:
             return nil
         }
@@ -327,15 +327,15 @@ struct OnboardingView: View {
         switch settings.provider {
         case .whisper, .parakeet, .nemotron, .cohere:
             guard let model = WhisperModelCatalog.model(withID: settings.whisperModelID) else { return nil }
-            return "\(model.displayName) \u{00B7} \(model.approximateSizeMB) MB"
+            return L("\(model.displayName) \u{00B7} \(model.approximateSizeMB) MB")
         case .openAI:
-            return "API key"
+            return L("API key")
         case .custom:
             return settings.customBaseURL.isEmpty ? nil : settings.customBaseURL
         case .appleSpeech:
-            return settings.preferOnDevice ? "On this Mac only" : "Cloud processing allowed"
+            return settings.preferOnDevice ? L("On this Mac only") : L("Cloud processing allowed")
         case .gemini:
-            return "API key"
+            return L("API key")
         }
     }
 
@@ -402,47 +402,47 @@ struct OnboardingView: View {
             // Same order the rows are in, so the button always names the one
             // the eye lands on next. Accessibility is asked for last because
             // it is the only one that needs a restart.
-            if !appState.microphoneGranted { return "Allow the microphone to continue" }
-            if !appState.speechGranted { return "Allow speech recognition to continue" }
-            if !appState.inputMonitoringGranted { return "Allow input monitoring to continue" }
-            if appState.accessibilityAllowedPendingRestart { return "Restart to finish" }
-            if !appState.accessibilityGranted { return "Allow accessibility to continue" }
-            return "Continue"
+            if !appState.microphoneGranted { return L("Allow the microphone to continue") }
+            if !appState.speechGranted { return L("Allow speech recognition to continue") }
+            if !appState.inputMonitoringGranted { return L("Allow input monitoring to continue") }
+            if appState.accessibilityAllowedPendingRestart { return L("Restart to finish") }
+            if !appState.accessibilityGranted { return L("Allow accessibility to continue") }
+            return L("Continue")
         case .engine:
             switch settings.provider {
-            case .whisper, .parakeet, .nemotron, .cohere: return "Pick a model"
-            case .openAI, .gemini: return "Add an API key"
-            case .custom: return "Connect your server"
-            case .appleSpeech: return "Continue"
+            case .whisper, .parakeet, .nemotron, .cohere: return L("Pick a model")
+            case .openAI, .gemini: return L("Add an API key")
+            case .custom: return L("Connect your server")
+            case .appleSpeech: return L("Continue")
             }
         case .setup:
-            if setupSatisfied { return "Continue" }
+            if setupSatisfied { return L("Continue") }
             switch settings.provider {
             case .whisper, .parakeet, .nemotron, .cohere:
                 // The selected model's progress, not an arbitrary one: several
                 // downloads can be in flight at once.
                 if let progress = whisperModels.downloadProgress[settings.whisperModelID] {
-                    return "Downloading\u{2026} \(Int(progress * 100))%"
+                    return L("Downloading\u{2026} \(Int(progress * 100))%")
                 }
                 if let other = whisperModels.downloadProgress.values.max() {
-                    return "Downloading\u{2026} \(Int(other * 100))%"
+                    return L("Downloading\u{2026} \(Int(other * 100))%")
                 }
-                return "Download and continue"
-            case .openAI: return "Paste an API key to continue"
-            case .custom: return "Enter a server URL to continue"
-            default: return "Add a credential to continue"
+                return L("Download and continue")
+            case .openAI: return L("Paste an API key to continue")
+            case .custom: return L("Enter a server URL to continue")
+            default: return L("Add a credential to continue")
             }
         case .voice:
-            return "Continue"
+            return L("Continue")
         case .rewrite:
-            if !settings.enhancementEnabled { return "Skip rewriting" }
-            return rewriteConnected ? "Continue" : "Continue without rewriting"
+            if !settings.enhancementEnabled { return L("Skip rewriting") }
+            return rewriteConnected ? L("Continue") : L("Continue without rewriting")
         case .profiles:
-            return "Continue"
+            return L("Continue")
         case .overlay:
-            return "Continue"
+            return L("Continue")
         case .ready:
-            return "Continue"
+            return L("Continue")
         }
     }
 

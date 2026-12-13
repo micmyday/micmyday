@@ -133,7 +133,7 @@ final class LlamaCppEngine: @unchecked Sendable {
         isCancelled: @escaping @Sendable () -> Bool = { false }
     ) throws -> OpaquePointer {
         guard !terminating else {
-            throw TranscriptionError.invalidConfiguration("MicMyDay is quitting.")
+            throw TranscriptionError.invalidConfiguration(L("MicMyDay is quitting."))
         }
         if let session, loadedModelPath == modelPath { return session }
 
@@ -231,20 +231,20 @@ final class LlamaCppEngine: @unchecked Sendable {
         switch status {
         case .loadFailed:
             return .invalidConfiguration(
-                "The rewrite model could not be loaded. Deleting it and downloading it again usually fixes this."
+                L("The rewrite model could not be loaded. Deleting it and downloading it again usually fixes this.")
             )
         case .promptTooLong:
             return .invalidConfiguration(
-                "This dictation is too long for a model running on your Mac. A provider has no such limit."
+                L("This dictation is too long for a model running on your Mac. A provider has no such limit.")
             )
         case .empty:
             return .emptyResponse
         case .truncated:
             return .invalidConfiguration(
-                "The rewrite ran longer than the model on this Mac allows. The original text was kept."
+                L("The rewrite ran longer than the model on this Mac allows. The original text was kept.")
             )
         default:
-            return .invalidConfiguration("The rewrite model stopped unexpectedly. The original text was kept.")
+            return .invalidConfiguration(L("The rewrite model stopped unexpectedly. The original text was kept."))
         }
     }
 

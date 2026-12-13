@@ -53,7 +53,7 @@ struct RewriteChapter: View {
     private var localModelPicker: some View {
         if settings.rewriteProvider == .onDevice {
             VStack(alignment: .leading, spacing: 10) {
-                SectionEyebrow(text: "MODEL")
+                SectionEyebrow(text: L("MODEL"))
                 LocalRewriteModelPicker()
             }
         }
@@ -72,14 +72,14 @@ struct RewriteOffComparison: View {
     // both columns showed the reader nothing, since with rewriting off there is
     // by definition no difference to see. What is worth showing is what turning
     // it on would do, so the columns are a real before and after.
-    private let spoken = "um so refactor the auth module to use the new session store, no wait, keep the old API as a deprecated shim, and uh add tests for the token refresh path"
-    private let rewritten = "Refactor the auth module to use the new session store, keep the old API as a deprecated shim, and add tests for the token refresh path."
+    private let spoken = L("um so refactor the auth module to use the new session store, no wait, keep the old API as a deprecated shim, and uh add tests for the token refresh path")
+    private let rewritten = L("Refactor the auth module to use the new session store, keep the old API as a deprecated shim, and add tests for the token refresh path.")
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
-                column(label: "YOU SAID", text: spoken)
-                column(label: "WITH REWRITING ON", text: rewritten)
+                column(label: L("YOU SAID"), text: spoken)
+                column(label: L("WITH REWRITING ON"), text: rewritten)
             }
             Text("Use rewriting to clean up a transcript or turn it into a message, email or AI prompt using a profile’s instructions.")
                 .font(.system(size: 11))
@@ -123,7 +123,7 @@ struct RewriteProviderPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if showsEyebrow {
-                SectionEyebrow(text: "REWRITE ENGINE")
+                SectionEyebrow(text: L("REWRITE ENGINE"))
             }
 
             LazyVGrid(columns: columns, spacing: 10) {
@@ -137,7 +137,7 @@ struct RewriteProviderPicker: View {
             if let message = blockedMessage {
                 RewriteSetupWarning(
                     headline: message,
-                    detail: "Transcripts will be inserted without rewriting until setup is complete."
+                    detail: L("Transcripts will be inserted without rewriting until setup is complete.")
                 )
             }
         }
@@ -193,7 +193,7 @@ struct RewriteProviderPicker: View {
             KeyedProviderCredentials(onConnected: onConnected)
         case .url:
             VStack(alignment: .leading, spacing: 12) {
-                LabelledField(label: "Base URL") {
+                LabelledField(label: L("Base URL")) {
                     TextField("http://127.0.0.1:11434/v1", text: $settings.enhancementBaseURL)
                 }
                 RewriteHeadersSection()
@@ -223,10 +223,10 @@ struct RewriteProviderPicker: View {
         case .onDevice:
             // Local availability belongs beside the selected model.
             return nil
-        case .anthropic: return "Add your Anthropic API key and pick a model to turn rewriting on."
-        case .gemini: return "Add your Gemini API key and pick a model to turn rewriting on."
-        case .openai: return "Add your OpenAI API key and pick a model to turn rewriting on."
-        case .custom: return "Enter your server URL and pick a model to turn rewriting on."
+        case .anthropic: return L("Add your Anthropic API key and pick a model to turn rewriting on.")
+        case .gemini: return L("Add your Gemini API key and pick a model to turn rewriting on.")
+        case .openai: return L("Add your OpenAI API key and pick a model to turn rewriting on.")
+        case .custom: return L("Enter your server URL and pick a model to turn rewriting on.")
         }
     }
 }
@@ -302,7 +302,7 @@ private struct KeyedProviderCredentials: View {
             }
 
             HStack(spacing: 10) {
-                Button(validation == .validating ? "Checking key\u{2026}" : "Use key") {
+                Button(validation == .validating ? L("Checking key\u{2026}") : L("Use key")) {
                     validate()
                 }
                 .buttonStyle(.beacon)
@@ -387,7 +387,7 @@ private struct KeyedProviderCredentials: View {
                 let ids = try await ProviderModelCatalog.fetchModelIDs(baseURL: baseURL, apiKey: key)
                 let models = ProviderModelCatalog.chatModels(in: ids)
                 guard !models.isEmpty else {
-                    validation = .failed("Key verified, but no compatible models were found.")
+                    validation = .failed(L("Key verified, but no compatible models were found."))
                     return
                 }
                 // A model the user picked earlier stays selected as long as
@@ -407,7 +407,7 @@ private struct KeyedProviderCredentials: View {
                 }
                 validation = .validated(models)
             } catch {
-                validation = .failed("Couldn’t connect: \(error.localizedDescription)")
+                validation = .failed(L("Couldn’t connect: \(error.localizedDescription)"))
             }
         }
     }
@@ -419,7 +419,7 @@ struct RewriteHeadersSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionEyebrow(text: "HEADERS")
+            SectionEyebrow(text: L("HEADERS"))
             Text("Add authentication or other headers required by your server.")
                 .font(.system(size: 11))
                 .foregroundStyle(Color.mfTextPrimary.opacity(0.4))
@@ -434,7 +434,7 @@ struct RewriteHeadersSection: View {
                         .background(Color.mfCanvasDeep, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         .frame(width: 170)
 
-                    RevealableSecureField(placeholder: "Bearer sk-\u{2026}", text: $header.value)
+                    RevealableSecureField(placeholder: L("Bearer sk-\u{2026}"), text: $header.value)
 
                     Button {
                         settings.rewriteCustomHeaders.removeAll { $0.id == header.id }
@@ -488,13 +488,13 @@ struct RewriteConnectedRow: View {
     private var detail: String {
         switch settings.rewriteProvider {
         case .onDevice:
-            return "Private rewriting on this Mac"
+            return L("Private rewriting on this Mac")
         case .anthropic, .gemini, .openai:
             let model = settings.rewriteModel(for: settings.rewriteProvider) ?? "model"
-            return "\(model) \u{00B7} using your key"
+            return L("\(model) \u{00B7} using your key")
         case .custom:
             let model = settings.enhancementModel.isEmpty ? "model" : settings.enhancementModel
-            return "\(model) \u{00B7} \(settings.enhancementBaseURL)"
+            return L("\(model) \u{00B7} \(settings.enhancementBaseURL)")
         }
     }
 
@@ -512,7 +512,7 @@ struct RewriteProfilesSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                if showsEyebrow { SectionEyebrow(text: "PROFILES") }
+                if showsEyebrow { SectionEyebrow(text: L("PROFILES")) }
                 Text("Choose how each transcript is rewritten.")
                     .font(.system(size: 11))
                     .foregroundStyle(Color.mfTextPrimary.opacity(0.4))
@@ -593,7 +593,7 @@ struct RewriteProfilesSection: View {
         } else {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 10) {
-                Text(currentProfile?.name.uppercased() ?? "PROMPT")
+                Text(currentProfile?.name.uppercased() ?? L("PROMPT"))
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
                     .tracking(1.4)
                     .foregroundStyle(Color.mfAccent)
@@ -661,7 +661,7 @@ struct RewriteProfilesSection: View {
 
     private func addProfile() {
         let id = "custom-\(UUID().uuidString.prefix(8))"
-        let profile = RewriteProfile(id: id, name: "Profile \(settings.rewriteProfiles.count + 1)", builtin: false)
+        let profile = RewriteProfile(id: id, name: L("Profile \(settings.rewriteProfiles.count + 1)"), builtin: false)
         settings.rewriteProfiles.append(profile)
         settings.rewritePrompts[id] = RewriteProfile.defaultPrompt(for: id)
         settings.rewriteProfileID = id
@@ -719,7 +719,7 @@ struct LocalRewriteModelPicker: View {
                 StatusLabel(text: error, tone: .warn, symbol: "exclamationmark.triangle")
             } else if manager.loadingModelID == settings.localRewriteModelID {
                 StatusLabel(
-                    text: "Loading the model for rewriting…",
+                    text: L("Loading the model for rewriting…"),
                     tone: .neutral,
                     symbol: "hourglass"
                 )
@@ -735,13 +735,13 @@ struct LocalRewriteModelPicker: View {
             if !settings.rewriteProviderIsConfigured, let reason = settings.rewriteUnavailableReason {
                 RewriteSetupWarning(
                     headline: reason,
-                    detail: "Transcripts will be inserted without rewriting until setup is complete.",
+                    detail: L("Transcripts will be inserted without rewriting until setup is complete."),
                     showsOnDeviceGuide: appleModelSelected
                 )
             } else if let unsupported = unsupportedLanguageName {
                 RewriteSetupWarning(
-                    headline: "Apple’s built-in model does not support \(unsupported).",
-                    detail: "Choose another model or provider to rewrite in this language.",
+                    headline: L("Apple’s built-in model does not support \(unsupported)."),
+                    detail: L("Choose another model or provider to rewrite in this language."),
                     showsOnDeviceGuide: true
                 )
             }
@@ -803,12 +803,12 @@ private struct LocalRewriteModelRow: View {
                             .foregroundStyle(Color.mfTextPrimary.opacity(0.42))
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 12) {
-                            modelRating("Speed", value: model.speed)
-                            modelRating("Quality", value: model.quality)
+                            modelRating(L("Speed"), value: model.speed)
+                            modelRating(L("Quality"), value: model.quality)
                         }
                         .padding(.top, 3)
                         .help(model.isAppleBuiltIn
-                              ? "Apple’s built-in model has not been rated for rewriting yet."
+                              ? L("Apple’s built-in model has not been rated for rewriting yet.")
                               : RewriteModelCatalog.ratingsHelp)
                     }
                 }
@@ -840,7 +840,7 @@ private struct LocalRewriteModelRow: View {
                 .foregroundStyle(Color.mfTextPrimary.opacity(0.5))
                 .padding(.trailing, 22)
         } else if model.isAppleBuiltIn || installed {
-            Text(model.isAppleBuiltIn ? "Built into macOS" : "Installed")
+            Text(model.isAppleBuiltIn ? L("Built into macOS") : L("Installed"))
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundStyle(Color.mfTextPrimary.opacity(0.35))
                 .padding(.trailing, installed ? 22 : 0)
@@ -872,9 +872,9 @@ private struct LocalRewriteModelRow: View {
     }
 
     private var accessibilityRatings: String {
-        let speed = model.speed == 0 ? "Speed unrated" : "Speed \(model.speed) of 4"
-        let quality = model.quality == 0 ? "Quality unrated" : "Quality \(model.quality) of 4"
-        return (model.isRecommended ? ["Recommended", speed, quality] : [speed, quality])
+        let speed = model.speed == 0 ? L("Speed unrated") : L("Speed \(model.speed) of 4")
+        let quality = model.quality == 0 ? L("Quality unrated") : L("Quality \(model.quality) of 4")
+        return (model.isRecommended ? [L("Recommended"), speed, quality] : [speed, quality])
             .joined(separator: ". ")
     }
 
@@ -926,9 +926,9 @@ private struct LocalRewriteModelRow: View {
 
     private var accessibilityState: String {
         if let progress = manager.downloadProgress[model.id] {
-            return "Downloading, \(Int(progress * 100)) percent"
+            return L("Downloading, \(Int(progress * 100)) percent")
         }
-        if model.isAppleBuiltIn { return "Built into macOS, nothing to download" }
-        return installed ? "Installed" : "\(model.sizeLabel) to download"
+        if model.isAppleBuiltIn { return L("Built into macOS, nothing to download") }
+        return installed ? L("Installed") : L("\(model.sizeLabel) to download")
     }
 }

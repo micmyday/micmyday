@@ -20,7 +20,7 @@ struct GeminiConnectSection: View {
                 Text("Gemini API key")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Color.mfTextPrimary.opacity(0.7))
-                RevealableSecureField(placeholder: "AIza…", text: $settings.geminiAPIKey)
+                RevealableSecureField(placeholder: L("AIza…"), text: $settings.geminiAPIKey)
                     .onSubmit { refresh() }
                 Text("Rewriting uses a separate key, set in Settings → Rewrite.")
                     .font(.system(size: 11))
@@ -34,7 +34,7 @@ struct GeminiConnectSection: View {
             }
 
             HStack(spacing: 10) {
-                Button(loading ? "Checking models…" : (models.isEmpty ? "Use key" : "Refresh models")) { refresh() }
+                Button(loading ? L("Checking models…") : (models.isEmpty ? L("Use key") : L("Refresh models"))) { refresh() }
                     .buttonStyle(.beacon)
                     .disabled(trimmedKey.isEmpty || loading)
                 if !trimmedKey.isEmpty {
@@ -107,12 +107,12 @@ struct GeminiConnectSection: View {
                     settings.geminiModel = fetched[0].id
                 }
                 if fetched.isEmpty {
-                    error = "Google returned no transcription models supported by this version of MicMyDay. Refresh later or check for an app update."
+                    error = L("Google returned no transcription models supported by this version of MicMyDay. Refresh later or check for an app update.")
                 }
             } catch {
                 guard !Task.isCancelled, requestID == id, trimmedKey == key else { return }
                 models = []
-                self.error = "Could not load Gemini models: \(error.localizedDescription)"
+                self.error = L("Could not load Gemini models: \(error.localizedDescription)")
             }
             loading = false
             task = nil

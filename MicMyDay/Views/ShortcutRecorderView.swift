@@ -24,13 +24,13 @@ struct ShortcutRecorderView: View {
                 Image(systemName: monitor.isCapturing ? "keyboard.badge.ellipsis" : "keyboard")
                     .font(.system(size: 12))
                     .foregroundStyle(monitor.isCapturing ? DS.accent : DS.textSecondary)
-                Text(monitor.isCapturing ? "Press shortcut…" : shortcut.displayString)
+                Text(monitor.isCapturing ? L("Press shortcut…") : shortcut.displayString)
                     .font(DSFont.mono(12, .medium))
                     .foregroundStyle(DS.textPrimary)
                 Spacer(minLength: 8)
                 // "Press shortcut…" and "Esc to cancel" have to fit on one
                 // line, which is why this control is 290pt wide, not 220.
-                Text(monitor.isCapturing ? "Esc to cancel" : "Change")
+                Text(monitor.isCapturing ? L("Esc to cancel") : L("Change"))
                     .font(DSFont.ui(11))
                     .foregroundStyle(DS.textSecondary)
             }
@@ -52,7 +52,7 @@ struct ShortcutRecorderView: View {
         )
         .dsAnimation(DS.control, value: monitor.isCapturing)
         .accessibilityLabel("Keyboard shortcut")
-        .accessibilityValue(monitor.isCapturing ? "Recording a new shortcut" : shortcut.displayString)
+        .accessibilityValue(monitor.isCapturing ? L("Recording a new shortcut") : shortcut.displayString)
         .accessibilityHint("Activate, then press the shortcut you want")
         .onChange(of: monitor.isCapturing) { _, capturing in onCapturingChange?(capturing) }
         .onDisappear { monitor.stop() }

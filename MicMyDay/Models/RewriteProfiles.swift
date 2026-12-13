@@ -22,13 +22,36 @@ struct RewriteProfile: Identifiable, Codable, Equatable {
     ///
     /// The id is deliberately unlike a profile id anybody would type. A custom
     /// profile that collided with it would be silently unable to rewrite.
-    static let none = RewriteProfile(id: "__none__", name: "No rewrite", builtin: true)
+    static let none = RewriteProfile(id: "__none__", name: L("No rewrite"), builtin: true)
 
     static let builtins: [RewriteProfile] = [
-        RewriteProfile(id: "cleanup", name: "Clean up dictation", builtin: true),
-        RewriteProfile(id: "agentPrompt", name: "AI agent prompt", builtin: true),
-        RewriteProfile(id: "email", name: "Email / message", builtin: true),
+        RewriteProfile(id: "cleanup", name: L("Clean up dictation"), builtin: true),
+        RewriteProfile(id: "agentPrompt", name: L("AI agent prompt"), builtin: true),
+        RewriteProfile(id: "email", name: L("Email / message"), builtin: true),
     ]
+
+    /// What the built-in profiles are called in English, which is also what
+    /// every setup stored before the interface was translated calls them.
+    static let englishBuiltinNames = [
+        "cleanup": "Clean up dictation",
+        "agentPrompt": "AI agent prompt",
+        "email": "Email / message",
+    ]
+
+    /// The profile under the name the interface's language gives it, when it
+    /// is a built-in one still under its English name.
+    ///
+    /// Profiles are stored with their names, because they can be renamed. A
+    /// setup made in English therefore says "Clean up dictation" for ever,
+    /// in the middle of an interface that has since become German. A name
+    /// somebody gave a profile is theirs and is left alone; the test for that
+    /// is simply that it is no longer the name the app gave it.
+    var inInterfaceLanguage: RewriteProfile {
+        guard builtin, let english = Self.englishBuiltinNames[id], name == english else { return self }
+        var copy = self
+        copy.name = L(key: english)
+        return copy
+    }
 
     /// The stock prompt for a profile id. User profiles start from `custom`.
     static func defaultPrompt(for id: String) -> String {
@@ -59,10 +82,10 @@ enum AutoSendKey: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .off: return "Don't send"
-        case .returnKey: return "Press Return"
-        case .commandReturn: return "Press \u{2318}Return"
-        case .shiftReturn: return "Press \u{21E7}Return"
+        case .off: return L("Don't send")
+        case .returnKey: return L("Press Return")
+        case .commandReturn: return L("Press \u{2318}Return")
+        case .shiftReturn: return L("Press \u{21E7}Return")
         }
     }
 
@@ -101,21 +124,21 @@ enum RewriteProviderKind: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .onDevice: return "On this Mac"
-        case .anthropic: return "Claude API"
-        case .gemini: return "Gemini API"
-        case .openai: return "OpenAI API"
-        case .custom: return "Custom"
+        case .onDevice: return L("On this Mac")
+        case .anthropic: return L("Claude API")
+        case .gemini: return L("Gemini API")
+        case .openai: return L("OpenAI API")
+        case .custom: return L("Custom")
         }
     }
 
     var note: String {
         switch self {
-        case .onDevice: return "Private rewriting with local models."
-        case .anthropic: return "Cloud models with your Anthropic API key."
-        case .gemini: return "Cloud models with your Google AI Studio key."
-        case .openai: return "Cloud models with your OpenAI API key."
-        case .custom: return "Connect an OpenAI-compatible server."
+        case .onDevice: return L("Private rewriting with local models.")
+        case .anthropic: return L("Cloud models with your Anthropic API key.")
+        case .gemini: return L("Cloud models with your Google AI Studio key.")
+        case .openai: return L("Cloud models with your OpenAI API key.")
+        case .custom: return L("Connect an OpenAI-compatible server.")
         }
     }
 
@@ -172,29 +195,29 @@ enum RewriteProviderKind: String, CaseIterable, Identifiable, Codable {
 
     var keyLabel: String {
         switch self {
-        case .anthropic: return "Anthropic API key"
-        case .gemini: return "Gemini API key for rewriting"
-        case .openai: return "OpenAI Platform API key"
-        default: return "API key"
+        case .anthropic: return L("Anthropic API key")
+        case .gemini: return L("Gemini API key for rewriting")
+        case .openai: return L("OpenAI Platform API key")
+        default: return L("API key")
         }
     }
 
     var keyPlaceholder: String {
         switch self {
-        case .anthropic: return "sk-ant-\u{2026}"
-        case .gemini: return "AIza\u{2026}"
-        default: return "sk-\u{2026}"
+        case .anthropic: return L("sk-ant-\u{2026}")
+        case .gemini: return L("AIza\u{2026}")
+        default: return L("sk-\u{2026}")
         }
     }
 
     var keyHint: String {
         switch self {
         case .anthropic:
-            return "Use a key from console.anthropic.com. Claude subscriptions do not include API credit."
+            return L("Use a key from console.anthropic.com. Claude subscriptions do not include API credit.")
         case .gemini:
-            return "Create a key at aistudio.google.com. Rewriting can use a different key from transcription."
+            return L("Create a key at aistudio.google.com. Rewriting can use a different key from transcription.")
         case .openai:
-            return "Use a key from platform.openai.com. ChatGPT subscriptions do not include API credit."
+            return L("Use a key from platform.openai.com. ChatGPT subscriptions do not include API credit.")
         default:
             return ""
         }

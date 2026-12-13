@@ -16,7 +16,7 @@ enum ProviderModelCatalog {
         if !path.hasSuffix("/models") { path += "/models" }
         components.path = path
         guard let url = components.url else {
-            throw TranscriptionError.invalidConfiguration("The provider URL could not be constructed.")
+            throw TranscriptionError.invalidConfiguration(L("The provider URL could not be constructed."))
         }
 
         var request = URLRequest(url: url)
@@ -102,7 +102,7 @@ enum ProviderModelCatalog {
             return envelope.error.message
         }
         let body = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let body, !body.isEmpty else { return "No error details were returned." }
+        guard let body, !body.isEmpty else { return L("No error details were returned.") }
         return String(body.prefix(500))
     }
 }

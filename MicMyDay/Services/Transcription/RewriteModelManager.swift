@@ -128,7 +128,7 @@ final class RewriteModelManager: NSObject, ObservableObject {
                 // had gone ready.
                 guard loadingModelID == id else { return }
                 loadingModelID = nil
-                lastError = "\(model.displayName) could not be loaded. Deleting and downloading it again usually fixes this."
+                lastError = L("\(model.displayName) could not be loaded. Deleting and downloading it again usually fixes this.")
             }
         }
     }
@@ -151,7 +151,7 @@ final class RewriteModelManager: NSObject, ObservableObject {
         downloadProgress[modelID] = nil
         if let error {
             if (error as? URLError)?.code != .cancelled {
-                lastError = "The download failed: \(error.localizedDescription)"
+                lastError = L("The download failed: \(error.localizedDescription)")
                 Self.logger.error("Rewrite model download failed: \(modelID, privacy: .public), \(error.localizedDescription, privacy: .public)")
             }
         } else if succeeded {

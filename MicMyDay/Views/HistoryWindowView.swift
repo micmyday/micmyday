@@ -69,7 +69,7 @@ struct HistoryWindowView: View {
 
     private var keptCount: String {
         let total = history.entries.count
-        return "\(total) kept \u{00B7} max \(history.limit)"
+        return L("\(total) kept \u{00B7} max \(history.limit)")
     }
 
     // MARK: - List
@@ -180,12 +180,12 @@ struct HistoryWindowView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if entry.wasRewritten {
-                        block(title: "You said", text: entry.spoken, size: 12, maxHeight: 150, secondary: true)
-                        wandDivider(entry.profileName ?? "Rewritten")
-                        block(title: "Pasted", text: entry.pasted, size: 15, maxHeight: 210, secondary: false)
+                        block(title: L("You said"), text: entry.spoken, size: 12, maxHeight: 150, secondary: true)
+                        wandDivider(entry.profileName ?? L("Rewritten"))
+                        block(title: L("Pasted"), text: entry.pasted, size: 15, maxHeight: 210, secondary: false)
                     } else {
                         block(
-                            title: "Transcript \u{2014} inserted as spoken",
+                            title: L("Transcript \u{2014} inserted as spoken"),
                             text: entry.pasted,
                             size: 15,
                             maxHeight: 290,
@@ -248,11 +248,11 @@ struct HistoryWindowView: View {
 
     private func facts(_ entry: TranscriptEntry) -> some View {
         HStack(alignment: .top, spacing: 22) {
-            fact("When", entry.date.formatted(date: .abbreviated, time: .shortened))
-            fact("Engine", entry.engineName)
-            fact("Delivered", entry.clipboardOnly
-                 ? "Clipboard only"
-                 : "Pasted into \(entry.destinationApp ?? "the focused app")")
+            fact(L("When"), entry.date.formatted(date: .abbreviated, time: .shortened))
+            fact(L("Engine"), entry.engineName)
+            fact(L("Delivered"), entry.clipboardOnly
+                 ? L("Clipboard only")
+                 : L("Pasted into \(entry.destinationApp ?? L("the focused app"))"))
         }
     }
 

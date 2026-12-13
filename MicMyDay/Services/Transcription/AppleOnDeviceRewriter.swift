@@ -42,16 +42,16 @@ enum AppleOnDeviceRewriter {
             case .available:
                 return nil
             case .unsupportedSystem:
-                return "Rewriting on this Mac needs macOS 26 or later."
+                return L("Rewriting on this Mac needs macOS 26 or later.")
             case .notEnabled:
                 // Deliberately mentions the language pairing. macOS reports
                 // this same state when Apple Intelligence is switched on but
                 // the system and Siri languages differ, and a user sent to
                 // System Settings to "turn it on" finds it already on with no
                 // hint as to what is wrong.
-                return "Apple Intelligence is not running. Turn it on in System Settings, and check that Siri's language matches your Mac's: it will not start while they differ."
+                return L("Apple Intelligence is not running. Turn it on in System Settings, and check that Siri's language matches your Mac's: it will not start while they differ.")
             case .modelNotReady:
-                return "macOS is still downloading its language model. This will work once that finishes."
+                return L("macOS is still downloading its language model. This will work once that finishes.")
             case let .unavailable(reason):
                 return reason
             }
@@ -71,12 +71,12 @@ enum AppleOnDeviceRewriter {
             case .modelNotReady:
                 return .modelNotReady
             case .deviceNotEligible:
-                return .unavailable("This Mac cannot run Apple's on-device model. Choose a provider instead.")
+                return .unavailable(L("This Mac cannot run Apple's on-device model. Choose a provider instead."))
             @unknown default:
-                return .unavailable("macOS cannot use its on-device model right now. Choose a provider instead.")
+                return .unavailable(L("macOS cannot use its on-device model right now. Choose a provider instead."))
             }
         @unknown default:
-            return .unavailable("macOS cannot use its on-device model right now. Choose a provider instead.")
+            return .unavailable(L("macOS cannot use its on-device model right now. Choose a provider instead."))
         }
         #else
         return .unsupportedSystem
@@ -117,7 +117,7 @@ enum AppleOnDeviceRewriter {
             logger.error("a CancellationError reached refusal(); it should have been rethrown")
         }
         logger.error("on-device rewrite failed: \(error.localizedDescription, privacy: .public)")
-        return .invalidConfiguration("macOS declined to rewrite this transcript. The original text was kept.")
+        return .invalidConfiguration(L("macOS declined to rewrite this transcript. The original text was kept."))
     }
 
     /// Rewrites `transcript` according to `systemPrompt`.
@@ -133,7 +133,7 @@ enum AppleOnDeviceRewriter {
         }
         let state = availability
         guard state.isAvailable else {
-            throw TranscriptionError.invalidConfiguration(state.explanation ?? "The on-device model is unavailable.")
+            throw TranscriptionError.invalidConfiguration(state.explanation ?? L("The on-device model is unavailable."))
         }
 
         let session = LanguageModelSession(
@@ -156,7 +156,7 @@ enum AppleOnDeviceRewriter {
             if case .unsupportedLanguageOrLocale = generation {
                 logger.error("on-device rewrite: unsupported language")
                 throw TranscriptionError.invalidConfiguration(
-                    "Apple's on-device model does not handle this language. Choose a provider to rewrite it."
+                    L("Apple's on-device model does not handle this language. Choose a provider to rewrite it.")
                 )
             }
             throw refusal(generation)

@@ -12,13 +12,13 @@ enum HotKeyRegistrationError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case let .eventHandlerInstallationFailed(status):
-            return "The global shortcut listener could not be installed (macOS error \(status))."
+            return L("The global shortcut listener could not be installed (macOS error \(String(status))).")
         case let .registrationFailed(status):
-            return "The shortcut could not be registered (macOS error \(status)). It may already be used by another app."
+            return L("The shortcut could not be registered (macOS error \(String(status))). It may already be used by another app.")
         case .inputMonitoringRequired:
-            return "Allow Input Monitoring for a modifier-only shortcut, or choose a modifier plus a regular key."
+            return L("Allow Input Monitoring for a modifier-only shortcut, or choose a modifier plus a regular key.")
         case .eventMonitorUnavailable:
-            return "macOS could not start the modifier-key listener. Check Input Monitoring permission or choose a regular key combination."
+            return L("macOS could not start the modifier-key listener. Check Input Monitoring permission or choose a regular key combination.")
         }
     }
 }

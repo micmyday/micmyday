@@ -19,15 +19,15 @@ enum OverlayStyle: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .pill: return "Pill"
-        case .dock: return "Dock"
+        case .pill: return L("Pill")
+        case .dock: return L("Dock")
         }
     }
 
     var detail: String {
         switch self {
-        case .pill: return "A compact indicator with a separate text preview."
-        case .dock: return "Controls and text preview together in one panel."
+        case .pill: return L("A compact indicator with a separate text preview.")
+        case .dock: return L("Controls and text preview together in one panel.")
         }
     }
 
@@ -50,17 +50,17 @@ enum OverlaySize: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .mini: return "Mini"
-        case .compact: return "Compact"
-        case .wide: return "Wide"
+        case .mini: return L("Mini")
+        case .compact: return L("Compact")
+        case .wide: return L("Wide")
         }
     }
 
     var detail: String {
         switch self {
-        case .mini: return "Just the microphone."
-        case .compact: return "Adds a level meter and elapsed time."
-        case .wide: return "Adds the active rewrite profile and its shortcut."
+        case .mini: return L("Just the microphone.")
+        case .compact: return L("Adds a level meter and elapsed time.")
+        case .wide: return L("Adds the active rewrite profile and its shortcut.")
         }
     }
 
@@ -148,15 +148,15 @@ enum OverlayPosition: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .tl: return "Top left"
-        case .tc: return "Top centre"
-        case .tr: return "Top right"
-        case .ml: return "Middle left"
-        case .mc: return "Centre"
-        case .mr: return "Middle right"
-        case .bl: return "Bottom left"
-        case .bc: return "Bottom centre"
-        case .br: return "Bottom right"
+        case .tl: return L("Top left")
+        case .tc: return L("Top centre")
+        case .tr: return L("Top right")
+        case .ml: return L("Middle left")
+        case .mc: return L("Centre")
+        case .mr: return L("Middle right")
+        case .bl: return L("Bottom left")
+        case .bc: return L("Bottom centre")
+        case .br: return L("Bottom right")
         }
     }
 

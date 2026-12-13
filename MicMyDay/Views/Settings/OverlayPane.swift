@@ -13,9 +13,9 @@ struct OverlayPane: View {
     var body: some View {
         SettingsCard(
             eyebrow: "Overlay",
-            caption: "Keep recording status visible above your apps. The Wide pill also shows the active rewrite profile."
+            caption: L("Keep recording status visible above your apps. The Wide pill also shows the active rewrite profile.")
         ) {
-            SettingsRow(title: "Show the overlay while recording") {
+            SettingsRow(title: L("Show the overlay while recording")) {
                 Toggle("", isOn: $settings.overlayEnabled)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
             }
@@ -24,9 +24,9 @@ struct OverlayPane: View {
         if settings.overlayEnabled {
             SettingsCard(
                 eyebrow: "Live preview",
-                caption: "Preview words as you speak and see rewrite results before insertion. Works with local transcription models and Apple Speech in local mode with Live text enabled."
+                caption: L("Preview words as you speak and see rewrite results before insertion. Works with local transcription models and Apple Speech in local mode with Live text enabled.")
             ) {
-                SettingsRow(title: "Show live text preview") {
+                SettingsRow(title: L("Show live text preview")) {
                     Toggle("", isOn: $settings.overlayLivePreview)
                         .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
                 }
@@ -34,7 +34,7 @@ struct OverlayPane: View {
 
             SettingsCard(
                 eyebrow: "Shape",
-                caption: "Choose a compact pill or a dock that combines controls and the text preview."
+                caption: L("Choose a compact pill or a dock that combines controls and the text preview.")
             ) {
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2),
@@ -69,7 +69,7 @@ struct OverlayPane: View {
             if settings.overlayStyle == .dock {
                 SettingsCard(
                     eyebrow: "Dock design",
-                    caption: "How the dock itself is drawn. Theme follows the app's own colours; the rest are designs of their own, previewed on screen while these settings are open."
+                    caption: L("How the dock itself is drawn. Theme follows the app's own colours; the rest are designs of their own, previewed on screen while these settings are open.")
                 ) {
                     LazyVGrid(
                         columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3),
@@ -91,9 +91,9 @@ struct OverlayPane: View {
             if settings.overlayStyle == .dock {
                 SettingsCard(
                     eyebrow: "Time remaining",
-                    caption: "Show a progress line along the bottom of the dock as the recording approaches the time limit set in Recording."
+                    caption: L("Show a progress line along the bottom of the dock as the recording approaches the time limit set in Recording.")
                 ) {
-                    SettingsRow(title: "Show how much recording time is left") {
+                    SettingsRow(title: L("Show how much recording time is left")) {
                         Toggle("", isOn: $settings.overlayElapsedLine)
                             .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
                     }
@@ -101,14 +101,14 @@ struct OverlayPane: View {
             }
 
             SettingsCard(eyebrow: "Visibility") {
-                SettingsRow(title: "Overlay visibility", detail: "Higher values make the overlay more opaque.") {
+                SettingsRow(title: L("Overlay visibility"), detail: L("Higher values make the overlay more opaque.")) {
                     OverlayVisibilityField()
                 }
             }
 
             SettingsCard(
                 eyebrow: "Position",
-                caption: "Choose where the overlay appears on screen. Changes are previewed while these settings are open."
+                caption: L("Choose where the overlay appears on screen. Changes are previewed while these settings are open.")
             ) {
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3),

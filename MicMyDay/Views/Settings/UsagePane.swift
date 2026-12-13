@@ -27,25 +27,25 @@ struct UsagePane: View {
 
         SettingsCard(
             eyebrow: "Transcription",
-            caption: "Audio transcribed, text produced and processing time for each engine."
+            caption: L("Audio transcribed, text produced and processing time for each engine.")
         ) {
             JobSection(
                 counters: usage.counters(for: .transcribe, in: period),
                 period: period,
                 leading: .audio,
-                emptyLine: "No transcriptions in this period."
+                emptyLine: L("No transcriptions in this period.")
             )
         }
 
         SettingsCard(
             eyebrow: "Rewriting",
-            caption: "Text processed by each rewrite model, measured in words and tokens. Tokens are the units AI models use to process text."
+            caption: L("Text processed by each rewrite model, measured in words and tokens. Tokens are the units AI models use to process text.")
         ) {
             JobSection(
                 counters: usage.counters(for: .rewrite, in: period),
                 period: period,
                 leading: .tokens,
-                emptyLine: "No rewrites in this period."
+                emptyLine: L("No rewrites in this period.")
             )
         }
 
@@ -53,7 +53,7 @@ struct UsagePane: View {
         if !profiles.isEmpty {
             SettingsCard(
                 eyebrow: "Usage by profile",
-                caption: "Compare how often each rewrite profile is used and how much text it processes."
+                caption: L("Compare how often each rewrite profile is used and how much text it processes.")
             ) {
                 VStack(spacing: 8) {
                     let busiest = profiles.first?.totals(in: period).runs ?? 1
@@ -71,7 +71,7 @@ struct UsagePane: View {
 
         SettingsCard(
             eyebrow: "Usage data",
-            caption: "Usage statistics for local and cloud models are stored on this Mac. Resetting clears all recorded usage."
+            caption: L("Usage statistics for local and cloud models are stored on this Mac. Resetting clears all recorded usage.")
         ) {
             VStack(alignment: .leading, spacing: 10) {
                 if let resetAt = usage.resetAt {
@@ -86,7 +86,7 @@ struct UsagePane: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 HStack(spacing: 10) {
-                    Button(confirmingReset ? "Confirm reset" : "Reset counters") {
+                    Button(confirmingReset ? L("Confirm reset") : L("Reset counters")) {
                         if confirmingReset {
                             usage.reset()
                             confirmingReset = false
@@ -115,9 +115,9 @@ private struct SummaryCard: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(alignment: .center, spacing: 0) {
-                headline("WORDS IN", summary.wordsIn, dot: .mfAccent)
+                headline(L("WORDS IN"), summary.wordsIn, dot: .mfAccent)
                 Divider().frame(height: 44).overlay(Color.mfHairline).padding(.horizontal, 22)
-                headline("WORDS OUT", summary.wordsOut, dot: .mfRecord)
+                headline(L("WORDS OUT"), summary.wordsOut, dot: .mfRecord)
                 Spacer(minLength: 14)
                 PeriodSwitch(period: $period)
             }
@@ -138,8 +138,8 @@ private struct SummaryCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack(spacing: 10) {
-                figure("DICTATIONS", summary.runs)
-                figure("WORDS TYPED", summary.wordsTyped)
+                figure(L("DICTATIONS"), summary.runs)
+                figure(L("WORDS TYPED"), summary.wordsTyped)
             }
         }
     }
@@ -277,18 +277,18 @@ private struct JobSection: View {
         return HStack(alignment: .top, spacing: 18) {
             switch leading {
             case .audio:
-                total("RUNS", sum.runs.formatted())
-                total("AUDIO", UsageFormat.duration(sum.audioSeconds))
-                total("PROCESSING", UsageFormat.duration(sum.processingSeconds))
-                total("WORDS OUT", UsageFormat.compact(sum.wordsOut), tinted: .mfRecord)
-                total("TOKENS OUT", UsageFormat.compact(sum.tokensOut), tinted: .mfRecord)
+                total(L("RUNS"), sum.runs.formatted())
+                total(L("AUDIO"), UsageFormat.duration(sum.audioSeconds))
+                total(L("PROCESSING"), UsageFormat.duration(sum.processingSeconds))
+                total(L("WORDS OUT"), UsageFormat.compact(sum.wordsOut), tinted: .mfRecord)
+                total(L("TOKENS OUT"), UsageFormat.compact(sum.tokensOut), tinted: .mfRecord)
             case .tokens:
-                total("RUNS", sum.runs.formatted())
-                total("PROCESSING", UsageFormat.duration(sum.processingSeconds))
-                total("WORDS IN", UsageFormat.compact(sum.wordsIn), tinted: .mfAccent)
-                total("TOKENS IN", UsageFormat.compact(sum.tokensIn), tinted: .mfAccent)
-                total("WORDS OUT", UsageFormat.compact(sum.wordsOut), tinted: .mfRecord)
-                total("TOKENS OUT", UsageFormat.compact(sum.tokensOut), tinted: .mfRecord)
+                total(L("RUNS"), sum.runs.formatted())
+                total(L("PROCESSING"), UsageFormat.duration(sum.processingSeconds))
+                total(L("WORDS IN"), UsageFormat.compact(sum.wordsIn), tinted: .mfAccent)
+                total(L("TOKENS IN"), UsageFormat.compact(sum.tokensIn), tinted: .mfAccent)
+                total(L("WORDS OUT"), UsageFormat.compact(sum.wordsOut), tinted: .mfRecord)
+                total(L("TOKENS OUT"), UsageFormat.compact(sum.tokensOut), tinted: .mfRecord)
             }
             Spacer(minLength: 0)
         }
@@ -327,7 +327,9 @@ private struct ModelRow: View {
                 Text(name)
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Color.mfTextPrimary)
-                Text(location)
+                // Kept in English in the counters, where it is part of what a
+                // row is counted under, and translated here.
+                Text(L(key: location))
                     .font(.system(size: 10))
                     .foregroundStyle(Color.mfTextPrimary.opacity(0.4))
                 Spacer(minLength: 8)
@@ -360,7 +362,7 @@ private struct ModelRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(name), \(location)")
+        .accessibilityLabel("\(name), \(L(key: location))")
         .accessibilityValue("In, \(incoming). Out, \(outgoing). \(pace)")
     }
 
@@ -382,14 +384,14 @@ private struct ModelRow: View {
     private var incoming: String {
         switch leading {
         case .audio:
-            return "\(UsageFormat.duration(totals.audioSeconds)) of audio"
+            return L("\(UsageFormat.duration(totals.audioSeconds)) of audio")
         case .tokens:
-            return "\(UsageFormat.compact(totals.wordsIn)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensIn)) tokens"
+            return L("\(UsageFormat.compact(totals.wordsIn)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensIn)) tokens")
         }
     }
 
     private var outgoing: String {
-        "\(UsageFormat.compact(totals.wordsOut)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensOut)) tokens"
+        L("\(UsageFormat.compact(totals.wordsOut)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensOut)) tokens")
     }
 
     private var mark: String { isEstimated ? "\u{2248}" : "" }
@@ -397,11 +399,11 @@ private struct ModelRow: View {
     /// What one run costs. Named as an average, because "0.49s each" beside
     /// "1 run" reads as a measurement of that one run rather than a mean.
     private var pace: String {
-        let runs = "\(totals.runs) \(totals.runs == 1 ? "run" : "runs")"
+        let runs = totals.runs == 1 ? L("1 run") : L("\(totals.runs) runs")
         guard totals.processingSeconds > 0 else { return runs }
-        var line = "\(runs)  \u{00B7}  \(UsageFormat.latency(totals.secondsPerRun)) average"
+        var line = L("\(runs)  \u{00B7}  \(UsageFormat.latency(totals.secondsPerRun)) average")
         if let factor = totals.realtimeFactor {
-            line += "  \u{00B7}  \(String(format: "%.1f", factor))\u{00D7} real time"
+            line += L("  \u{00B7}  \(String(format: "%.1f", factor))\u{00D7} real time")
         }
         return line
     }
@@ -451,8 +453,8 @@ private struct ProfileRow: View {
                     .foregroundStyle(Color.mfTextPrimary.opacity(0.45))
             }
             HStack(alignment: .top, spacing: 18) {
-                side("IN", "\(UsageFormat.compact(totals.wordsIn)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensIn)) tokens", tint: .mfAccent)
-                side("OUT", "\(UsageFormat.compact(totals.wordsOut)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensOut)) tokens", tint: .mfRecord)
+                side("IN", L("\(UsageFormat.compact(totals.wordsIn)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensIn)) tokens"), tint: .mfAccent)
+                side("OUT", L("\(UsageFormat.compact(totals.wordsOut)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensOut)) tokens"), tint: .mfRecord)
                 Spacer(minLength: 0)
             }
         }
@@ -489,9 +491,9 @@ private struct ProfileRow: View {
     private var mark: String { isEstimated ? "\u{2248}" : "" }
 
     private var pace: String {
-        let runs = "\(totals.runs) \(totals.runs == 1 ? "run" : "runs")"
+        let runs = totals.runs == 1 ? L("1 run") : L("\(totals.runs) runs")
         guard totals.processingSeconds > 0 else { return runs }
-        return "\(runs)  \u{00B7}  \(UsageFormat.latency(totals.secondsPerRun)) average"
+        return L("\(runs)  \u{00B7}  \(UsageFormat.latency(totals.secondsPerRun)) average")
     }
 
     private var share: Double {

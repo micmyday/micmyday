@@ -23,10 +23,10 @@ final class GeminiTranscriber {
 
     private static func validate(_ configuration: TranscriptionConfiguration) throws {
         guard !configuration.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw TranscriptionError.invalidConfiguration("Enter a Gemini API key in Settings → Engine.")
+            throw TranscriptionError.invalidConfiguration(L("Enter a Gemini API key in Settings → Engine."))
         }
         guard GeminiModelCatalog.model(withID: configuration.model) != nil else {
-            throw TranscriptionError.invalidConfiguration("Choose a supported Gemini transcription model in Settings → Engine.")
+            throw TranscriptionError.invalidConfiguration(L("Choose a supported Gemini transcription model in Settings → Engine."))
         }
     }
 
@@ -50,7 +50,7 @@ final class GeminiTranscriber {
             let vocabulary = configuration.prompt.components(separatedBy: CharacterSet(charactersIn: ",;\n"))
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
             guard vocabulary.count <= 1_000 else {
-                throw TranscriptionError.invalidConfiguration("Gemini supports up to 1,000 vocabulary hints. Separate terms with commas or new lines.")
+                throw TranscriptionError.invalidConfiguration(L("Gemini supports up to 1,000 vocabulary hints. Separate terms with commas or new lines."))
             }
             if !vocabulary.isEmpty { transcription["custom_vocabulary"] = vocabulary }
             body["generation_config"] = ["transcription_config": transcription]
@@ -108,7 +108,7 @@ final class GeminiTranscriber {
 
         init(source: URL, destination: URL) throws {
             guard let session = AVAssetExportSession(asset: AVURLAsset(url: source), presetName: AVAssetExportPresetAppleM4A) else {
-                throw TranscriptionError.localInferenceFailed("The recording could not be prepared for Gemini.")
+                throw TranscriptionError.localInferenceFailed(L("The recording could not be prepared for Gemini."))
             }
             self.session = session
             session.outputURL = destination
@@ -120,7 +120,7 @@ final class GeminiTranscriber {
             await session.export()
             try Task.checkCancellation()
             guard session.status == .completed else {
-                throw TranscriptionError.localInferenceFailed("The recording could not be prepared for Gemini: \(session.error?.localizedDescription ?? "Audio export failed.")")
+                throw TranscriptionError.localInferenceFailed(L("The recording could not be prepared for Gemini: \(session.error?.localizedDescription ?? "Audio export failed.")"))
             }
         }
 
@@ -128,7 +128,7 @@ final class GeminiTranscriber {
     }
 
     private static var recordingTooLarge: TranscriptionError {
-        .invalidConfiguration("This recording is too large for Gemini's audio request limit. Try a shorter recording.")
+        .invalidConfiguration(L("This recording is too large for Gemini's audio request limit. Try a shorter recording."))
     }
 
     private struct Interaction: Decodable {
@@ -148,7 +148,7 @@ enum GeminiAPI {
     static func request(path: String, apiKey: String) throws -> URLRequest {
         let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !key.isEmpty else {
-            throw TranscriptionError.invalidConfiguration("Enter a Google AI Studio API key.")
+            throw TranscriptionError.invalidConfiguration(L("Enter a Google AI Studio API key."))
         }
         var request = URLRequest(url: URL(string: baseURL)!.appendingPathComponent(path))
         request.timeoutInterval = 180
@@ -167,7 +167,7 @@ enum GeminiAPI {
                 let error: APIError
             }
             let message = (try? JSONDecoder().decode(Envelope.self, from: data))?.error.message
-                ?? "Google returned no error details."
+                ?? L("Google returned no error details.")
             throw TranscriptionError.server(statusCode: http.statusCode, message: message)
         }
         return data

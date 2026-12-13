@@ -33,10 +33,10 @@ struct LicencePane: View {
     private var storeBuildCard: some View {
         SettingsCard(
             eyebrow: "Mac App Store",
-            caption: "This copy is from the Mac App Store. It needs no licence key, and updates arrive through the App Store.",
+            caption: L("This copy is from the Mac App Store. It needs no licence key, and updates arrive through the App Store."),
             anchor: "Licence"
         ) {
-            StatusLabel(text: "Licensed", tone: .ok, symbol: "checkmark.seal")
+            StatusLabel(text: L("Licensed"), tone: .ok, symbol: "checkmark.seal")
         }
     }
     #else
@@ -54,11 +54,11 @@ struct LicencePane: View {
     private var sourceBuildCard: some View {
         SettingsCard(
             eyebrow: "Built from source",
-            caption: "Built from source and free to use without a licence key. To update, download the latest source and rebuild."
+            caption: L("Built from source and free to use without a licence key. To update, download the latest source and rebuild.")
         ,
             anchor: "Licence"
         ) {
-            StatusLabel(text: "No licence required", tone: .ok, symbol: "checkmark.seal")
+            StatusLabel(text: L("No licence required"), tone: .ok, symbol: "checkmark.seal")
         }
     }
 
@@ -67,12 +67,12 @@ struct LicencePane: View {
         switch licence.state {
         case let .trial(daysRemaining):
             trialCard(daysRemaining: daysRemaining)
-            entryCard(title: "Have a licence key?")
+            entryCard(title: L("Have a licence key?"))
         case .licensed:
             licensedCard
         case .expired, .needsRevalidation:
             blockedCard
-            entryCard(title: "Enter your licence key")
+            entryCard(title: L("Enter your licence key"))
         }
     }
 
@@ -86,7 +86,7 @@ struct LicencePane: View {
                     .monospacedDigit()
                     .foregroundStyle(Color.mfAccent)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(daysRemaining == 1 ? "day left" : "days left")
+                    Text(daysRemaining == 1 ? L("day left") : L("days left"))
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(Color.mfTextPrimary)
                     Text("All features are available during the trial.")
@@ -104,17 +104,17 @@ struct LicencePane: View {
     private var licensedCard: some View {
         SettingsCard(eyebrow: "Licence") {
             SettingsRow(
-                title: "Active on this Mac",
+                title: L("Active on this Mac"),
                 detail: licence.maskedKey.map { key in
                     seatDescription.map { "\(key) · \($0)" } ?? key
                 }
             ) {
-                StatusLabel(text: "Licensed", tone: .ok, symbol: "checkmark.seal.fill")
+                StatusLabel(text: L("Licensed"), tone: .ok, symbol: "checkmark.seal.fill")
             }
             Divider().overlay(Color.mfHairline)
             SettingsRow(
-                title: "Move to another Mac",
-                detail: "Deactivate this Mac to free an activation for another Mac."
+                title: L("Move to another Mac"),
+                detail: L("Deactivate this Mac to free an activation for another Mac.")
             ) {
                 Button {
                     Task { await licence.deactivate() }
@@ -125,7 +125,7 @@ struct LicencePane: View {
                                 .controlSize(.small)
                                 .scaleEffect(0.7)
                         }
-                        Text(licence.isWorking ? "Releasing…" : "Deactivate")
+                        Text(licence.isWorking ? L("Releasing…") : L("Deactivate"))
                     }
                 }
                 .buttonStyle(.beaconQuiet)
@@ -133,8 +133,8 @@ struct LicencePane: View {
             }
             Divider().overlay(Color.mfHairline)
             SettingsRow(
-                title: "Your purchase and keys",
-                detail: "View purchases and licence keys in the Polar customer portal. Sign in using the link sent to your email."
+                title: L("Your purchase and keys"),
+                detail: L("View purchases and licence keys in the Polar customer portal. Sign in using the link sent to your email.")
             ) {
                 Button("Open portal") { openPortal() }
                     .buttonStyle(.beaconQuiet)
@@ -146,7 +146,7 @@ struct LicencePane: View {
     }
 
     private var blockedCard: some View {
-        SettingsCard(eyebrow: licence.state == .expired ? "Trial ended" : "Licence check needed",
+        SettingsCard(eyebrow: licence.state == .expired ? L("Trial ended") : L("Licence check needed"),
                      anchor: "Trial ended") {
             VStack(alignment: .leading, spacing: 10) {
                 Text(licence.state.blockedReason ?? "")
@@ -189,7 +189,7 @@ struct LicencePane: View {
                                     .controlSize(.small)
                                     .scaleEffect(0.7)
                             }
-                            Text(licence.isWorking ? "Checking…" : "Activate")
+                            Text(licence.isWorking ? L("Checking…") : L("Activate"))
                         }
                     }
                     .buttonStyle(.beacon)
@@ -217,7 +217,7 @@ struct LicencePane: View {
     /// is true, and the error on a full key names the number that matters.
     private var seatDescription: String? {
         guard let limit = licence.seatLimit, limit > 0 else { return nil }
-        return limit == 1 ? "covers 1 Mac" : "covers \(limit) Macs"
+        return limit == 1 ? L("covers 1 Mac") : L("covers \(limit) Macs")
     }
 
     private func submit() {

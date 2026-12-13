@@ -79,8 +79,8 @@ struct ReadyChapter: View {
         case let .trial(daysRemaining):
             HStack(spacing: 6) {
                 Text(daysRemaining == 1
-                     ? "Your trial ends today."
-                     : "Your trial has \(daysRemaining) days remaining.")
+                     ? L("Your trial ends today.")
+                     : L("Your trial has \(daysRemaining) days remaining."))
                 Button("I have a licence key") {
                     appState.showSettings(selecting: .licence)
                 }
@@ -118,12 +118,12 @@ struct ReadyChapter: View {
             columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
             spacing: 12
         ) {
-            cell("SHORTCUT", "\(settings.shortcut.displayString) \u{2014} \(settings.shortcutMode.shortTitle)")
-            cell("ENGINE", engineSummary)
-            cell("OUTPUT", appState.accessibilityGranted
-                 ? "At your cursor, automatically"
-                 : "Clipboard only \u{2014} press \u{2318}V")
-            cell("REWRITE", rewriteSummary)
+            cell(L("SHORTCUT"), L("\(settings.shortcut.displayString) \u{2014} \(settings.shortcutMode.shortTitle)"))
+            cell(L("ENGINE"), engineSummary)
+            cell(L("OUTPUT"), appState.accessibilityGranted
+                 ? L("At your cursor, automatically")
+                 : L("Clipboard only \u{2014} press \u{2318}V"))
+            cell(L("REWRITE"), rewriteSummary)
         }
     }
 
@@ -133,9 +133,9 @@ struct ReadyChapter: View {
     }
 
     private var rewriteSummary: String {
-        guard settings.enhancementEnabled else { return "Off \u{2014} no AI rewriting" }
+        guard settings.enhancementEnabled else { return L("Off \u{2014} no AI rewriting") }
         let profile = settings.currentRewriteProfile
-        return "\(profile?.name ?? "On") \u{00B7} \(settings.rewriteProvider.title)"
+        return L("\(profile?.name ?? L("On")) \u{00B7} \(settings.rewriteProvider.title)")
     }
 
     private func cell(_ label: String, _ value: String) -> some View {

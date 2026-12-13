@@ -30,9 +30,9 @@ enum LicenseState: Equatable {
         case .trial, .licensed:
             return nil
         case .expired:
-            return "Your trial has ended. Enter a licence key to keep dictating."
+            return L("Your trial has ended. Enter a licence key to keep dictating.")
         case .needsRevalidation:
-            return "MicMyDay could not check your licence. Connect to the internet once to continue."
+            return L("MicMyDay could not check your licence. Connect to the internet once to continue.")
         }
     }
 }

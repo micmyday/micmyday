@@ -233,7 +233,7 @@ struct MenuBarView: View {
     }
 
     private var currentProfileName: String {
-        settings.currentRewriteProfile?.name ?? "Choose a profile"
+        settings.currentRewriteProfile?.name ?? L("Choose a profile")
     }
 
     private var emptyState: some View {
@@ -310,21 +310,21 @@ struct MenuBarView: View {
 
     private var headerTitle: String {
         if appState.phase == .idle, appState.voiceActivationArmed {
-            return "Listening for speech…"
+            return L("Listening for speech…")
         }
-        if appState.phase == .idle, visiblePermissionIssue != nil { return "Permissions needed" }
+        if appState.phase == .idle, visiblePermissionIssue != nil { return L("Permissions needed") }
         return appState.phase.title
     }
 
     private var headerSubtitle: String {
         switch appState.phase {
         case .recording:
-            return appState.activeInputDeviceName ?? "Microphone"
+            return appState.activeInputDeviceName ?? L("Microphone")
         case .failed:
-            return "See the message below"
+            return L("See the message below")
         default:
-            if visiblePermissionIssue != nil { return "Review permissions below" }
-            return "Shortcut: \(settings.shortcut.displayString)"
+            if visiblePermissionIssue != nil { return L("Review permissions below") }
+            return L("Shortcut: \(settings.shortcut.displayString)")
         }
     }
 
@@ -394,15 +394,15 @@ struct MenuBarView: View {
     }
 
     private var actionTitle: String {
-        if recordingPermissionIssue != nil { return "Review permissions" }
+        if recordingPermissionIssue != nil { return L("Review permissions") }
         switch appState.phase {
-        case .recording: return "Stop & transcribe"
-        case .requestingPermission: return "Checking permissions"
-        case .transcribing: return "Transcribing"
-        case .enhancing: return "Enhancing"
-        case .inserting: return "Typing"
-        case .idle: return "Start dictation"
-        case .failed: return "Try again"
+        case .recording: return L("Stop & transcribe")
+        case .requestingPermission: return L("Checking permissions")
+        case .transcribing: return L("Transcribing")
+        case .enhancing: return L("Enhancing")
+        case .inserting: return L("Typing")
+        case .idle: return L("Start dictation")
+        case .failed: return L("Try again")
         }
     }
 
@@ -419,7 +419,7 @@ struct MenuBarView: View {
             )
 
             HStack(spacing: 8) {
-                Text(appState.activeInputDeviceName ?? "Microphone")
+                Text(appState.activeInputDeviceName ?? L("Microphone"))
                     .font(DSFont.ui(11))
                     .foregroundStyle(Color.mfTextPrimary.opacity(0.62))
                     .lineLimit(1)
@@ -447,14 +447,14 @@ struct MenuBarView: View {
 
     private var stopHint: String {
         if settings.autoStopOnSilence {
-            return "Stops after \(formattedSilence) s of silence"
+            return L("Stops after \(formattedSilence) s of silence")
         }
         // In hold-to-record a second press never arrives; releasing is what
         // ends the recording.
         if settings.shortcutMode == .holdToRecord {
-            return "Release \(settings.shortcut.displayString) to stop"
+            return L("Release \(settings.shortcut.displayString) to stop")
         }
-        return "Press \(settings.shortcut.displayString) again to stop"
+        return L("Press \(settings.shortcut.displayString) again to stop")
     }
 
     private var formattedSilence: String {
@@ -489,10 +489,10 @@ struct MenuBarView: View {
         case .transcribing, .requestingPermission:
             return transcriptionNote
         case .enhancing:
-            let profile = settings.currentRewriteProfile?.name ?? "Rewrite"
-            return "\(profile) · raw transcript is kept if this fails"
+            let profile = settings.currentRewriteProfile?.name ?? L("Rewrite")
+            return L("\(profile) · raw transcript is kept if this fails")
         case .inserting:
-            return "Returning focus to \(appState.insertionTargetName ?? "your app")"
+            return L("Returning focus to \(appState.insertionTargetName ?? L("your app"))")
         default:
             return ""
         }
@@ -502,16 +502,16 @@ struct MenuBarView: View {
         let name = settings.provider.title
         switch settings.provider {
         case .whisper, .parakeet, .nemotron, .cohere:
-            return "\(name) · audio stays on this Mac"
+            return L("\(name) · audio stays on this Mac")
         case .appleSpeech:
-            return "\(name) · on-device when the language supports it"
+            return L("\(name) · on-device when the language supports it")
         case .openAI:
-            return "\(name) · audio is uploaded to api.openai.com"
+            return L("\(name) · audio is uploaded to api.openai.com")
         case .gemini:
-            return "\(name) · audio is uploaded to Google"
+            return L("\(name) · audio is uploaded to Google")
         case .custom:
-            let host = URL(string: settings.customBaseURL)?.host() ?? "your server"
-            return "\(name) · audio is uploaded to \(host)"
+            let host = URL(string: settings.customBaseURL)?.host() ?? L("your server")
+            return L("\(name) · audio is uploaded to \(host)")
         }
     }
 
@@ -545,25 +545,25 @@ struct MenuBarView: View {
             switch appState.lastDelivery {
             case let .pasted(appName):
                 StatusLabel(
-                    text: "Pasted into \(appName ?? "the focused app") · also copied",
+                    text: L("Pasted into \(appName ?? L("the focused app")) · also copied"),
                     tone: .neutral,
                     symbol: "clipboard.fill"
                 )
             case let .insertedNotCopied(appName):
                 StatusLabel(
-                    text: "Typed into \(appName ?? "the focused app") · not copied",
+                    text: L("Typed into \(appName ?? L("the focused app")) · not copied"),
                     tone: .warn,
                     symbol: "exclamationmark.triangle"
                 )
             case .remainderOnClipboard:
                 StatusLabel(
-                    text: "Partly typed · press ⌘V for the rest",
+                    text: L("Partly typed · press ⌘V for the rest"),
                     tone: .warn,
                     symbol: "exclamationmark.triangle"
                 )
             case .replacementOnClipboard:
                 StatusLabel(
-                    text: "Partly typed · ⌘V replaces it with the full text",
+                    text: L("Partly typed · ⌘V replaces it with the full text"),
                     tone: .warn,
                     symbol: "exclamationmark.triangle"
                 )
@@ -572,9 +572,9 @@ struct MenuBarView: View {
                 // is simply how MicMyDay works then, and flagging it every time
                 // would nag about a setting they chose.
                 if settings.automaticPasteEnabled {
-                    StatusLabel(text: "Clipboard only: press ⌘V", tone: .warn, symbol: "exclamationmark.triangle")
+                    StatusLabel(text: L("Clipboard only: press ⌘V"), tone: .warn, symbol: "exclamationmark.triangle")
                 } else {
-                    StatusLabel(text: "Copied · press ⌘V", tone: .neutral, symbol: "doc.on.clipboard")
+                    StatusLabel(text: L("Copied · press ⌘V"), tone: .neutral, symbol: "doc.on.clipboard")
                 }
             case .none:
                 EmptyView()

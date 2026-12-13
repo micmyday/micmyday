@@ -19,13 +19,13 @@ enum TextInjectionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .clipboardWriteFailed:
-            return "macOS could not copy the transcription to the clipboard."
+            return L("macOS could not copy the transcription to the clipboard.")
         case .accessibilityUnavailable:
-            return "Editing by voice needs Accessibility access, so nothing was changed."
+            return L("Editing by voice needs Accessibility access, so nothing was changed.")
         case .cannotBeTyped:
-            return "The edited text contains tabs or line breaks, which cannot be typed into another app safely. Your text was left as it was."
+            return L("The edited text contains tabs or line breaks, which cannot be typed into another app safely. Your text was left as it was.")
         case let .partiallyTyped(delivered, expected):
-            return "Only \(delivered) of \(expected) characters reached the app, so the edit is incomplete. Undo in that app to put it back."
+            return L("Only \(delivered) of \(expected) characters reached the app, so the edit is incomplete. Undo in that app to put it back.")
         }
     }
 }
@@ -52,17 +52,17 @@ enum TextDeliveryResult: Equatable {
     var statusMessage: String {
         switch self {
         case .insertedNotCopied:
-            return "Typed into the focused app; the clipboard could not be updated"
+            return L("Typed into the focused app; the clipboard could not be updated")
         case .remainderCopied:
-            return "Partly typed; the rest is on the clipboard"
+            return L("Partly typed; the rest is on the clipboard")
         case .replacementCopied:
-            return "Partly typed; the clipboard holds the full text to replace it"
+            return L("Partly typed; the clipboard holds the full text to replace it")
         case .pastedAndCopied:
-            return "Pasted into the focused app and copied to clipboard"
+            return L("Pasted into the focused app and copied to clipboard")
         case .pasted:
-            return "Pasted into the focused app, leaving no copy on the clipboard"
+            return L("Pasted into the focused app, leaving no copy on the clipboard")
         case .copiedOnly:
-            return "Copied to clipboard"
+            return L("Copied to clipboard")
         }
     }
 }

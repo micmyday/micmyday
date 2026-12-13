@@ -15,17 +15,17 @@ enum TranscriptionError: LocalizedError {
         case let .invalidConfiguration(message): return message
         case let .localInferenceFailed(message): return message
         case .speechPermissionDenied:
-            return "Speech Recognition access is required for the Apple Speech provider."
+            return L("Speech Recognition access is required for the Apple Speech provider.")
         case .recognizerUnavailable:
-            return "Apple Speech Recognition is currently unavailable for the selected language."
+            return L("Apple Speech Recognition is currently unavailable for the selected language.")
         case .onDeviceRecognitionUnavailable:
-            return "On-device recognition is unavailable for the selected language. Turn off “Transcribe on this Mac only” or choose another language."
+            return L("On-device recognition is unavailable for the selected language. Turn off “Transcribe on this Mac only” or choose another language.")
         case .emptyResponse:
-            return "No speech was recognized. Check the selected microphone in Settings → Voice, make sure it is not muted, and try again."
+            return L("No speech was recognized. Check the selected microphone in Settings → Voice, make sure it is not muted, and try again.")
         case .invalidResponse:
-            return "The transcription provider returned an unreadable response."
+            return L("The transcription provider returned an unreadable response.")
         case let .server(statusCode, message):
-            return "The transcription provider returned HTTP \(statusCode): \(message)"
+            return L("The transcription provider returned HTTP \(String(statusCode)): \(message)")
         }
     }
 }

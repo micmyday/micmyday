@@ -31,9 +31,9 @@ enum TextReplacementExchange {
         var errorDescription: String? {
             switch self {
             case .notACorrectionsFile:
-                return "That file does not contain MicMyDay corrections."
+                return L("That file does not contain MicMyDay corrections.")
             case .newerFormat:
-                return "That file was exported by a newer version of MicMyDay. Update MicMyDay, then import it again."
+                return L("That file was exported by a newer version of MicMyDay. Update MicMyDay, then import it again.")
             }
         }
     }
@@ -45,10 +45,10 @@ enum TextReplacementExchange {
 
         var summary: String {
             switch (added, skipped) {
-            case (0, 0): return "That file contains no corrections."
-            case (0, _): return "Nothing new: all \(skipped) were already here."
-            case (_, 0): return "Added \(added)."
-            default: return "Added \(added). Skipped \(skipped) that were already here."
+            case (0, 0): return L("That file contains no corrections.")
+            case (0, _): return L("Nothing new: all \(skipped) were already here.")
+            case (_, 0): return L("Added \(added).")
+            default: return L("Added \(added). Skipped \(skipped) that were already here.")
             }
         }
     }

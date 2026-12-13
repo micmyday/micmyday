@@ -17,60 +17,60 @@ struct TranscriptionAssessment: Equatable {
     let note: String
 
     static let unrated = Self(speed: 0, accuracy: 0,
-                             note: "No comparable transcription benchmark is available for this model.")
+                             note: L("No comparable transcription benchmark is available for this model."))
 }
 
 enum EngineCatalog {
-    static let ratingsHelp = "Based on published benchmarks reviewed September 2026. Accuracy uses broad 1–4 bands. Speed compares local models with local models and cloud models with cloud models; it does not measure live-preview delay. A dash means there is not enough evidence to rate this model."
+    static let ratingsHelp = L("Based on published benchmarks reviewed September 2026. Accuracy uses broad 1–4 bands. Speed compares local models with local models and cloud models with cloud models; it does not measure live-preview delay. A dash means there is not enough evidence to rate this model.")
 
     static let all: [EngineDescription] = [
         EngineDescription(
             provider: .whisper,
-            tag: WhisperModelCatalog.recommendedEngine == .whisper ? "Recommended" : "Multilingual",
-            line: "Runs privately on your Mac in up to 100 languages. Choose Turbo for accuracy or a smaller model for a lighter download.",
-            privacy: 4, cost: "Free"
+            tag: WhisperModelCatalog.recommendedEngine == .whisper ? L("Recommended") : L("Multilingual"),
+            line: L("Runs privately on your Mac in up to 100 languages. Choose Turbo for accuracy or a smaller model for a lighter download."),
+            privacy: 4, cost: L("Free")
         ),
         EngineDescription(
             provider: .parakeet,
-            tag: WhisperModelCatalog.recommendedEngine == .parakeet ? "Recommended" : "European",
-            line: "Fast, private transcription on your Mac in 25 European languages. Accuracy is broadly comparable to Whisper Turbo.",
-            privacy: 4, cost: "Free"
+            tag: WhisperModelCatalog.recommendedEngine == .parakeet ? L("Recommended") : L("European"),
+            line: L("Fast, private transcription on your Mac in 25 European languages. Accuracy is broadly comparable to Whisper Turbo."),
+            privacy: 4, cost: L("Free")
         ),
         EngineDescription(
             provider: .nemotron,
-            tag: "Live",
-            line: "Preview your transcript while you speak, privately on your Mac, in over 100 languages. Choose it for live feedback; Whisper and Parakeet generally make fewer mistakes.",
-            privacy: 4, cost: "Free"
+            tag: L("Live"),
+            line: L("Preview your transcript while you speak, privately on your Mac, in over 100 languages. Choose it for live feedback; Whisper and Parakeet generally make fewer mistakes."),
+            privacy: 4, cost: L("Free")
         ),
         EngineDescription(
             provider: .cohere,
-            tag: "14 languages",
-            line: "Fast, private transcription on your Mac in 14 languages, including Chinese, Japanese, Korean, Vietnamese and Arabic, which Parakeet does not cover.",
-            privacy: 4, cost: "Free"
+            tag: L("14 languages"),
+            line: L("Fast, private transcription on your Mac in 14 languages, including Chinese, Japanese, Korean, Vietnamese and Arabic, which Parakeet does not cover."),
+            privacy: 4, cost: L("Free")
         ),
         EngineDescription(
             provider: .appleSpeech,
-            tag: "No setup",
-            line: "Uses speech recognition built into macOS, with no model download. Convenient for basic dictation, but generally less accurate than the larger models.",
-            privacy: 3, cost: "Free"
+            tag: L("No setup"),
+            line: L("Uses speech recognition built into macOS, with no model download. Convenient for basic dictation, but generally less accurate than the larger models."),
+            privacy: 3, cost: L("Free")
         ),
         EngineDescription(
             provider: .openAI,
-            tag: "API key",
-            line: "Accurate transcription across many languages, processed by OpenAI. Choose a model to balance accuracy, speed and cost.",
-            privacy: 1, cost: "Pay per use"
+            tag: L("API key"),
+            line: L("Accurate transcription across many languages, processed by OpenAI. Choose a model to balance accuracy, speed and cost."),
+            privacy: 1, cost: L("Pay per use")
         ),
         EngineDescription(
             provider: .gemini,
-            tag: "API key",
-            line: "Transcribes your recording on Google's servers. Choose Transcribe for dedicated speech recognition or compare the other Gemini models below.",
-            privacy: 1, cost: "Pay per use"
+            tag: L("API key"),
+            line: L("Transcribes your recording on Google's servers. Choose Transcribe for dedicated speech recognition or compare the other Gemini models below."),
+            privacy: 1, cost: L("Pay per use")
         ),
         EngineDescription(
             provider: .custom,
-            tag: "Your server",
-            line: "Connect your own transcription server. Accuracy, speed, privacy and cost depend on the model and where you run it.",
-            privacy: 0, cost: "Yours"
+            tag: L("Your server"),
+            line: L("Connect your own transcription server. Accuracy, speed, privacy and cost depend on the model and where you run it."),
+            privacy: 0, cost: L("Yours")
         ),
     ]
 
@@ -133,10 +133,10 @@ enum EngineCatalog {
         switch (provider, id) {
         case (.appleSpeech, _):
             return TranscriptionAssessment(speed: 3, accuracy: 1,
-                note: "On-device recognition depends on the language installed on your Mac. Allowing server processing may send audio to Apple.")
+                note: L("On-device recognition depends on the language installed on your Mac. Allowing server processing may send audio to Apple."))
         case (.openAI, "gpt-transcribe"):
             return TranscriptionAssessment(speed: 3, accuracy: 3,
-                note: "A strong all-round choice for multilingual dictation, with fewer errors than OpenAI's older transcription models in recent benchmarks.")
+                note: L("A strong all-round choice for multilingual dictation, with fewer errors than OpenAI's older transcription models in recent benchmarks."))
         // OpenAI gave notice on 26 August 2026 that the next three stop on
         // 26 February 2027, with gpt-transcribe as the replacement. The notes
         // say so because the picker lists whatever the account offers, and
@@ -145,41 +145,41 @@ enum EngineCatalog {
         // ratings are left as they were, since the models are unchanged.
         case (.openAI, "gpt-4o-transcribe"):
             return TranscriptionAssessment(speed: 2, accuracy: 3,
-                note: "Good accuracy across languages. OpenAI retires this model on 26 February 2027; gpt-transcribe replaces it.")
+                note: L("Good accuracy across languages. OpenAI retires this model on 26 February 2027; gpt-transcribe replaces it."))
         case (.openAI, "gpt-4o-mini-transcribe"):
             return TranscriptionAssessment(speed: 3, accuracy: 3,
-                note: "A faster, lower-cost alternative to GPT-4o Transcribe, with a small accuracy trade-off in published benchmarks. OpenAI retires this model on 26 February 2027; gpt-transcribe replaces it.")
+                note: L("A faster, lower-cost alternative to GPT-4o Transcribe, with a small accuracy trade-off in published benchmarks. OpenAI retires this model on 26 February 2027; gpt-transcribe replaces it."))
         case (.openAI, "whisper-1"):
             return TranscriptionAssessment(speed: 2, accuracy: 3,
-                note: "OpenAI's hosted Whisper model. OpenAI retires it on 26 February 2027; gpt-transcribe replaces it, with stronger accuracy in recent benchmarks.")
+                note: L("OpenAI's hosted Whisper model. OpenAI retires it on 26 February 2027; gpt-transcribe replaces it, with stronger accuracy in recent benchmarks."))
         case (.gemini, "gemini-3.5-transcribe"):
             return TranscriptionAssessment(speed: 4, accuracy: 4,
-                note: "Supports over 85 languages. The strongest combination of accuracy and speed among the Gemini models compared in recent transcription benchmarks.")
+                note: L("Supports over 85 languages. The strongest combination of accuracy and speed among the Gemini models compared in recent transcription benchmarks."))
         case (.gemini, "gemini-3.1-pro-preview"):
             return TranscriptionAssessment(speed: 1, accuracy: 4,
-                note: "Strong multilingual accuracy, but slower results. Choose Transcribe when turnaround time matters.")
+                note: L("Strong multilingual accuracy, but slower results. Choose Transcribe when turnaround time matters."))
         case (.gemini, "gemini-3-flash-preview"):
             return TranscriptionAssessment(speed: 2, accuracy: 4,
-                note: "Strong benchmark accuracy with reasoning enabled, but slower than Transcribe. Results depend on reasoning settings.")
+                note: L("Strong benchmark accuracy with reasoning enabled, but slower than Transcribe. Results depend on reasoning settings."))
         case (.gemini, "gemini-3.5-flash"):
             return TranscriptionAssessment(speed: 2, accuracy: 3,
-                note: "Good multilingual transcription in published tests. Transcribe is the more direct choice for speech recognition.")
+                note: L("Good multilingual transcription in published tests. Transcribe is the more direct choice for speech recognition."))
         case (.gemini, "gemini-3.1-flash-lite"):
             return TranscriptionAssessment(speed: 3, accuracy: 3,
-                note: "A lightweight option for quick results. Ratings use published tests of its preview version.")
+                note: L("A lightweight option for quick results. Ratings use published tests of its preview version."))
         case (.gemini, "gemini-2.5-pro"):
             return TranscriptionAssessment(speed: 1, accuracy: 4,
-                note: "Strong English benchmark accuracy, but slow processing and uneven results across languages. Try Transcribe first.")
+                note: L("Strong English benchmark accuracy, but slow processing and uneven results across languages. Try Transcribe first."))
         case (.gemini, "gemini-2.5-flash"), (.gemini, "gemini-2.5-flash-lite"):
             return TranscriptionAssessment(speed: 3, accuracy: 2,
-                note: "Quick processing, with more transcription errors than Transcribe in published comparisons.")
+                note: L("Quick processing, with more transcription errors than Transcribe in published comparisons."))
         case (.gemini, "gemini-3.5-flash-lite"), (.gemini, "gemini-3.6-flash"),
              (.gemini, "gemini-3.7-flash"), (.gemini, "gemini-3.8-flash"):
             return TranscriptionAssessment(speed: 0, accuracy: 0,
-                note: "No comparable transcription benchmark was found. Choose Transcribe for a model with verified speech-recognition results.")
+                note: L("No comparable transcription benchmark was found. Choose Transcribe for a model with verified speech-recognition results."))
         case (.custom, _):
             return TranscriptionAssessment(speed: 0, accuracy: 0,
-                note: "Ratings depend on your server and model.")
+                note: L("Ratings depend on your server and model."))
         default:
             return .unrated
         }

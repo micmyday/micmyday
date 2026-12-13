@@ -68,7 +68,7 @@ final class TranscriptEnhancer {
             // `model` names which local model, not an endpoint's model.
             let choice = RewriteModelCatalog.model(withID: configuration.model)
             guard let choice else {
-                throw TranscriptionError.invalidConfiguration("Choose a model to rewrite with in Settings.")
+                throw TranscriptionError.invalidConfiguration(L("Choose a model to rewrite with in Settings."))
             }
             if choice.isAppleBuiltIn {
                 Self.logger.notice("rewriting with the model built into macOS")
@@ -104,7 +104,7 @@ final class TranscriptEnhancer {
             }
             guard let download = choice.download,
                   let path = RewriteModelManager.localURL(forModelID: choice.id)?.path else {
-                throw TranscriptionError.invalidConfiguration("\(choice.displayName) has not been downloaded yet.")
+                throw TranscriptionError.invalidConfiguration(L("\(choice.displayName) has not been downloaded yet."))
             }
             // Escape during a rewrite cancels the surrounding task; the engine
             // checks between tokens so generation stops with it rather than
@@ -141,7 +141,7 @@ final class TranscriptEnhancer {
             return rewritten
         }
         guard !configuration.model.isEmpty else {
-            throw TranscriptionError.invalidConfiguration("Enter an AI enhancement model name in Settings.")
+            throw TranscriptionError.invalidConfiguration(L("Enter an AI enhancement model name in Settings."))
         }
 
         let endpoint = try Self.chatCompletionsEndpoint(for: configuration.baseURL)
@@ -170,7 +170,7 @@ final class TranscriptEnhancer {
             guard !name.isEmpty, name.unicodeScalars.allSatisfy({ tokenCharacters.contains($0) }),
                   !header.value.contains("\r"), !header.value.contains("\n"),
                   !["host", "content-length", "connection", "transfer-encoding"].contains(name.lowercased()) else {
-                throw TranscriptionError.invalidConfiguration("A custom header is invalid. Use a valid header name and a single-line value; transport headers are managed automatically.")
+                throw TranscriptionError.invalidConfiguration(L("A custom header is invalid. Use a valid header name and a single-line value; transport headers are managed automatically."))
             }
             request.setValue(header.value, forHTTPHeaderField: name)
         }
@@ -204,7 +204,7 @@ final class TranscriptEnhancer {
         // edit it would replace the user's whole passage with a fragment of it.
         guard decoded.choices.first?.finish_reason != "length" else {
             throw TranscriptionError.invalidConfiguration(
-                "The model ran out of room before it finished. The original text was kept."
+                L("The model ran out of room before it finished. The original text was kept.")
             )
         }
         // The provider counted these itself and put them in the body we have
@@ -235,7 +235,7 @@ final class TranscriptEnhancer {
         }
         components.path = path
         guard let endpoint = components.url else {
-            throw TranscriptionError.invalidConfiguration("The enhancement endpoint URL could not be constructed.")
+            throw TranscriptionError.invalidConfiguration(L("The enhancement endpoint URL could not be constructed."))
         }
         return endpoint
     }
@@ -245,7 +245,7 @@ final class TranscriptEnhancer {
             return response.error.message
         }
         let body = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let body, !body.isEmpty else { return "No error details were returned." }
+        guard let body, !body.isEmpty else { return L("No error details were returned.") }
         return String(body.prefix(500))
     }
 }

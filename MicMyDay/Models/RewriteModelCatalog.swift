@@ -42,7 +42,7 @@ struct LocalRewriteModel: Identifiable, Equatable {
     var isAppleBuiltIn: Bool { download == nil }
 
     var sizeLabel: String {
-        guard let download else { return "Built into macOS" }
+        guard let download else { return L("Built into macOS") }
         return download.megabytes >= 1000
             ? String(format: "%.1f GB", Double(download.megabytes) / 1000)
             : "\(download.megabytes) MB"
@@ -57,7 +57,7 @@ enum RewriteModelCatalog {
     /// Used for new setups and unknown saved IDs; existing selections persist.
     static let defaultModelID = "gemma4-e4b"
 
-    static let ratingsHelp = "Relative ratings for transcript rewriting. Quality reflects instruction following and text refinement; speed is an estimate for local use."
+    static let ratingsHelp = L("Relative ratings for transcript rewriting. Quality reflects instruction following and text refinement; speed is an estimate for local use.")
 
     // Quality follows the product's rewrite preference order, not a conversion
     // of general benchmark scores. Speed is an initial estimate based on the
@@ -79,7 +79,7 @@ enum RewriteModelCatalog {
         LocalRewriteModel(
             id: "gemma4-e4b",
             displayName: "Gemma 4 E4B",
-            note: "Our top choice for detailed rewrites and following instructions.",
+            note: L("Our top choice for detailed rewrites and following instructions."),
             download: .init(
                 repository: "unsloth/gemma-4-E4B-it-qat-GGUF",
                 file: "gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf",
@@ -93,7 +93,7 @@ enum RewriteModelCatalog {
         LocalRewriteModel(
             id: "qwen3.5-4b",
             displayName: "Qwen3.5 4B",
-            note: "A larger Qwen model for more detailed rewrite instructions.",
+            note: L("A larger Qwen model for more detailed rewrite instructions."),
             download: .init(
                 repository: "unsloth/Qwen3.5-4B-GGUF",
                 file: "Qwen3.5-4B-Q4_K_M.gguf",
@@ -106,7 +106,7 @@ enum RewriteModelCatalog {
         LocalRewriteModel(
             id: "gemma4-e2b",
             displayName: "Gemma 4 E2B",
-            note: "A compact Google model for tone and phrasing.",
+            note: L("A compact Google model for tone and phrasing."),
             download: .init(
                 repository: "unsloth/gemma-4-E2B-it-GGUF",
                 file: "gemma-4-E2B-it-Q4_K_M.gguf",
@@ -119,7 +119,7 @@ enum RewriteModelCatalog {
         LocalRewriteModel(
             id: "qwen3.5-2b",
             displayName: "Qwen3.5 2B",
-            note: "The smallest download for everyday transcript cleanup.",
+            note: L("The smallest download for everyday transcript cleanup."),
             download: .init(
                 repository: "unsloth/Qwen3.5-2B-GGUF",
                 file: "Qwen3.5-2B-Q4_K_M.gguf",
@@ -131,8 +131,8 @@ enum RewriteModelCatalog {
         ),
         LocalRewriteModel(
             id: appleModelID,
-            displayName: "Apple built-in",
-            note: "Uses Apple Intelligence on macOS 26 or later.",
+            displayName: L("Apple built-in"),
+            note: L("Uses Apple Intelligence on macOS 26 or later."),
             download: nil
         ),
     ]

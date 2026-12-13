@@ -14,7 +14,7 @@ final class WhisperCppTranscriber {
         probe: UsageProbe? = nil
     ) async throws -> String {
         guard let modelURL = configuration.localModelURL else {
-            throw TranscriptionError.invalidConfiguration("Select a Whisper model in Settings → Engine.")
+            throw TranscriptionError.invalidConfiguration(L("Select a Whisper model in Settings → Engine."))
         }
         let samples = try Self.monoSamples16kHz(from: fileURL)
         guard !samples.isEmpty else { throw TranscriptionError.emptyResponse }
@@ -57,7 +57,7 @@ final class WhisperCppTranscriber {
             ),
             let converter = AVAudioConverter(from: sourceFormat, to: targetFormat)
         else {
-            throw TranscriptionError.localInferenceFailed("The recording could not be converted for local transcription.")
+            throw TranscriptionError.localInferenceFailed(L("The recording could not be converted for local transcription."))
         }
 
         let chunkFrames: AVAudioFrameCount = 16_384
@@ -71,7 +71,7 @@ final class WhisperCppTranscriber {
             // it; every caller treats CancellationError as "say nothing".
             try Task.checkCancellation()
             guard let outputBuffer = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: chunkFrames) else {
-                throw TranscriptionError.localInferenceFailed("The audio conversion buffer could not be allocated.")
+                throw TranscriptionError.localInferenceFailed(L("The audio conversion buffer could not be allocated."))
             }
 
             let status = converter.convert(to: outputBuffer, error: &conversionError) { packetCount, inputStatus in
@@ -101,7 +101,7 @@ final class WhisperCppTranscriber {
 
             if let conversionError {
                 throw TranscriptionError.localInferenceFailed(
-                    "The recording could not be resampled: \(conversionError.localizedDescription)"
+                    L("The recording could not be resampled: \(conversionError.localizedDescription)")
                 )
             }
 

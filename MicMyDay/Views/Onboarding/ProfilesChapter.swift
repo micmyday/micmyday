@@ -12,15 +12,15 @@ struct ProfilesChapter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             ChapterHeading(
-                title: "Profiles",
-                lede: "Save rewrite instructions as profiles and switch between them for different tasks."
+                title: L("Profiles"),
+                lede: L("Save rewrite instructions as profiles and switch between them for different tasks.")
             )
 
             if settings.enhancementEnabled {
                 RewriteProfilesSection()
             } else {
                 StatusLabel(
-                    text: "Turn on rewriting in the previous step or in Settings → Rewrite to use profiles.",
+                    text: L("Turn on rewriting in the previous step or in Settings → Rewrite to use profiles."),
                     tone: .neutral,
                     symbol: "info.circle"
                 )
@@ -42,15 +42,15 @@ struct ProfilesChapter: View {
             VStack(alignment: .leading, spacing: 10) {
                 row(
                     symbol: "arrow.left.arrow.right",
-                    text: "Switch profiles without starting a recording. Change these shortcuts in Settings → Rewrite.",
+                    text: L("Switch profiles without starting a recording. Change these shortcuts in Settings → Rewrite."),
                     keys: [
-                        (label: "Next profile", shortcut: settings.cycleProfilesShortcut),
-                        (label: "Previous profile", shortcut: settings.previousProfileShortcut),
+                        (label: L("Next profile"), shortcut: settings.cycleProfilesShortcut),
+                        (label: L("Previous profile"), shortcut: settings.previousProfileShortcut),
                     ]
                 )
                 row(
                     symbol: "command",
-                    text: "Start recording with a specific profile using its own shortcut. Assign shortcuts in Settings → Rewrite.",
+                    text: L("Start recording with a specific profile using its own shortcut. Assign shortcuts in Settings → Rewrite."),
                     keys: settings.rewriteProfiles.compactMap { profile in
                         guard let shortcut = settings.profileShortcuts[profile.id] else { return nil }
                         return (label: profile.name, shortcut: shortcut)
@@ -58,7 +58,7 @@ struct ProfilesChapter: View {
                 )
                 row(
                     symbol: "waveform",
-                    text: "Choose a profile from the recording overlay. The profile selected when you stop is applied to the whole transcript.",
+                    text: L("Choose a profile from the recording overlay. The profile selected when you stop is applied to the whole transcript."),
                     keys: []
                 )
             }
@@ -84,7 +84,7 @@ struct ProfilesChapter: View {
                                 Text(item.label)
                                     .font(.system(size: 11))
                                     .foregroundStyle(Color.mfTextPrimary.opacity(0.62))
-                                Text(item.shortcut?.displayString ?? "Not set")
+                                Text(item.shortcut?.displayString ?? L("Not set"))
                                     .font(.system(size: 11, design: .monospaced))
                                     .foregroundStyle(Color.mfTextPrimary.opacity(0.8))
                                     .padding(.horizontal, 7)

@@ -10,9 +10,9 @@ enum AppleSpeechAvailability: Equatable, Sendable {
     func message(for language: String) -> String? {
         switch self {
         case .available: return nil
-        case .unsupportedLanguage: return "Apple Speech does not support \(language)."
-        case .onDeviceUnavailable: return "\(language) is not available for on-device recognition. Transcription will fail while “Transcribe on this Mac only” is enabled."
-        case .serviceUnavailable: return "Apple Speech is currently unavailable for \(language)."
+        case .unsupportedLanguage: return L("Apple Speech does not support \(language).")
+        case .onDeviceUnavailable: return L("\(language) is not available for on-device recognition. Transcription will fail while “Transcribe on this Mac only” is enabled.")
+        case .serviceUnavailable: return L("Apple Speech is currently unavailable for \(language).")
         }
     }
 

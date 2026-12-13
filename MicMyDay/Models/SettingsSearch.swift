@@ -341,7 +341,11 @@ enum SettingsSearch {
     static func results(
         for rawQuery: String,
         in entries: [SettingsEntry] = SettingsIndex.entries,
-        limit: Int = 8
+        limit: Int = 8,
+        /// What a title or alias reads as in the interface's language. Given
+        /// only by the tests, which cannot change the language the app runs
+        /// in; everything else uses the app's own translations.
+        translate: ((String) -> String)? = nil
     ) -> [SettingsEntry] {
         let terms = normalise(rawQuery)
             .split(whereSeparator: \.isWhitespace)
@@ -351,7 +355,7 @@ enum SettingsSearch {
         let scored = entries.compactMap { entry -> (entry: SettingsEntry, score: Double)? in
             var total = 0.0
             for term in terms {
-                let best = score(term: term, for: entry)
+                let best = score(term: term, for: entry, translate: translate)
                 // Every word has to find something. Otherwise "overlay colour"
                 // would rank the overlay rows on the strength of one word,
                 // which is not what was asked for.
@@ -377,7 +381,7 @@ enum SettingsSearch {
     }
 
     /// The best any one field can do for one term.
-    private static func score(term: String, for entry: SettingsEntry) -> Double {
+    private static func score(term: String, for entry: SettingsEntry, translate: ((String) -> String)?) -> Double {
         var best = quality(term: term, candidate: normalise(entry.card))
         for alias in entry.aliases {
             // Aliases are weighted just under the title, so a card actually
@@ -385,11 +389,44 @@ enum SettingsSearch {
             // word for something else.
             best = max(best, quality(term: term, candidate: normalise(alias)) * 0.92)
         }
+        // The same again in the language the interface is shown in. A card
+        // reads "Mikrofon" to somebody whose Mac is set to German, and that
+        // is the word they type. The English stays findable beside it: it is
+        // what the documentation and most answers on the internet call things.
+        let local = localForms(of: entry, translate: translate)
+        best = max(best, quality(term: term, candidate: local.card))
+        for alias in local.aliases {
+            best = max(best, quality(term: term, candidate: alias) * 0.92)
+        }
         // The pane's own name counts for something: "voice" should surface the
         // Voice pane's rows even though no card repeats the word.
         best = max(best, quality(term: term, candidate: normalise(entry.pane.title)) * 0.55)
         return best
     }
+
+    /// An entry's title and aliases as the interface's language has them,
+    /// ready to be matched. In English these are the entry's own words again.
+    private static func localForms(
+        of entry: SettingsEntry,
+        translate: ((String) -> String)?
+    ) -> (card: String, aliases: [String]) {
+        if let translate {
+            return (normalise(translate(entry.card)), entry.aliases.map { normalise(translate($0)) })
+        }
+        if let known = indexedLocalForms[entry.id] { return known }
+        return (normalise(L(key: entry.card)), entry.aliases.map { normalise(L(key: $0)) })
+    }
+
+    /// Looked up once for the entries Settings really has, because this is
+    /// asked on every keystroke and the language cannot change while the app
+    /// runs.
+    private static let indexedLocalForms: [String: (card: String, aliases: [String])] = {
+        var forms: [String: (card: String, aliases: [String])] = [:]
+        for entry in SettingsIndex.entries {
+            forms[entry.id] = (normalise(L(key: entry.card)), entry.aliases.map { normalise(L(key: $0)) })
+        }
+        return forms
+    }()
 
     /// How well one term matches one piece of text, highest tier wins.
     private static func quality(term: String, candidate: String) -> Double {
@@ -402,8 +439,10 @@ enum SettingsSearch {
         if words.contains(where: { $0.hasPrefix(term) }) { return 0.8 }
         // Three characters before a loose substring counts. Two letters in
         // order turn up inside most English words, so "ti" would otherwise
-        // match half the window.
-        if term.count >= 3, candidate.contains(term) { return 0.7 }
+        // match half the window. Chinese and Japanese put no spaces between
+        // words and say in two characters what English says in a word, so
+        // there two are enough.
+        if term.count >= (writtenWithoutSpaces(term) ? 2 : 3), candidate.contains(term) { return 0.7 }
         // A typo in a word somebody typed in full: "ducking" as "duckign".
         // Only for terms long enough that one edit cannot turn them into a
         // different word, which is why three letters and under are excluded.
@@ -416,6 +455,16 @@ enum SettingsSearch {
         // Letters in order but not together: "lwrvol" for "lower volume".
         if term.count >= 3, isSubsequence(term, of: candidate) { return 0.5 }
         return 0
+    }
+
+    /// Whether the text is in Chinese characters or kana.
+    private static func writtenWithoutSpaces(_ text: String) -> Bool {
+        text.unicodeScalars.contains { scalar in
+            switch scalar.value {
+            case 0x3040...0x30FF, 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xF900...0xFAFF: return true
+            default: return false
+            }
+        }
     }
 
     private static func isSubsequence(_ term: String, of candidate: String) -> Bool {

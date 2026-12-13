@@ -177,9 +177,9 @@ enum UsagePeriod: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .week: return "Last 7 days"
-        case .month: return "This month"
-        case .all: return "All time"
+        case .week: return L("Last 7 days")
+        case .month: return L("This month")
+        case .all: return L("All time")
         }
     }
 

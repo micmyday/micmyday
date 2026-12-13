@@ -40,30 +40,30 @@ enum GeminiModelCatalog {
     }
 
     static let models: [Model] = [
-        Model(id: defaultModelID, title: "Gemini 3.5 Transcribe"),
+        Model(id: defaultModelID, title: L("Gemini 3.5 Transcribe")),
         // Second rather than first, although it is the newer model. The first
         // entry an account offers is what a stored selection falls back to
         // when its own model disappears, and the default stays the model the
         // ratings were written against until this one has been used for real.
-        Model(id: "gemini-transcribe-1", title: "Gemini Transcribe 1"),
+        Model(id: "gemini-transcribe-1", title: L("Gemini Transcribe 1")),
         // Lightest first, by Google's own account of them: Hydrogen for speed
         // and efficiency, Neon as the faster of the two large ones, Carbon as
         // the strongest. A general model is only transcribing here, so the
         // lightest one that can is the one to reach for.
-        Model(id: "gemini-4-hydrogen", title: "Gemini 4 Hydrogen"),
-        Model(id: "gemini-4-neon", title: "Gemini 4 Neon"),
-        Model(id: "gemini-4-carbon", title: "Gemini 4 Carbon"),
-        Model(id: "gemini-3.5-flash-lite", title: "Gemini 3.5 Flash-Lite"),
-        Model(id: "gemini-3.8-flash", title: "Gemini 3.8 Flash"),
-        Model(id: "gemini-3.7-flash", title: "Gemini 3.7 Flash"),
-        Model(id: "gemini-3.6-flash", title: "Gemini 3.6 Flash"),
-        Model(id: "gemini-3.5-flash", title: "Gemini 3.5 Flash"),
-        Model(id: "gemini-3.1-flash-lite", title: "Gemini 3.1 Flash-Lite"),
-        Model(id: "gemini-3.1-pro-preview", title: "Gemini 3.1 Pro Preview"),
-        Model(id: "gemini-3-flash-preview", title: "Gemini 3 Flash Preview"),
-        Model(id: "gemini-2.5-flash-lite", title: "Gemini 2.5 Flash-Lite"),
-        Model(id: "gemini-2.5-flash", title: "Gemini 2.5 Flash"),
-        Model(id: "gemini-2.5-pro", title: "Gemini 2.5 Pro"),
+        Model(id: "gemini-4-hydrogen", title: L("Gemini 4 Hydrogen")),
+        Model(id: "gemini-4-neon", title: L("Gemini 4 Neon")),
+        Model(id: "gemini-4-carbon", title: L("Gemini 4 Carbon")),
+        Model(id: "gemini-3.5-flash-lite", title: L("Gemini 3.5 Flash-Lite")),
+        Model(id: "gemini-3.8-flash", title: L("Gemini 3.8 Flash")),
+        Model(id: "gemini-3.7-flash", title: L("Gemini 3.7 Flash")),
+        Model(id: "gemini-3.6-flash", title: L("Gemini 3.6 Flash")),
+        Model(id: "gemini-3.5-flash", title: L("Gemini 3.5 Flash")),
+        Model(id: "gemini-3.1-flash-lite", title: L("Gemini 3.1 Flash-Lite")),
+        Model(id: "gemini-3.1-pro-preview", title: L("Gemini 3.1 Pro Preview")),
+        Model(id: "gemini-3-flash-preview", title: L("Gemini 3 Flash Preview")),
+        Model(id: "gemini-2.5-flash-lite", title: L("Gemini 2.5 Flash-Lite")),
+        Model(id: "gemini-2.5-flash", title: L("Gemini 2.5 Flash")),
+        Model(id: "gemini-2.5-pro", title: L("Gemini 2.5 Pro")),
     ]
 
     static func model(withID id: String) -> Model? {

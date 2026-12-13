@@ -19,12 +19,12 @@ enum ProviderNetworking {
               components.user == nil, components.password == nil,
               components.query == nil, components.fragment == nil else {
             throw TranscriptionError.invalidConfiguration(
-                "Enter an HTTP or HTTPS provider URL without a username, password, query or fragment. Put credentials in the key or headers fields."
+                L("Enter an HTTP or HTTPS provider URL without a username, password, query or fragment. Put credentials in the key or headers fields.")
             )
         }
         guard scheme == "https" || isLocalHost(host) else {
             throw TranscriptionError.invalidConfiguration(
-                "Use HTTPS for internet providers. HTTP is supported only for localhost and local-network servers."
+                L("Use HTTPS for internet providers. HTTP is supported only for localhost and local-network servers.")
             )
         }
         return components

@@ -19,26 +19,26 @@ struct PermissionsPane: View {
     var body: some View {
         SettingsCard(eyebrow: "macOS permissions") {
             row(
-                title: "Microphone",
-                detail: "Required to record your voice.",
+                title: L("Microphone"),
+                detail: L("Required to record your voice."),
                 granted: appState.microphoneGranted,
                 action: { appState.requestMicrophonePermission() }
             )
             row(
-                title: "Accessibility",
-                detail: "Allow automatic pasting into other apps. Without this permission, paste with ⌘V.",
+                title: L("Accessibility"),
+                detail: L("Allow automatic pasting into other apps. Without this permission, paste with ⌘V."),
                 granted: appState.accessibilityGranted,
                 action: { appState.requestAccessibilityPermission() }
             )
             row(
-                title: "Input Monitoring",
-                detail: "Required for single-modifier shortcuts such as right Shift or Fn.",
+                title: L("Input Monitoring"),
+                detail: L("Required for single-modifier shortcuts such as right Shift or Fn."),
                 granted: appState.inputMonitoringGranted,
                 action: { appState.requestInputMonitoringPermission() }
             )
             row(
-                title: "Speech Recognition",
-                detail: "Required for Apple Speech. Audio may be sent to Apple’s cloud unless “Transcribe on this Mac only” is enabled.",
+                title: L("Speech Recognition"),
+                detail: L("Required for Apple Speech. Audio may be sent to Apple’s cloud unless “Transcribe on this Mac only” is enabled."),
                 granted: appState.speechGranted,
                 action: { appState.requestSpeechPermission() }
             )
@@ -47,7 +47,7 @@ struct PermissionsPane: View {
         if showsLocalNetworkCard {
         SettingsCard(
             eyebrow: "Local servers",
-            caption: "Allow Local Network access to use a server on your network. macOS asks on the first connection; access can also be enabled in System Settings."
+            caption: L("Allow Local Network access to use a server on your network. macOS asks on the first connection; access can also be enabled in System Settings.")
         ) {
             VStack(alignment: .leading, spacing: 8) {
                 Button("Open Privacy & Security Settings") {
@@ -70,9 +70,9 @@ struct PermissionsPane: View {
 
         SettingsCard(
             eyebrow: "Provider privacy",
-            caption: "MicMyDay asks before sharing audio or text with a provider. Reset these choices to be asked again. Data already shared is not deleted."
+            caption: L("MicMyDay asks before sharing audio or text with a provider. Reset these choices to be asked again. Data already shared is not deleted.")
         ) {
-            Button(sharingReset ? "Sharing choices reset" : "Reset sharing choices") {
+            Button(sharingReset ? L("Sharing choices reset") : L("Reset sharing choices")) {
                 DataSharingConsent.shared.reset()
                 sharingReset = true
             }
@@ -81,7 +81,7 @@ struct PermissionsPane: View {
 
         SettingsCard(
             eyebrow: "Refresh permissions",
-            caption: "Refresh after changing permissions in System Settings. Restart MicMyDay if Accessibility still appears disabled."
+            caption: L("Refresh after changing permissions in System Settings. Restart MicMyDay if Accessibility still appears disabled.")
         ) {
             HStack(spacing: 8) {
                 Button("Refresh status") { appState.refreshPermissionStatuses() }
@@ -97,7 +97,7 @@ struct PermissionsPane: View {
     private func row(title: String, detail: String, granted: Bool, action: @escaping () -> Void) -> some View {
         SettingsRow(title: title, detail: detail) {
             if granted {
-                BeaconChip(text: "Allowed", symbol: "checkmark", tone: .ready)
+                BeaconChip(text: L("Allowed"), symbol: "checkmark", tone: .ready)
             } else {
                 Button("Open Privacy Settings", action: action)
                     .buttonStyle(.beaconQuiet)

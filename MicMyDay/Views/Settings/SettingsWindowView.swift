@@ -233,7 +233,7 @@ struct SettingsWindowView: View {
                     .foregroundStyle(opened ? Color.mfAccent : Color.mfTextPrimary.opacity(0.35))
                     .frame(width: 16)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(entry.card)
+                    Text(L(key: entry.card))
                         .font(.system(size: 12.5, weight: opened ? .semibold : .regular))
                         .foregroundStyle(Color.mfTextPrimary.opacity(opened ? 1 : 0.9))
                         .lineLimit(1)
@@ -463,7 +463,7 @@ struct SettingsCard<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(eyebrow.uppercased())
+            Text(L(key: eyebrow).uppercased())
                 .font(.system(size: 9.5, weight: .medium, design: .monospaced))
                 .tracking(1.6)
                 .foregroundStyle(Color.mfTextPrimary.opacity(0.45))

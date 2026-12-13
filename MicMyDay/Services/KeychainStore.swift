@@ -8,7 +8,7 @@ struct KeychainStore {
         var errorDescription: String? {
             switch self {
             case let .unexpectedStatus(status):
-                return SecCopyErrorMessageString(status, nil) as String? ?? "Keychain error \(status)."
+                return SecCopyErrorMessageString(status, nil) as String? ?? L("Keychain error \(String(status)).")
             }
         }
     }

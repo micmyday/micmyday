@@ -21,23 +21,23 @@ struct SetupChapter: View {
 
     private var heading: String {
         switch settings.provider {
-        case .whisper, .parakeet, .nemotron, .cohere: return "Choose a transcription model"
-        case .openAI, .gemini: return "Connect \(settings.provider.title)"
-        case .custom: return "Connect your server"
-        case .appleSpeech: return "Set up Apple Speech"
+        case .whisper, .parakeet, .nemotron, .cohere: return L("Choose a transcription model")
+        case .openAI, .gemini: return L("Connect \(settings.provider.title)")
+        case .custom: return L("Connect your server")
+        case .appleSpeech: return L("Set up Apple Speech")
         }
     }
 
     private var lede: String {
         switch settings.provider {
         case .whisper, .parakeet, .nemotron, .cohere:
-            return "Download a model to transcribe privately on your Mac, even offline."
+            return L("Download a model to transcribe privately on your Mac, even offline.")
         case .openAI, .gemini:
-            return "Paste an API key from your chosen provider. It is stored securely in your Mac's Keychain."
+            return L("Paste an API key from your chosen provider. It is stored securely in your Mac's Keychain.")
         case .custom:
-            return "Connect a server that supports the OpenAI transcription API."
+            return L("Connect a server that supports the OpenAI transcription API.")
         case .appleSpeech:
-            return "Choose whether Apple Speech must transcribe on your Mac or can use Apple’s cloud."
+            return L("Choose whether Apple Speech must transcribe on your Mac or can use Apple’s cloud.")
         }
     }
 }
@@ -84,13 +84,13 @@ struct WhisperModelPicker: View {
                 StatusLabel(text: error, tone: .warn, symbol: "exclamationmark.triangle")
             } else if manager.loadingModelID == settings.whisperModelID {
                 StatusLabel(
-                    text: "Loading the transcription model…",
+                    text: L("Loading the transcription model…"),
                     tone: .neutral,
                     symbol: "hourglass"
                 )
             }
 
-            Button(showAll ? "Show recommended only" : "Show all \(engineModels.count) models") {
+            Button(showAll ? L("Show recommended only") : L("Show all \(engineModels.count) models")) {
                 showAll.toggle()
                 query = ""
             }
@@ -179,8 +179,8 @@ private struct BeaconModelRow: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         HStack(spacing: 12) {
-                            modelRating("Speed", value: assessment.speed)
-                            modelRating("Accuracy", value: assessment.accuracy)
+                            modelRating(L("Speed"), value: assessment.speed)
+                            modelRating(L("Accuracy"), value: assessment.accuracy)
                         }
                         .padding(.top, 3)
                         .help(EngineCatalog.ratingsHelp)
@@ -200,8 +200,8 @@ private struct BeaconModelRow: View {
         .buttonStyle(.plain)
         .accessibilityLabel(model.displayName)
         .accessibilityValue(
-            [model.note, "Estimated speed \(assessment.speed) out of 4, accuracy \(assessment.accuracy) out of 4",
-             installed ? "Installed" : "\(model.approximateSizeMB) megabytes to download"]
+            [model.note, L("Estimated speed \(assessment.speed) out of 4, accuracy \(assessment.accuracy) out of 4"),
+             installed ? L("Installed") : L("\(model.approximateSizeMB) megabytes to download")]
                 .filter { !$0.isEmpty }
                 .joined(separator: ". ")
         )
@@ -370,7 +370,7 @@ struct OpenAIConnectSection: View {
                 Text("\(settings.provider.title) API key")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Color.mfTextPrimary.opacity(0.7))
-                RevealableSecureField(placeholder: "API key", text: apiKey)
+                RevealableSecureField(placeholder: L("API key"), text: apiKey)
                     .onSubmit { validate() }
                 Text("Your provider may charge separately for API usage. A ChatGPT subscription does not include OpenAI API credits.")
                     .font(.system(size: 11))
@@ -378,7 +378,7 @@ struct OpenAIConnectSection: View {
             }
 
             HStack(spacing: 10) {
-                Button(validation == .validating ? "Checking key\u{2026}" : "Use key") {
+                Button(validation == .validating ? L("Checking key\u{2026}") : L("Use key")) {
                     validate()
                 }
                 .buttonStyle(.beacon)
@@ -449,7 +449,7 @@ struct OpenAIConnectSection: View {
                 guard settings.provider == requestedProvider, trimmedKey == key else { return }
                 let models = ProviderModelCatalog.transcriptionModels(in: ids)
                 guard !models.isEmpty else {
-                    validation = .failed("Key verified, but no compatible models were found.")
+                    validation = .failed(L("Key verified, but no compatible models were found."))
                     return
                 }
                 // Keep an earlier choice while the provider still offers it;
@@ -460,7 +460,7 @@ struct OpenAIConnectSection: View {
                 validation = .validated(models)
             } catch {
                 guard settings.provider == requestedProvider, trimmedKey == key else { return }
-                validation = .failed("Couldn’t connect: \(error.localizedDescription)")
+                validation = .failed(L("Couldn’t connect: \(error.localizedDescription)"))
             }
         }
     }
@@ -473,14 +473,14 @@ struct CustomEndpointSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            LabelledField(label: "Base URL") {
+            LabelledField(label: L("Base URL")) {
                 TextField("http://127.0.0.1:8000/v1", text: $settings.customBaseURL)
             }
             VStack(alignment: .leading, spacing: 7) {
                 Text("API token")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Color.mfTextPrimary.opacity(0.7))
-                RevealableSecureField(placeholder: "Optional", text: $settings.customAPIToken)
+                RevealableSecureField(placeholder: L("Optional"), text: $settings.customAPIToken)
                 Text("Sent as a Bearer token when your server needs one.")
                     .font(.system(size: 11))
                     .foregroundStyle(Color.mfTextPrimary.opacity(0.4))
@@ -527,7 +527,7 @@ struct CustomModelField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if manualEntry {
-                LabelledField(label: "Model") {
+                LabelledField(label: L("Model")) {
                     TextField(placeholder, text: $model)
                 }
                 Button("Choose from available models") { manualEntry = false }
@@ -596,7 +596,7 @@ struct CustomModelField: View {
         do {
             let ids = try await ProviderModelCatalog.fetchModelIDs(baseURL: trimmedBase, apiKey: apiKey, headers: headers)
             guard !ids.isEmpty else {
-                load = .failed("No models were found. Enter a model ID manually.")
+                load = .failed(L("No models were found. Enter a model ID manually."))
                 return
             }
             // The dropdown is the source of truth in this mode; make sure the
@@ -604,7 +604,7 @@ struct CustomModelField: View {
             if !ids.contains(model) { model = ids.first ?? model }
             load = .loaded(ids)
         } catch {
-            load = .failed("Could not list models: \(error.localizedDescription)")
+            load = .failed(L("Could not list models: \(error.localizedDescription)"))
         }
     }
 }
@@ -626,7 +626,7 @@ struct AppleSpeechOptionsSection: View {
 
                 if !settings.preferOnDevice {
                     StatusLabel(
-                        text: "With “Transcribe on this Mac only” turned off, audio may be sent to Apple’s cloud for transcription. No language download is needed.",
+                        text: L("With “Transcribe on this Mac only” turned off, audio may be sent to Apple’s cloud for transcription. No language download is needed."),
                         tone: .warn,
                         symbol: "exclamationmark.triangle.fill"
                     )

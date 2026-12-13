@@ -9,6 +9,11 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
+    # The interface texts live in one String Catalog. With these two on, the
+    # compiler lists every text it finds in the code, and Xcode keeps the
+    # catalogue in step with that list whenever the project is built there.
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     MACOSX_DEPLOYMENT_TARGET: "14.0"
     # Apple Silicon only: the local engines rely on Metal, and Intel is not
     # supported or tested. Building fat would offer the app to Macs we do not
@@ -188,6 +193,9 @@ schemes:
     test:
       targets:
         - MicMyDayTests
+      # The tests compare interface text, and they compare it in English. On
+      # a Mac set to another language the app would answer in that language.
+      language: en
   MicMyDayAppStore:
     build:
       targets:

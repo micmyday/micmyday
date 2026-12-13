@@ -176,7 +176,7 @@ final class OpenAICompatibleTranscriber {
         guard sawTerminator else {
             throw TranscriptionError.server(
                 statusCode: httpResponse.statusCode,
-                message: "The transcript stopped before it was complete."
+                message: L("The transcript stopped before it was complete.")
             )
         }
 
@@ -221,7 +221,7 @@ final class OpenAICompatibleTranscriber {
                 statusCode: statusCode,
                 message: decoded?.error?.message
                     ?? Self.readableMessage(from: event.data)
-                    ?? "The provider reported an error mid-transcript."
+                    ?? L("The provider reported an error mid-transcript.")
             )
         }
         guard let decoded else { return .ignored }
@@ -289,11 +289,11 @@ final class OpenAICompatibleTranscriber {
 
     func transcribe(fileURL: URL, configuration: TranscriptionConfiguration) async throws -> String {
         guard !configuration.model.isEmpty else {
-            throw TranscriptionError.invalidConfiguration("Enter a transcription model name in Settings.")
+            throw TranscriptionError.invalidConfiguration(L("Enter a transcription model name in Settings."))
         }
         if configuration.provider.requiresAPIKey, configuration.apiKey.isEmpty {
             throw TranscriptionError.invalidConfiguration(
-                "Enter a \(configuration.provider.title) key in Settings → Engine."
+                L("Enter a \(configuration.provider.title) key in Settings → Engine.")
             )
         }
 
@@ -462,7 +462,7 @@ final class OpenAICompatibleTranscriber {
         }
         components.path = path
         guard let endpoint = components.url else {
-            throw TranscriptionError.invalidConfiguration("The provider URL could not be constructed.")
+            throw TranscriptionError.invalidConfiguration(L("The provider URL could not be constructed."))
         }
         return endpoint
     }
@@ -472,7 +472,7 @@ final class OpenAICompatibleTranscriber {
             return response.error.message
         }
         let body = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let body, !body.isEmpty else { return "No error details were returned." }
+        guard let body, !body.isEmpty else { return L("No error details were returned.") }
         return String(body.prefix(500))
     }
 }

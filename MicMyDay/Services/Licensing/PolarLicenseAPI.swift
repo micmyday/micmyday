@@ -15,21 +15,21 @@ enum LicenseError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .notConfigured:
-            return "This build has no licence server configured, so keys cannot be checked. That is a packaging mistake rather than anything you did."
+            return L("This build has no licence server configured, so keys cannot be checked. That is a packaging mistake rather than anything you did.")
         case .activationsNotEnabled:
-            return "This licence was issued without a device limit, so it cannot be tied to a Mac. Reply to your purchase receipt and we will reissue it."
+            return L("This licence was issued without a device limit, so it cannot be tied to a Mac. Reply to your purchase receipt and we will reissue it.")
         case .unknownKey:
-            return "That licence key was not recognised. Check it for typos, or paste it again from your receipt."
+            return L("That licence key was not recognised. Check it for typos, or paste it again from your receipt.")
         case .otherProduct:
-            return "That is a valid key, but not for MicMyDay. Check that you copied the key from the right receipt."
+            return L("That is a valid key, but not for MicMyDay. Check that you copied the key from the right receipt.")
         case let .seatsExhausted(limit):
-            return "This key is already in use on \(limit) \(limit == 1 ? "Mac" : "Macs"). Open MicMyDay's Licence settings on one of them and press Deactivate. If you no longer have that Mac, reply to your purchase receipt and we will free it for you."
+            return L("This key is already in use on \(limit) \(limit == 1 ? "Mac" : "Macs"). Open MicMyDay's Licence settings on one of them and press Deactivate. If you no longer have that Mac, reply to your purchase receipt and we will free it for you.")
         case .revoked:
-            return "This licence is no longer active. If that is unexpected, reply to your purchase receipt and we will sort it out."
+            return L("This licence is no longer active. If that is unexpected, reply to your purchase receipt and we will sort it out.")
         case .offline:
-            return "MicMyDay could not reach the licence server. Check your connection and try again."
+            return L("MicMyDay could not reach the licence server. Check your connection and try again.")
         case let .server(status):
-            return "The licence server answered unexpectedly (error \(status)). Try again in a moment."
+            return L("The licence server answered unexpectedly (error \(String(status))). Try again in a moment.")
         }
     }
 }

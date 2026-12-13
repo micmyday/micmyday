@@ -29,9 +29,9 @@ enum TranscriptionProviderKind: String, CaseIterable, Identifiable {
         case .parakeet: return "Parakeet"
         case .nemotron: return "Nemotron"
         case .cohere: return "Cohere Transcribe"
-        case .openAI: return "OpenAI API"
-        case .gemini: return "Gemini API"
-        case .custom: return "Custom"
+        case .openAI: return L("OpenAI API")
+        case .gemini: return L("Gemini API")
+        case .custom: return L("Custom")
         }
     }
 
@@ -94,9 +94,9 @@ enum SoundCueLevel: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .quiet: return "Quiet"
-        case .normal: return "Normal"
-        case .loud: return "Loud"
+        case .quiet: return L("Quiet")
+        case .normal: return L("Normal")
+        case .loud: return L("Loud")
         }
     }
 
@@ -122,37 +122,37 @@ enum ShortcutActivationMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .tapAndHold: return "Tap to toggle, hold for push-to-talk"
-        case .tapToggle: return "Tap to toggle"
-        case .holdToRecord: return "Hold to record (push-to-talk)"
+        case .tapAndHold: return L("Tap to toggle, hold for push-to-talk")
+        case .tapToggle: return L("Tap to toggle")
+        case .holdToRecord: return L("Hold to record (push-to-talk)")
         }
     }
 
     var explanation: String {
         switch self {
         case .tapAndHold:
-            return "A quick tap starts and stops recording; holding the shortcut records only while it is held."
+            return L("A quick tap starts and stops recording; holding the shortcut records only while it is held.")
         case .tapToggle:
-            return "Press once to start recording and again to stop. Releasing the keys has no effect."
+            return L("Press once to start recording and again to stop. Releasing the keys has no effect.")
         case .holdToRecord:
-            return "Recording runs only while the shortcut is held down and stops the moment you release it."
+            return L("Recording runs only while the shortcut is held down and stops the moment you release it.")
         }
     }
 
     /// Compact form for the rail receipt: "⌃⌥Space · Tap or hold".
     var shortTitle: String {
         switch self {
-        case .tapAndHold: return "Tap or hold"
-        case .tapToggle: return "Tap"
-        case .holdToRecord: return "Hold"
+        case .tapAndHold: return L("Tap or hold")
+        case .tapToggle: return L("Tap")
+        case .holdToRecord: return L("Hold")
         }
     }
 
     var cardDetail: String {
         switch self {
-        case .tapAndHold: return "A quick tap starts and stops; holding records only while held."
-        case .tapToggle: return "Press once to start, again to stop."
-        case .holdToRecord: return "Records only while the shortcut is held."
+        case .tapAndHold: return L("A quick tap starts and stops; holding records only while held.")
+        case .tapToggle: return L("Press once to start, again to stop.")
+        case .holdToRecord: return L("Records only while the shortcut is held.")
         }
     }
 }
@@ -1020,7 +1020,7 @@ final class SettingsStore: ObservableObject {
         if let data = defaults.data(forKey: Key.rewriteProfiles),
            let stored = try? JSONDecoder().decode([RewriteProfile].self, from: data),
            !stored.isEmpty {
-            rewriteProfiles = stored
+            rewriteProfiles = stored.map(\.inInterfaceLanguage)
         } else {
             rewriteProfiles = RewriteProfile.builtins
         }
@@ -1199,17 +1199,17 @@ final class SettingsStore: ObservableObject {
         guard rewriteProviderIsConfigured else {
             if rewriteProvider == .onDevice {
                 guard let model = RewriteModelCatalog.model(withID: localRewriteModelID) else {
-                    return "Choose a model to rewrite with."
+                    return L("Choose a model to rewrite with.")
                 }
                 guard model.isAppleBuiltIn else {
-                    return "\(model.displayName) has not been downloaded yet."
+                    return L("\(model.displayName) has not been downloaded yet.")
                 }
                 return AppleOnDeviceRewriter.availability.explanation
-                    ?? "Rewriting on this Mac is unavailable."
+                    ?? L("Rewriting on this Mac is unavailable.")
             }
-            return "\(rewriteProvider.title) is not connected yet."
+            return L("\(rewriteProvider.title) is not connected yet.")
         }
-        return "No rewrite instructions are set up."
+        return L("No rewrite instructions are set up.")
     }
 
     /// The rewrite to run: for the profile named, or for whichever profile

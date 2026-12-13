@@ -21,7 +21,7 @@ enum SpokenLanguageCatalog {
     /// Empty id means "send no language". Whisper, Gemini and the hosted APIs
     /// then detect the language themselves; Apple Speech cannot, and falls back
     /// to the Mac's current locale, which the Engine pane says plainly.
-    static let automatic = SpokenLanguage(id: "", name: "Automatic", regionalTag: "")
+    static let automatic = SpokenLanguage(id: "", name: L("Automatic"), regionalTag: "")
 
     /// What Parakeet can transcribe: 25 European languages, per NVIDIA's model
     /// card for parakeet-tdt-0.6b-v3. It takes no language parameter and works
@@ -45,35 +45,35 @@ enum SpokenLanguageCatalog {
     /// Sorted by English name; `automatic` stays first in the picker.
     static let all: [SpokenLanguage] = [
         automatic,
-        SpokenLanguage(id: "ar", name: "Arabic", regionalTag: "ar-SA"),
-        SpokenLanguage(id: "zh", name: "Chinese (Mandarin)", regionalTag: "zh-CN"),
-        SpokenLanguage(id: "cs", name: "Czech", regionalTag: "cs-CZ"),
-        SpokenLanguage(id: "da", name: "Danish", regionalTag: "da-DK"),
-        SpokenLanguage(id: "nl", name: "Dutch", regionalTag: "nl-NL"),
-        SpokenLanguage(id: "en", name: "English", regionalTag: "en-US"),
-        SpokenLanguage(id: "fi", name: "Finnish", regionalTag: "fi-FI"),
-        SpokenLanguage(id: "fr", name: "French", regionalTag: "fr-FR"),
-        SpokenLanguage(id: "de", name: "German", regionalTag: "de-DE"),
-        SpokenLanguage(id: "el", name: "Greek", regionalTag: "el-GR"),
-        SpokenLanguage(id: "he", name: "Hebrew", regionalTag: "he-IL"),
-        SpokenLanguage(id: "hi", name: "Hindi", regionalTag: "hi-IN"),
-        SpokenLanguage(id: "hu", name: "Hungarian", regionalTag: "hu-HU"),
-        SpokenLanguage(id: "id", name: "Indonesian", regionalTag: "id-ID"),
-        SpokenLanguage(id: "it", name: "Italian", regionalTag: "it-IT"),
-        SpokenLanguage(id: "ja", name: "Japanese", regionalTag: "ja-JP"),
-        SpokenLanguage(id: "ko", name: "Korean", regionalTag: "ko-KR"),
-        SpokenLanguage(id: "no", name: "Norwegian", regionalTag: "nb-NO"),
-        SpokenLanguage(id: "pl", name: "Polish", regionalTag: "pl-PL"),
-        SpokenLanguage(id: "pt", name: "Portuguese", regionalTag: "pt-PT"),
-        SpokenLanguage(id: "ro", name: "Romanian", regionalTag: "ro-RO"),
-        SpokenLanguage(id: "ru", name: "Russian", regionalTag: "ru-RU"),
-        SpokenLanguage(id: "sk", name: "Slovak", regionalTag: "sk-SK"),
-        SpokenLanguage(id: "es", name: "Spanish", regionalTag: "es-ES"),
-        SpokenLanguage(id: "sv", name: "Swedish", regionalTag: "sv-SE"),
-        SpokenLanguage(id: "th", name: "Thai", regionalTag: "th-TH"),
-        SpokenLanguage(id: "tr", name: "Turkish", regionalTag: "tr-TR"),
-        SpokenLanguage(id: "uk", name: "Ukrainian", regionalTag: "uk-UA"),
-        SpokenLanguage(id: "vi", name: "Vietnamese", regionalTag: "vi-VN"),
+        SpokenLanguage(id: "ar", name: L("Arabic"), regionalTag: "ar-SA"),
+        SpokenLanguage(id: "zh", name: L("Chinese (Mandarin)"), regionalTag: "zh-CN"),
+        SpokenLanguage(id: "cs", name: L("Czech"), regionalTag: "cs-CZ"),
+        SpokenLanguage(id: "da", name: L("Danish"), regionalTag: "da-DK"),
+        SpokenLanguage(id: "nl", name: L("Dutch"), regionalTag: "nl-NL"),
+        SpokenLanguage(id: "en", name: L("English"), regionalTag: "en-US"),
+        SpokenLanguage(id: "fi", name: L("Finnish"), regionalTag: "fi-FI"),
+        SpokenLanguage(id: "fr", name: L("French"), regionalTag: "fr-FR"),
+        SpokenLanguage(id: "de", name: L("German"), regionalTag: "de-DE"),
+        SpokenLanguage(id: "el", name: L("Greek"), regionalTag: "el-GR"),
+        SpokenLanguage(id: "he", name: L("Hebrew"), regionalTag: "he-IL"),
+        SpokenLanguage(id: "hi", name: L("Hindi"), regionalTag: "hi-IN"),
+        SpokenLanguage(id: "hu", name: L("Hungarian"), regionalTag: "hu-HU"),
+        SpokenLanguage(id: "id", name: L("Indonesian"), regionalTag: "id-ID"),
+        SpokenLanguage(id: "it", name: L("Italian"), regionalTag: "it-IT"),
+        SpokenLanguage(id: "ja", name: L("Japanese"), regionalTag: "ja-JP"),
+        SpokenLanguage(id: "ko", name: L("Korean"), regionalTag: "ko-KR"),
+        SpokenLanguage(id: "no", name: L("Norwegian"), regionalTag: "nb-NO"),
+        SpokenLanguage(id: "pl", name: L("Polish"), regionalTag: "pl-PL"),
+        SpokenLanguage(id: "pt", name: L("Portuguese"), regionalTag: "pt-PT"),
+        SpokenLanguage(id: "ro", name: L("Romanian"), regionalTag: "ro-RO"),
+        SpokenLanguage(id: "ru", name: L("Russian"), regionalTag: "ru-RU"),
+        SpokenLanguage(id: "sk", name: L("Slovak"), regionalTag: "sk-SK"),
+        SpokenLanguage(id: "es", name: L("Spanish"), regionalTag: "es-ES"),
+        SpokenLanguage(id: "sv", name: L("Swedish"), regionalTag: "sv-SE"),
+        SpokenLanguage(id: "th", name: L("Thai"), regionalTag: "th-TH"),
+        SpokenLanguage(id: "tr", name: L("Turkish"), regionalTag: "tr-TR"),
+        SpokenLanguage(id: "uk", name: L("Ukrainian"), regionalTag: "uk-UA"),
+        SpokenLanguage(id: "vi", name: L("Vietnamese"), regionalTag: "vi-VN"),
     ]
 
     /// Resolves a stored value, tolerating anything an older build or a hand

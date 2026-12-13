@@ -39,24 +39,24 @@ enum DockStyle: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .theme: return "Theme"
-        case .aurora: return "Aurora"
-        case .obsidian: return "Obsidian"
-        case .vibrancy: return "Vibrancy"
-        case .daylight: return "Daylight"
-        case .island: return "Island"
-        case .tintedGlass: return "Tinted glass"
-        case .outline: return "Outline"
-        case .slate: return "Slate"
-        case .aluminium: return "Aluminium"
-        case .deepSea: return "Deep sea"
-        case .charcoalMono: return "Charcoal mono"
-        case .slateTray: return "Slate tray"
-        case .graphiteLight: return "Graphite light"
-        case .carbon: return "Carbon"
-        case .dusk: return "Dusk"
-        case .moss: return "Moss"
-        case .iris: return "Iris"
+        case .theme: return L("Theme")
+        case .aurora: return L("Aurora")
+        case .obsidian: return L("Obsidian")
+        case .vibrancy: return L("Vibrancy")
+        case .daylight: return L("Daylight")
+        case .island: return L("Island")
+        case .tintedGlass: return L("Tinted glass")
+        case .outline: return L("Outline")
+        case .slate: return L("Slate")
+        case .aluminium: return L("Aluminium")
+        case .deepSea: return L("Deep sea")
+        case .charcoalMono: return L("Charcoal mono")
+        case .slateTray: return L("Slate tray")
+        case .graphiteLight: return L("Graphite light")
+        case .carbon: return L("Carbon")
+        case .dusk: return L("Dusk")
+        case .moss: return L("Moss")
+        case .iris: return L("Iris")
         }
     }
 
@@ -64,24 +64,24 @@ enum DockStyle: String, CaseIterable, Identifiable, Codable {
     /// to anyone who can see it; this says it to anyone who cannot.
     var detail: String {
         switch self {
-        case .theme: return "Follows the app's theme."
-        case .aurora: return "Dark glass ringed with moving light."
-        case .obsidian: return "Near-black. Only the stop button is coloured."
-        case .vibrancy: return "A macOS HUD: blurred grey, red stop."
-        case .daylight: return "Light frosted glass, for bright rooms."
-        case .island: return "Pure black with deep rounded corners."
-        case .tintedGlass: return "Blurred indigo glass."
-        case .outline: return "Barely there: a white outline over a faint blur."
-        case .slate: return "Flat slate, square stop, green meter."
-        case .aluminium: return "Brushed light grey with system red."
-        case .deepSea: return "Deep navy, warm stop, coral chip."
-        case .charcoalMono: return "Charcoal and monospaced throughout."
-        case .slateTray: return "Slate with the controls on a raised tray."
-        case .graphiteLight: return "Light graphite with the controls on a tray."
-        case .carbon: return "Near-black inside a double hairline frame."
-        case .dusk: return "Purple into rust, warm cream text."
-        case .moss: return "Deep green with a lime stop."
-        case .iris: return "Indigo into violet with a pink stop."
+        case .theme: return L("Follows the app's theme.")
+        case .aurora: return L("Dark glass ringed with moving light.")
+        case .obsidian: return L("Near-black. Only the stop button is coloured.")
+        case .vibrancy: return L("A macOS HUD: blurred grey, red stop.")
+        case .daylight: return L("Light frosted glass, for bright rooms.")
+        case .island: return L("Pure black with deep rounded corners.")
+        case .tintedGlass: return L("Blurred indigo glass.")
+        case .outline: return L("Barely there: a white outline over a faint blur.")
+        case .slate: return L("Flat slate, square stop, green meter.")
+        case .aluminium: return L("Brushed light grey with system red.")
+        case .deepSea: return L("Deep navy, warm stop, coral chip.")
+        case .charcoalMono: return L("Charcoal and monospaced throughout.")
+        case .slateTray: return L("Slate with the controls on a raised tray.")
+        case .graphiteLight: return L("Light graphite with the controls on a tray.")
+        case .carbon: return L("Near-black inside a double hairline frame.")
+        case .dusk: return L("Purple into rust, warm cream text.")
+        case .moss: return L("Deep green with a lime stop.")
+        case .iris: return L("Indigo into violet with a pink stop.")
         }
     }
 

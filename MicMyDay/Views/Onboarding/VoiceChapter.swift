@@ -36,8 +36,8 @@ struct VoiceChapter: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color.mfTextPrimary)
                 Text(capturing
-                     ? "Press a key combination, a function key or a single modifier such as right Shift. Press Esc to cancel."
-                     : "Start and stop recording without switching apps.")
+                     ? L("Press a key combination, a function key or a single modifier such as right Shift. Press Esc to cancel.")
+                     : L("Start and stop recording without switching apps."))
                     .font(.system(size: 11))
                     .lineSpacing(2)
                     .foregroundStyle(capturing ? Color.mfAccent : Color.mfTextPrimary.opacity(0.5))
@@ -102,8 +102,8 @@ struct PressDiagram: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            track(label: "KEY", spans: keySpans, color: .mfAccent)
-            track(label: "MIC", spans: micSpans, color: .mfRecord)
+            track(label: L("KEY"), spans: keySpans, color: .mfAccent)
+            track(label: L("MIC"), spans: micSpans, color: .mfRecord)
         }
     }
 
@@ -221,12 +221,12 @@ private struct TryOutCard: View {
     private var transcript: String { appState.lastTranscript }
 
     private var statusText: String {
-        if isRecording { return "Listening \u{2014} speak now." }
-        if isTranscribing { return "Transcribing with \(engineName)\u{2026}" }
+        if isRecording { return L("Listening \u{2014} speak now.") }
+        if isTranscribing { return L("Transcribing with \(engineName)\u{2026}") }
         if !transcript.isEmpty {
-            return "Review your transcript or try another recording."
+            return L("Review your transcript or try another recording.")
         }
-        return "Try dictating a sentence."
+        return L("Try dictating a sentence.")
     }
 
     private var statusColor: Color {
@@ -248,20 +248,20 @@ private struct TryOutCard: View {
 
     private var engineName: String {
         if settings.provider.isLocalModel {
-            return WhisperModelCatalog.model(withID: settings.whisperModelID)?.displayName ?? "the local model"
+            return WhisperModelCatalog.model(withID: settings.whisperModelID)?.displayName ?? L("the local model")
         }
         return settings.provider.title
     }
 
     private var buttonTitle: String {
-        if isRecording { return "Stop recording" }
-        return transcript.isEmpty ? "Start recording" : "Try again"
+        if isRecording { return L("Stop recording") }
+        return transcript.isEmpty ? L("Start recording") : L("Try again")
     }
 
     private var statsLine: String? {
         guard !transcript.isEmpty else { return nil }
         let words = transcript.split(separator: " ").count
-        return words == 1 ? "1 word transcribed" : "\(words) words transcribed"
+        return words == 1 ? L("1 word transcribed") : L("\(words) words transcribed")
     }
 
     private func toggle() {

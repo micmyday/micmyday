@@ -21,19 +21,19 @@ enum AppTheme: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .sunrise: return "Sunrise"
-        case .indigo: return "Indigo"
-        case .daybreak: return "Daybreak"
-        case .ember: return "Ember"
+        case .sunrise: return L("Sunrise")
+        case .indigo: return L("Indigo")
+        case .daybreak: return L("Daybreak")
+        case .ember: return L("Ember")
         }
     }
 
     var detail: String {
         switch self {
-        case .sunrise: return "Deep blue, warm yellow."
-        case .indigo: return "Cool slate. Yellow means live. The default."
-        case .daybreak: return "Light, for bright rooms."
-        case .ember: return "Warm near-black, easy at night."
+        case .sunrise: return L("Deep blue, warm yellow.")
+        case .indigo: return L("Cool slate. Yellow means live. The default.")
+        case .daybreak: return L("Light, for bright rooms.")
+        case .ember: return L("Warm near-black, easy at night.")
         }
     }
 
