@@ -147,6 +147,8 @@ enum SettingsIndex {
         SettingsEntry(pane: .engine, card: "Corrections", aliases: [
             "replacements", "find and replace", "fix words", "substitutions",
             "text replacement", "always wrong", "misheard", "autocorrect",
+            "import corrections", "export corrections", "back up corrections",
+            "corrections file", "move corrections to another mac",
         ]),
         SettingsEntry(pane: .engine, card: "Silence", aliases: [
             "silence", "voice detection", "voice activity", "no voice", "nothing said",

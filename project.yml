@@ -80,7 +80,7 @@ targets:
         com.apple.security.device.audio-input: true
         com.apple.security.device.microphone: true
         com.apple.security.network.client: true
-        com.apple.security.files.user-selected.read-only: true
+        com.apple.security.files.user-selected.read-write: true
         # Sparkle's installer, which runs outside the sandbox because replacing
         # the application bundle is exactly what a sandbox forbids. The
         # framework ships Installer.xpc and Downloader.xpc and the build
@@ -157,7 +157,7 @@ targets:
         com.apple.security.device.audio-input: true
         com.apple.security.device.microphone: true
         com.apple.security.network.client: true
-        com.apple.security.files.user-selected.read-only: true
+        com.apple.security.files.user-selected.read-write: true
 
   MicMyDayTests:
     type: bundle.unit-test

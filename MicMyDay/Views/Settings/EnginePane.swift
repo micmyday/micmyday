@@ -1,5 +1,7 @@
+import AppKit
 import Speech
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Engine — the picker, what that engine is like, and then only what it needs.
 ///
@@ -325,6 +327,8 @@ struct EnginePane: View {
 /// The find-and-replace table behind Settings → Engine → Corrections.
 private struct TextReplacementList: View {
     @EnvironmentObject private var settings: SettingsStore
+    /// What the last import or export did, said under the buttons that did it.
+    @State private var exchangeNote: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -363,12 +367,69 @@ private struct TextReplacementList: View {
                 }
             }
 
-            Button {
-                settings.textReplacements.append(TextReplacement())
-            } label: {
-                Label("Add correction", systemImage: "plus")
+            HStack(spacing: 8) {
+                Button {
+                    settings.textReplacements.append(TextReplacement())
+                } label: {
+                    Label("Add correction", systemImage: "plus")
+                }
+                .buttonStyle(.beaconQuiet)
+
+                Spacer()
+
+                Button("Import…", action: importCorrections)
+                    .buttonStyle(.beaconQuiet)
+                    .help("Add the corrections from a file exported by MicMyDay")
+                Button("Export…", action: exportCorrections)
+                    .buttonStyle(.beaconQuiet)
+                    .disabled(!hasSomethingToExport)
+                    .help("Save these corrections to a file, for another Mac or a colleague")
             }
-            .buttonStyle(.beaconQuiet)
+
+            if let exchangeNote {
+                Text(exchangeNote)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Color.mfTextPrimary.opacity(0.55))
+            }
+        }
+    }
+
+    private var hasSomethingToExport: Bool {
+        settings.textReplacements.contains { !$0.spoken.trimmingCharacters(in: .whitespaces).isEmpty }
+    }
+
+    private func importCorrections() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.allowsMultipleSelection = false
+        panel.message = "Choose a corrections file exported from MicMyDay."
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let (merged, outcome) = try TextReplacementExchange.merge(Data(contentsOf: url), into: settings.textReplacements)
+            settings.textReplacements = merged
+            exchangeNote = outcome.summary
+        } catch let failure as TextReplacementExchange.Failure {
+            exchangeNote = failure.errorDescription
+        } catch {
+            exchangeNote = "That file could not be read."
+        }
+    }
+
+    private func exportCorrections() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = "MicMyDay corrections.json"
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            // Written straight to the place the panel granted. An atomic write
+            // goes through a temporary file beside it, which the sandbox has
+            // not been asked about.
+            try TextReplacementExchange.export(settings.textReplacements).write(to: url)
+            exchangeNote = "Exported to \(url.lastPathComponent)."
+        } catch {
+            exchangeNote = "The file could not be saved."
         }
     }
 
