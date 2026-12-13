@@ -24,7 +24,7 @@ struct OverlayPane: View {
         if settings.overlayEnabled {
             SettingsCard(
                 eyebrow: "Live preview",
-                caption: L("Preview words as you speak and see rewrite results before insertion. Works with local transcription models and Apple Speech in local mode with Live text enabled.")
+                caption: L("Preview words as you speak and see rewrite results before insertion. Works with Whisper, Parakeet and Nemotron models, and with Apple Speech in local mode with Live text enabled.")
             ) {
                 SettingsRow(title: L("Show live text preview")) {
                     Toggle("", isOn: $settings.overlayLivePreview)

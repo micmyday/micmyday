@@ -21356,36 +21356,36 @@
         }
       }
     },
-    "Preview words as you speak and see rewrite results before insertion. Works with local transcription models and Apple Speech in local mode with Live text enabled." : {
+    "Preview words as you speak and see rewrite results before insertion. Works with Whisper, Parakeet and Nemotron models, and with Apple Speech in local mode with Live text enabled." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sieh die Wörter schon beim Sprechen und das Ergebnis der Überarbeitung vor dem Einfügen. Funktioniert mit lokalen Transkriptionsmodellen und mit Apple Speech im lokalen Modus, wenn „Live-Text“ aktiviert ist."
+            "value" : "Sieh die Wörter schon beim Sprechen und das Ergebnis der Überarbeitung vor dem Einfügen. Funktioniert mit Whisper-, Parakeet- und Nemotron-Modellen und mit Apple Speech im lokalen Modus, wenn „Live-Text“ aktiviert ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Previsualiza las palabras mientras hablas y consulta el resultado de la reescritura antes de insertarlo. Funciona con los modelos de transcripción locales y con Apple Speech en modo local con “Texto en vivo” activado."
+            "value" : "Previsualiza las palabras mientras hablas y consulta el resultado de la reescritura antes de insertarlo. Funciona con los modelos Whisper, Parakeet y Nemotron y con Apple Speech en modo local con “Texto en vivo” activado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affichez un aperçu des mots à mesure que vous parlez et voyez le résultat de la réécriture avant l’insertion. Fonctionne avec les modèles de transcription locaux et avec Apple Speech en mode local, si « Texte en direct » est activé."
+            "value" : "Affichez un aperçu des mots à mesure que vous parlez et voyez le résultat de la réécriture avant l’insertion. Fonctionne avec les modèles Whisper, Parakeet et Nemotron et avec Apple Speech en mode local, si « Texte en direct » est activé."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "話している言葉をプレビューし、挿入前に書き換えの結果を確認できます。「ライブテキスト」を有効にした状態で、ローカルの文字起こしモデルと、ローカルモードのApple Speechで利用できます。"
+            "value" : "話している言葉をプレビューし、挿入前に書き換えの結果を確認できます。「ライブテキスト」を有効にした状態で、Whisper、Parakeet、Nemotronのモデルと、ローカルモードのApple Speechで利用できます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "边说边预览文字，并在插入前查看改写结果。适用于本地转写模型，以及在本地模式下打开了“实时文字”的 Apple Speech。"
+            "value" : "边说边预览文字，并在插入前查看改写结果。适用于 Whisper、Parakeet 和 Nemotron 模型，以及在本地模式下打开了“实时文字”的 Apple Speech。"
           }
         }
       }

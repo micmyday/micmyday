@@ -6,7 +6,7 @@ Your choice of processing
 
 MicMyDay records your microphone when you start dictation. If you enable voice activation, it keeps listening while that mode is active. You can stop listening in the app. MicMyDay does not include advertising or analytics SDKs, and does not send your dictation to a MicMyDay-operated server.
 
-With a downloaded Whisper or Parakeet model, speech recognition runs on your Mac. Downloading a model connects to Hugging Face and its download infrastructure, which receive normal network information such as your IP address and the requested model. Downloaded models stay in the app's storage until you remove them.
+With a downloaded Whisper, Parakeet, Nemotron or Cohere Transcribe model, speech recognition runs on your Mac. Downloading a model connects to Hugging Face and its download infrastructure, which receive normal network information such as your IP address and the requested model. Downloaded models stay in the app's storage until you remove them.
 
 Apple Speech uses Apple's speech-recognition service. When on-device processing is selected, MicMyDay requires it and reports an error if it is unavailable. If you allow server processing, Apple may receive your recording and vocabulary hints.
 
