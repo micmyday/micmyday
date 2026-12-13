@@ -165,6 +165,15 @@ final class WhisperCppEngine: @unchecked Sendable {
         }
     }
 
+    /// Frees whichever Whisper or Parakeet model is loaded once the user picks
+    /// another engine, so hundreds of megabytes of Metal buffers do not stay
+    /// allocated beside Cohere, Nemotron or a cloud provider.
+    func unload() {
+        queue.async { [self] in
+            freeContext()
+        }
+    }
+
     private func freeContext() {
         guard let context else { return }
         switch contextEngine {
@@ -289,7 +298,7 @@ final class WhisperCppEngine: @unchecked Sendable {
 
         guard FileManager.default.fileExists(atPath: modelPath) else {
             throw TranscriptionError.invalidConfiguration(
-                L("The selected local model is not downloaded. Download it in Settings → Engine.")
+                L("The selected local model is not downloaded. Download it in Settings → Transcription.")
             )
         }
 

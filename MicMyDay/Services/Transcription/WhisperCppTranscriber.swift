@@ -14,7 +14,7 @@ final class WhisperCppTranscriber {
         probe: UsageProbe? = nil
     ) async throws -> String {
         guard let modelURL = configuration.localModelURL else {
-            throw TranscriptionError.invalidConfiguration(L("Select a Whisper model in Settings → Engine."))
+            throw TranscriptionError.invalidConfiguration(L("Select a Whisper model in Settings → Transcription."))
         }
         let samples = try Self.monoSamples16kHz(from: fileURL)
         guard !samples.isEmpty else { throw TranscriptionError.emptyResponse }

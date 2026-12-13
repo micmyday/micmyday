@@ -23,10 +23,10 @@ enum AudioRecorderError: LocalizedError {
         case .notRecording:
             return L("There is no active recording to stop.")
         case let .noAudioCaptured(name):
-            return L("The selected microphone “\(name)” delivered no audio frames. Choose another input device in Settings → Voice.")
+            return L("The selected microphone “\(name)” delivered no audio frames. Choose another input device in Settings → Recording.")
         case let .silentInput(name, peakDecibels):
             return String(
-                format: L("The selected microphone “%@” produced a very weak signal (peak %.0f dBFS). Check that it is connected and unmuted, or choose another input device in Settings → Voice."),
+                format: L("The selected microphone “%@” produced a very weak signal (peak %.0f dBFS). Check that it is connected and unmuted, or choose another input device in Settings → Recording."),
                 name,
                 peakDecibels
             )
@@ -45,6 +45,12 @@ final class AudioRecorder {
 
     private var engine = AVAudioEngine()
     private var configurationObserver: NSObjectProtocol?
+
+    deinit {
+        if let configurationObserver {
+            NotificationCenter.default.removeObserver(configurationObserver)
+        }
+    }
     private var audioFile: AVAudioFile?
     private var outputURL: URL?
     private var writingError: Error?
@@ -220,22 +226,46 @@ final class AudioRecorder {
             // would be the wrong cure.
             let attempts = index == 0 ? 2 : 1
             for attempt in 0..<attempts {
+                try Task.checkCancellation()
                 do {
                     let started = try await attemptStart(
                         device: device, silenceAutoStopSeconds: silenceAutoStopSeconds)
-                    if index > 0 { onInputFellBack?(started.name) }
+                    if Self.shouldAnnounce(startedUID: started.uid, attemptIndex: index, chosenUID: inputDeviceUID) {
+                        onInputFellBack?(started.name)
+                    }
                     return started
+                } catch is CancellationError {
+                    throw CancellationError()
                 } catch {
                     lastError = error
                     Self.logger.notice(
                         "\(label, privacy: .public) would not start (\(error.localizedDescription, privacy: .public))")
                     if attempt + 1 < attempts {
-                        try? await Task.sleep(nanoseconds: 250_000_000)
+                        try await Task.sleep(nanoseconds: 250_000_000)
                     }
                 }
             }
         }
         throw lastError ?? AudioRecorderError.unavailableInput
+    }
+
+    /// Whether to say which microphone a recording ended up on.
+    ///
+    /// Whenever it is not the one chosen in Settings. That used to be judged
+    /// by position in the list alone, which missed the commonest case: the
+    /// chosen microphone unplugged or switched off. It is then not in the
+    /// list at all, the Mac's own input is the first thing tried, and the
+    /// recording went ahead on it without a word. The same rule also stops
+    /// the notice when the chosen microphone refused once and then started
+    /// through the unbound attempt, which is still the chosen microphone.
+    ///
+    /// Somebody who left the choice to the Mac chose nothing to differ from,
+    /// so for them it is still the position that counts: said only when the
+    /// Mac's own input would not start and another had to be used.
+    static func shouldAnnounce(startedUID: String, attemptIndex: Int, chosenUID: String?) -> Bool {
+        let chosen = (chosenUID ?? "").trimmingCharacters(in: .whitespaces)
+        if chosen.isEmpty { return attemptIndex > 0 }
+        return startedUID != chosen
     }
 
     /// Every way of getting a microphone, best first.
@@ -280,7 +310,10 @@ final class AudioRecorder {
             // already ended.
             releaseInput()
         } else if engine.isRunning {
-            _ = try stop()
+            // Discard any stale running take cleanly rather than calling stop()
+            // (which would leak its temp file or throw on silence and abort the
+            // new recording before it starts).
+            cancel(holdingInputOpen: false)
         }
         // A hardware change can stop the engine without removing its tap.
         // Rebuild the graph so neither that tap nor the old device format survives.
@@ -411,8 +444,13 @@ final class AudioRecorder {
             capturing = false
             captureLock.unlock()
             // The failed graph may be partly configured; never reuse it.
+            if engine.isRunning { engine.stop() }
+            removeInputTapIfNeeded()
+            if let configurationObserver {
+                NotificationCenter.default.removeObserver(configurationObserver)
+                self.configurationObserver = nil
+            }
             engine = AVAudioEngine()
-            tapInstalled = false
             audioFile = nil
             outputURL = nil
             activeDeviceName = nil
@@ -542,14 +580,15 @@ final class AudioRecorder {
         if let configurationObserver {
             NotificationCenter.default.removeObserver(configurationObserver)
         }
+        // Filtered by `object: engine` rather than comparing against `self.engine`
+        // inside the block: every `AVAudioEngine` posts its own (so the voice
+        // listener's must not end a dictation), and filtering here avoids reading
+        // `self.engine` from an arbitrary notification thread while it is replaced.
         configurationObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange,
-            object: nil, queue: nil
-        ) { [weak self] notification in
+            object: engine, queue: nil
+        ) { [weak self] _ in
             guard let self else { return }
-            // This engine only: every `AVAudioEngine` posts its own, and the
-            // voice listener's must not end a dictation.
-            guard (notification.object as AnyObject?) === self.engine else { return }
             self.captureLock.lock()
             let wasCapturing = self.capturing
             self.captureLock.unlock()

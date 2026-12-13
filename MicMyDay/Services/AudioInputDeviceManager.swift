@@ -36,7 +36,7 @@ enum AudioInputDeviceError: LocalizedError {
         case .noInputDevices:
             return L("No microphone or audio input device is currently available.")
         case .selectedDeviceUnavailable:
-            return L("The selected microphone is no longer connected. Choose another device in MicMyDay Settings → Voice.")
+            return L("The selected microphone is no longer connected. Choose another device in MicMyDay Settings → Recording.")
         }
     }
 }

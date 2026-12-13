@@ -6778,7 +6778,7 @@
         }
       }
     },
-    "Choose a supported Gemini transcription model in Settings → Engine." : {
+    "Choose a supported Gemini transcription model in Settings → Transcription." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10898,7 +10898,7 @@
         }
       }
     },
-    "Enter a %@ key in Settings → Engine." : {
+    "Enter a %@ key in Settings → Transcription." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10932,7 +10932,7 @@
         }
       }
     },
-    "Enter a Gemini API key in Settings → Engine." : {
+    "Enter a Gemini API key in Settings → Transcription." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18190,7 +18190,7 @@
         }
       }
     },
-    "No speech was recognized. Check the selected microphone in Settings → Voice, make sure it is not muted, and try again." : {
+    "No speech was recognized. Check the selected microphone in Settings → Recording, make sure it is not muted, and try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24970,6 +24970,41 @@
         }
       }
     },
+    "See how this copy of MicMyDay is licensed and updated." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh nach, wie diese Kopie von MicMyDay lizenziert ist und Updates erhält."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta cómo se licencia y actualiza esta copia de MicMyDay."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Découvrez comment cette copie de MicMyDay est licenciée et mise à jour."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMicMyDayのライセンスとアップデートの仕組みを確認します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看此 MicMyDay 副本的许可和更新方式。"
+          }
+        }
+      }
+    },
     "See the message below" : {
       "localizations" : {
         "de" : {
@@ -25004,7 +25039,7 @@
         }
       }
     },
-    "Select a Whisper model in Settings → Engine." : {
+    "Select a Whisper model in Settings → Transcription." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29909,7 +29944,7 @@
         }
       }
     },
-    "The selected local model is not downloaded. Download it in Settings → Engine." : {
+    "The selected local model is not downloaded. Download it in Settings → Transcription." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29943,7 +29978,7 @@
         }
       }
     },
-    "The selected microphone is no longer connected. Choose another device in MicMyDay Settings → Voice." : {
+    "The selected microphone is no longer connected. Choose another device in MicMyDay Settings → Recording." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29977,7 +30012,7 @@
         }
       }
     },
-    "The selected microphone “%@” delivered no audio frames. Choose another input device in Settings → Voice." : {
+    "The selected microphone “%@” delivered no audio frames. Choose another input device in Settings → Recording." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -30011,7 +30046,7 @@
         }
       }
     },
-    "The selected microphone “%@” produced a very weak signal (peak %.0f dBFS). Check that it is connected and unmuted, or choose another input device in Settings → Voice." : {
+    "The selected microphone “%@” produced a very weak signal (peak %.0f dBFS). Check that it is connected and unmuted, or choose another input device in Settings → Recording." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -30761,6 +30796,41 @@
         }
       }
     },
+    "This copy is from the Mac App Store. It needs no licence key, and updates arrive through the App Store." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Kopie stammt aus dem Mac App Store. Sie benötigt keinen Lizenzschlüssel, und Updates kommen über den App Store."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia procede del Mac App Store. No necesita clave de licencia y las actualizaciones llegan a través del App Store."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette copie provient du Mac App Store. Elle ne nécessite aucune clé de licence et les mises à jour arrivent via l’App Store."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコピーはMac App Storeから入手したものです。ライセンスキーは不要で、アップデートはApp Storeから届きます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此副本来自 Mac App Store。无需许可证密钥，更新将通过 App Store 提供。"
+          }
+        }
+      }
+    },
     "This dictation is too long for a model running on your Mac. A provider has no such limit." : {
       "localizations" : {
         "de" : {
@@ -30965,7 +31035,7 @@
         }
       }
     },
-    "This recording is longer than the hosted provider accepts in one piece. Choose a local engine in Settings → Engine to transcribe long files." : {
+    "This recording is longer than the hosted provider accepts in one piece. Choose a local engine in Settings → Transcription to transcribe long files." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -273,14 +273,26 @@ final class WhisperModelManager: NSObject, ObservableObject {
         }
     }
 
-    /// Lets go of Cohere's loaded models once another engine is chosen. They
-    /// are kept between dictations so that each one starts at once, which is
-    /// no reason to keep them for an engine nobody is dictating with.
-    func releaseCohereUnlessSelected(_ provider: TranscriptionProviderKind) {
-        guard provider != .cohere else { return }
-        // In step with the store: a row that says Ready must be loaded.
-        if readyModelID == CohereEngine.modelID { readyModelID = nil }
-        Task { await CohereModelStore.shared.unload() }
+    /// Lets go of loaded local models that belong to an engine the user is no
+    /// longer using, so switching between Whisper/Parakeet, Cohere, Nemotron
+    /// and cloud providers does not hold gigabytes of unused weights in RAM.
+    func releaseUnusedEngines(for provider: TranscriptionProviderKind) {
+        if provider != .cohere {
+            // In step with the store: a row that says Ready must be loaded, and
+            // an in-flight preload must not later mark it Ready after unload ran.
+            if loadingModelID == CohereEngine.modelID { loadingModelID = nil }
+            if readyModelID == CohereEngine.modelID { readyModelID = nil }
+            Task { await CohereModelStore.shared.unload() }
+        }
+        if provider != .whisper, provider != .parakeet {
+            let isGGML: (String?) -> Bool = { id in
+                guard let id, let engine = WhisperModelCatalog.model(withID: id)?.engine else { return false }
+                return engine == .whisper || engine == .parakeet
+            }
+            if isGGML(loadingModelID) { loadingModelID = nil }
+            if isGGML(readyModelID) { readyModelID = nil }
+            WhisperCppEngine.shared.unload()
+        }
     }
 
     /// Cohere's models are loaded once and kept, so a launch has the same

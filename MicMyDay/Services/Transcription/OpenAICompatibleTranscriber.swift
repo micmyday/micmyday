@@ -293,7 +293,7 @@ final class OpenAICompatibleTranscriber {
         }
         if configuration.provider.requiresAPIKey, configuration.apiKey.isEmpty {
             throw TranscriptionError.invalidConfiguration(
-                L("Enter a \(configuration.provider.title) key in Settings → Engine.")
+                L("Enter a \(configuration.provider.title) key in Settings → Transcription.")
             )
         }
 

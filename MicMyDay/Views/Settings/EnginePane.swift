@@ -351,7 +351,7 @@ struct EnginePane: View {
     }
 }
 
-/// The find-and-replace table behind Settings → Engine → Corrections.
+/// The find-and-replace table behind Settings → Transcription → Corrections.
 private struct TextReplacementList: View {
     @EnvironmentObject private var settings: SettingsStore
     /// What the last import or export did, said under the buttons that did it.
@@ -422,7 +422,7 @@ private struct TextReplacementList: View {
     }
 
     private var hasSomethingToExport: Bool {
-        settings.textReplacements.contains { !$0.spoken.trimmingCharacters(in: .whitespaces).isEmpty }
+        settings.textReplacements.contains { !$0.spoken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
     private func importCorrections() {
@@ -472,7 +472,7 @@ private struct TextReplacementList: View {
     }
 }
 
-/// The editable list behind Settings → Engine → Filler words.
+/// The editable list behind Settings → Transcription → Filler words.
 ///
 /// Chips rather than rows: these are single words with nothing to configure
 /// about them, so a table of one-cell rows would be mostly empty space. A word

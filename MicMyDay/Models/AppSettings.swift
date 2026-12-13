@@ -557,7 +557,7 @@ final class SettingsStore: ObservableObject {
 
     @Published var rewriteProfiles: [RewriteProfile] {
         didSet {
-            if let data = try? JSONEncoder().encode(rewriteProfiles) {
+            if let data = try? JSONEncoder().encode(rewriteProfiles.map(\.forStorage)) {
                 defaults.set(data, forKey: Key.rewriteProfiles)
             }
         }
@@ -1072,16 +1072,19 @@ final class SettingsStore: ObservableObject {
         preferOnDevice = defaults.object(forKey: Key.preferOnDevice) as? Bool ?? true
         appendTrailingSpace = defaults.object(forKey: Key.appendTrailingSpace) as? Bool ?? true
         soundCueLevel = SoundCueLevel(rawValue: defaults.string(forKey: Key.soundCueLevel) ?? "") ?? .normal
-        // Its own key when the language was chosen here. Otherwise whatever
-        // list the app's settings hold, so a language given to MicMyDay in
-        // System Settings shows as chosen rather than as "Same as this Mac".
-        // Only the app's own settings are asked: read through the usual call,
-        // the key also answers with the Mac's languages.
-        let ownLanguages = defaults === UserDefaults.standard
-            ? defaults.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?[InterfaceLanguage.defaultsKey] as? [String]
-            : nil
-        let launchLanguage = InterfaceLanguage(rawValue: defaults.string(forKey: Key.interfaceLanguage) ?? "")
-            ?? InterfaceLanguage.chosen(in: ownLanguages)
+        // On the real app defaults, macOS's own per-app language list is the
+        // truth: if someone changed or cleared MicMyDay's language in System
+        // Settings after choosing one here, that list is what macOS applied at
+        // launch and our own key would be stale. Only the app's own domain is
+        // read, because the usual lookup also returns the Mac's languages.
+        // Isolated test suites have no bundle domain and fall back to our key.
+        let launchLanguage: InterfaceLanguage
+        if defaults === UserDefaults.standard {
+            let ownLanguages = defaults.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?[InterfaceLanguage.defaultsKey] as? [String]
+            launchLanguage = InterfaceLanguage.chosen(in: ownLanguages)
+        } else {
+            launchLanguage = InterfaceLanguage(rawValue: defaults.string(forKey: Key.interfaceLanguage) ?? "") ?? .system
+        }
         interfaceLanguage = launchLanguage
         interfaceLanguageAtLaunch = launchLanguage
         let legacySoundPreference = defaults.object(forKey: Key.legacyPlayCompletionSound) as? Bool

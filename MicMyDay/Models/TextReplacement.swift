@@ -2,7 +2,7 @@ import Foundation
 
 /// A find-and-replace applied to the finished transcript.
 ///
-/// Deliberately separate from the vocabulary hints in Settings → Engine. Those
+/// Deliberately separate from the vocabulary hints in Settings → Transcription. Those
 /// are sent *to* the engine to bias what it hears, which helps but never
 /// guarantees; this runs *after* transcription, so a spelling it fixes stays
 /// fixed. It is also free, instant and offline, and doubles as snippet

@@ -91,6 +91,12 @@ struct PermissionsPane: View {
                         .buttonStyle(.beaconQuiet)
                 }
             }
+            if appState.relaunchFailed {
+                Text("Couldn’t restart MicMyDay. Quit it from the menu bar, then open it again.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Color.mfWarn)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

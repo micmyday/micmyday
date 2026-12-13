@@ -131,4 +131,22 @@ final class TranslationTableTests: XCTestCase {
             }
         }
     }
+
+    /// Strings compiled only into the Mac App Store edition are not seen by
+    /// Xcode's extractor when building the direct edition, so they are kept
+    /// manually and verified here against every language.
+    func testTheAppStoreEditionStringsAreTranslated() throws {
+        let storeKeys = [
+            "Mac App Store",
+            "See how this copy of MicMyDay is licensed and updated.",
+            "This copy is from the Mac App Store. It needs no licence key, and updates arrive through the App Store.",
+        ]
+        for language in languages {
+            let strings = try table(language)
+            for key in storeKeys {
+                let value = try XCTUnwrap(strings[key], "\(language) lacks App Store string “\(key)”")
+                XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "\(language): \(key)")
+            }
+        }
+    }
 }

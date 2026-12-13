@@ -90,11 +90,17 @@ struct WhisperModelPicker: View {
                 )
             }
 
-            Button(showAll ? L("Show recommended only") : L("Show all \(engineModels.count) models")) {
-                showAll.toggle()
-                query = ""
+            if engineModels.count > engineRecommended.count {
+                Button(showAll ? L("Show recommended only") : L("Show all \(engineModels.count) models")) {
+                    showAll.toggle()
+                    query = ""
+                }
+                .buttonStyle(.beaconPlain)
             }
-            .buttonStyle(.beaconPlain)
+        }
+        .onChange(of: settings.provider) { _, _ in
+            showAll = false
+            query = ""
         }
     }
 
@@ -324,11 +330,14 @@ private struct BeaconModelRow: View {
                 .foregroundStyle(Color.mfTextPrimary.opacity(0.42))
                 .padding(.trailing, deletable ? 20 : 0)
         } else {
-            // Space for the Get control, which is overlaid.
-            Text("\(model.approximateSizeMB) MB")
+            // Space for the Get control, which is overlaid. Uses the exact
+            // localized button label so longer translations ("Obtenir 637 Mo",
+            // "Obtener 637 MB", "637 MB laden") never overlap the model note.
+            Text("Get \(model.approximateSizeMB) MB")
                 .font(.system(size: 11, design: .monospaced))
+                .padding(.horizontal, 6)
                 .foregroundStyle(.clear)
-                .padding(.trailing, 20)
+                .accessibilityHidden(true)
         }
     }
 }
@@ -347,6 +356,8 @@ struct OpenAIConnectSection: View {
     }
 
     @State private var validation: Validation = .idle
+    @State private var validationTask: Task<Void, Never>?
+    @State private var validationID = UUID()
 
     private var apiKey: Binding<String> { $settings.openAIApiKey }
 
@@ -428,28 +439,38 @@ struct OpenAIConnectSection: View {
                 }
             }
         }
-        .onChange(of: settings.provider) { _, _ in validation = .idle }
-        .onChange(of: apiKey.wrappedValue) { _, _ in
-            if validation != .idle, validation != .validating { validation = .idle }
-        }
+        .onChange(of: settings.provider) { _, _ in cancelValidation() }
+        .onChange(of: apiKey.wrappedValue) { _, _ in cancelValidation() }
+        .onDisappear { cancelValidation() }
+    }
+
+    private func cancelValidation() {
+        validationTask?.cancel()
+        validationTask = nil
+        validationID = UUID()
+        validation = .idle
     }
 
     private func validate() {
+        cancelValidation()
         guard !trimmedKey.isEmpty else { return }
         validation = .validating
         let key = trimmedKey
         let url = baseURL
+        let id = validationID
         // Switching provider or editing the key while a request is in flight
         // must not let the old answer land: it would otherwise write one
         // provider's model into another's setting and break dictation.
         let requestedProvider = settings.provider
-        Task {
+        validationTask = Task {
             do {
                 let ids = try await ProviderModelCatalog.fetchModelIDs(baseURL: url, apiKey: key)
-                guard settings.provider == requestedProvider, trimmedKey == key else { return }
+                guard !Task.isCancelled, validationID == id,
+                      settings.provider == requestedProvider, trimmedKey == key else { return }
                 let models = ProviderModelCatalog.transcriptionModels(in: ids)
                 guard !models.isEmpty else {
                     validation = .failed(L("Key verified, but no compatible models were found."))
+                    validationTask = nil
                     return
                 }
                 // Keep an earlier choice while the provider still offers it;
@@ -458,9 +479,12 @@ struct OpenAIConnectSection: View {
                     model.wrappedValue = models.contains(defaultModel) ? defaultModel : (models.first ?? "")
                 }
                 validation = .validated(models)
+                validationTask = nil
             } catch {
-                guard settings.provider == requestedProvider, trimmedKey == key else { return }
+                guard !Task.isCancelled, validationID == id,
+                      settings.provider == requestedProvider, trimmedKey == key else { return }
                 validation = .failed(L("Couldn’t connect: \(error.localizedDescription)"))
+                validationTask = nil
             }
         }
     }

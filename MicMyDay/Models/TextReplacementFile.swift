@@ -77,14 +77,27 @@ enum TextReplacementExchange {
     /// same Heard text cannot both apply, and the one on this Mac is the one
     /// somebody chose here; replacing it silently because a file said
     /// otherwise would change their transcripts without telling them.
+    private struct Header: Decodable {
+        var format: String
+        var version: Int
+    }
+
     static func merge(_ data: Data, into rules: [TextReplacement]) throws -> (rules: [TextReplacement], outcome: Outcome) {
-        guard let file = try? JSONDecoder().decode(TextReplacementFile.self, from: data),
-              file.format == TextReplacementFile.formatName
+        // Check format and version before decoding the full body: a newer
+        // version may change the shape of `corrections`, and reporting it as
+        // "not a corrections file" would send the user hunting for the wrong
+        // problem instead of updating MicMyDay.
+        guard let header = try? JSONDecoder().decode(Header.self, from: data),
+              header.format == TextReplacementFile.formatName,
+              header.version >= 1
         else { throw Failure.notACorrectionsFile }
         // Refused whole rather than read as far as it happens to parse: a
         // later format may mean something by a field this version ignores.
-        guard file.version <= TextReplacementFile.currentVersion else {
-            throw Failure.newerFormat(file.version)
+        guard header.version <= TextReplacementFile.currentVersion else {
+            throw Failure.newerFormat(header.version)
+        }
+        guard let file = try? JSONDecoder().decode(TextReplacementFile.self, from: data) else {
+            throw Failure.notACorrectionsFile
         }
 
         var merged = rules

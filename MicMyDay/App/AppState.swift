@@ -99,7 +99,7 @@ struct RecoveryAdvice: Equatable {
         return RecoveryAdvice(message: error.localizedDescription)
     }
 
-    static let silence = L("No speech was recognized. Check the selected microphone in Settings → Voice, make sure it is not muted, and try again.")
+    static let silence = L("No speech was recognized. Check the selected microphone in Settings → Recording, make sure it is not muted, and try again.")
 
     /// Why a dictation did not start, when entitlement is the reason. Phrased
     /// as the state's own explanation so the trial and a failed check do not
@@ -402,6 +402,11 @@ final class AppState: ObservableObject {
     /// is the one that ends the spinner.
     private var audioIsFlowing = false
     private var openingCueFinished = false
+    /// Only true once `recorder.start()` has confirmed a wireless microphone
+    /// actually opened. Checking this instead of a pre-start guess stops a
+    /// wired→wireless fallback from stalling the spinner for 15 seconds, and
+    /// stops a wireless→wired fallback from going live on the wireless path.
+    private var awaitingWirelessFirstBuffer = false
     /// How long to wait for a wireless headset's first buffer before showing
     /// the recording regardless. Generous: it is not a deadline the microphone
     /// has to meet, only the point at which a spinner stops being useful.
@@ -714,7 +719,8 @@ final class AppState: ObservableObject {
         // looks like the app got worse.
         recorder.onInputFellBack = { [weak self] name in
             Task { @MainActor [weak self] in
-                self?.announceProfile(L("Using “\(name)”"))
+                guard let self, self.phase == .requestingPermission || self.phase.isRecording else { return }
+                self.announceProfile(L("Using “\(name)”"))
             }
         }
 
@@ -737,6 +743,14 @@ final class AppState: ObservableObject {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.inputLevel = max(level, self.inputLevel * 0.72)
+            }
+        }
+        voiceListener.onUnavailable = { [weak self] error in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.voiceActivationError = error.localizedDescription
+                self.voiceActivationArmed = false
+                self.scheduleVoiceActivationRetry()
             }
         }
 
@@ -781,7 +795,7 @@ final class AppState: ObservableObject {
         settings.$provider
             .combineLatest(settings.$whisperModelID)
             .sink { provider, modelID in
-                WhisperModelManager.shared.releaseCohereUnlessSelected(provider)
+                WhisperModelManager.shared.releaseUnusedEngines(for: provider)
                 guard provider.isLocalModel else { return }
                 WhisperModelManager.shared.preloadSelectedModel(id: modelID)
             }
@@ -1979,7 +1993,7 @@ final class AppState: ObservableObject {
     /// Goes live once both the microphone is delivering audio and the opening
     /// cue has finished sounding.
     private func goLiveIfReady() {
-        guard audioIsFlowing, openingCueFinished else { return }
+        guard awaitingWirelessFirstBuffer, audioIsFlowing, openingCueFinished else { return }
         goLive(startedAt: Date(), cueAttackEnds: nil, wireless: true)
     }
 
@@ -2518,6 +2532,7 @@ final class AppState: ObservableObject {
             abandonAudioWait()
             audioIsFlowing = false
             openingCueFinished = false
+            awaitingWirelessFirstBuffer = false
             dictationSession += 1
             // Captured here, after the increment that starts this dictation,
             // and not on entry: taken earlier it was the *previous* dictation's
@@ -2591,16 +2606,10 @@ final class AppState: ObservableObject {
 
             recorder.setFirstBufferHandler { [weak self] in
                 guard let self, self.dictationSession == session else { return }
-                // Wired devices go live when start() returns, with their cue
-                // and the ducking sequenced behind it. A wired first buffer
-                // arriving before that return used to go live through the
-                // wireless path instead: no cue, no duck, and the real
-                // go-live then found recording already begun and did nothing.
-                guard wirelessAhead else { return }
-                // Half of what the overlay waits for. The other half is the
-                // opening cue finishing. Going live on this alone made the
-                // spinner flash past in a fraction of a second while the cue
-                // was still a second away, so the two never agreed.
+                // Recorded unconditionally so a wired→wireless fallback does
+                // not miss an early buffer; `goLiveIfReady()` gates on
+                // `awaitingWirelessFirstBuffer`, which is only set once
+                // `start()` confirms the opened device is wireless.
                 self.audioIsFlowing = true
                 self.goLiveIfReady()
             }
@@ -2645,6 +2654,9 @@ final class AppState: ObservableObject {
             activeInputDeviceName = inputDevice.name
 
             if inputDevice.isWireless {
+                awaitingWirelessFirstBuffer = true
+                goLiveIfReady()
+                guard case .requestingPermission = phase else { return }
                 // Wait for audio to genuinely flow before saying so. `start()`
                 // returning means the graph was built; on a wireless headset
                 // the link then takes about a second to finish switching into
@@ -2705,7 +2717,11 @@ final class AppState: ObservableObject {
             targetPID = nil
             activeInputDeviceName = nil
             inputLevel = 0
-            enterFailedState(RecoveryAdvice.advice(for: error))
+            if error is CancellationError {
+                phase = .idle
+            } else {
+                enterFailedState(RecoveryAdvice.advice(for: error))
+            }
             refreshPermissionStatuses()
         }
     }
@@ -3856,7 +3872,7 @@ final class AppState: ObservableObject {
             if let hostedLimit, prepared.seconds > hostedLimit {
                 try? FileManager.default.removeItem(at: prepared.url)
                 self.enterFailedState(RecoveryAdvice(
-                    message: L("This recording is longer than the hosted provider accepts in one piece. Choose a local engine in Settings \u{2192} Engine to transcribe long files.")
+                    message: L("This recording is longer than the hosted provider accepts in one piece. Choose a local engine in Settings \u{2192} Transcription to transcribe long files.")
                 ))
                 return
             }

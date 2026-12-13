@@ -270,6 +270,8 @@ private struct KeyedProviderCredentials: View {
     }
 
     @State private var validation: Validation = .idle
+    @State private var validationTask: Task<Void, Never>?
+    @State private var validationID = UUID()
 
     /// The key a request would actually use. enhancementConfiguration() falls
     /// back to the transcription key for OpenAI, so without the same fallback
@@ -354,11 +356,16 @@ private struct KeyedProviderCredentials: View {
                 }
             }
         }
-        .onChange(of: settings.rewriteProvider) { _, _ in validation = .idle }
-        .onChange(of: settings.enhancementAPIKey) { _, _ in
-            if case .validated = validation { validation = .idle }
-            if case .failed = validation { validation = .idle }
-        }
+        .onChange(of: settings.rewriteProvider) { _, _ in cancelValidation() }
+        .onChange(of: settings.enhancementAPIKey) { _, _ in cancelValidation() }
+        .onDisappear { cancelValidation() }
+    }
+
+    private func cancelValidation() {
+        validationTask?.cancel()
+        validationTask = nil
+        validationID = UUID()
+        validation = .idle
     }
 
     /// Binds the dropdown to the stored per-provider model.
@@ -378,36 +385,45 @@ private struct KeyedProviderCredentials: View {
     }
 
     private func validate() {
+        cancelValidation()
         let provider = settings.rewriteProvider
         guard let baseURL = provider.apiBaseURL, !trimmedKey.isEmpty else { return }
         validation = .validating
         let key = trimmedKey
-        Task {
+        let id = validationID
+        validationTask = Task {
             do {
                 let ids = try await ProviderModelCatalog.fetchModelIDs(baseURL: baseURL, apiKey: key)
+                guard !Task.isCancelled, validationID == id,
+                      settings.rewriteProvider == provider, trimmedKey == key else { return }
                 let models = ProviderModelCatalog.chatModels(in: ids)
                 guard !models.isEmpty else {
                     validation = .failed(L("Key verified, but no compatible models were found."))
+                    validationTask = nil
                     return
                 }
                 // A model the user picked earlier stays selected as long as
                 // the provider still offers it. Otherwise fall back to the
-                // default (gpt-5.6-luna on OpenAI), so a stale choice never
-                // lingers after a key change.
+                // provider's default model, so a stale choice never lingers
+                // after a key change.
                 let stored = settings.rewriteProviderModels[provider.rawValue]
                 if stored == nil || !models.contains(stored ?? "") {
                     // Match by suffix: Google's OpenAI-compatible listing
-                    // returns "models/gemini-2.5-flash", so an exact compare
-                    // against the bare default never hit and the preselection
-                    // fell through to whatever sorted first.
+                    // returns "models/gemini-3.5-flash-lite", so an exact
+                    // compare against the bare default never hits and the
+                    // preselection falls through to whatever sorted first.
                     let preferred = provider.defaultModel.flatMap { wanted in
                         models.first { $0 == wanted || $0.hasSuffix("/" + wanted) }
                     }
                     settings.rewriteProviderModels[provider.rawValue] = preferred ?? models.first
                 }
                 validation = .validated(models)
+                validationTask = nil
             } catch {
+                guard !Task.isCancelled, validationID == id,
+                      settings.rewriteProvider == provider, trimmedKey == key else { return }
                 validation = .failed(L("Couldn’t connect: \(error.localizedDescription)"))
+                validationTask = nil
             }
         }
     }

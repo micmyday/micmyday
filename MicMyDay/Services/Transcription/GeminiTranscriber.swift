@@ -23,10 +23,10 @@ final class GeminiTranscriber {
 
     private static func validate(_ configuration: TranscriptionConfiguration) throws {
         guard !configuration.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw TranscriptionError.invalidConfiguration(L("Enter a Gemini API key in Settings → Engine."))
+            throw TranscriptionError.invalidConfiguration(L("Enter a Gemini API key in Settings → Transcription."))
         }
         guard GeminiModelCatalog.model(withID: configuration.model) != nil else {
-            throw TranscriptionError.invalidConfiguration(L("Choose a supported Gemini transcription model in Settings → Engine."))
+            throw TranscriptionError.invalidConfiguration(L("Choose a supported Gemini transcription model in Settings → Transcription."))
         }
     }
 

@@ -36,11 +36,19 @@ final class LocalizationTests: XCTestCase {
         let untouched = RewriteProfile(id: "cleanup", name: "Clean up dictation", builtin: true)
         XCTAssertEqual(untouched.inInterfaceLanguage.name, L("Clean up dictation"))
 
+        // Previously saved under another shipped language's default name: still
+        // untouched and must follow a subsequent language switch.
+        let savedInGerman = RewriteProfile(id: "cleanup", name: "Diktat bereinigen", builtin: true)
+        XCTAssertEqual(savedInGerman.inInterfaceLanguage.name, L("Clean up dictation"))
+        XCTAssertEqual(savedInGerman.forStorage.name, "Clean up dictation")
+
         let renamed = RewriteProfile(id: "cleanup", name: "Tidy", builtin: true)
         XCTAssertEqual(renamed.inInterfaceLanguage, renamed)
+        XCTAssertEqual(renamed.forStorage, renamed)
 
         let own = RewriteProfile(id: "custom-1", name: "Clean up dictation", builtin: false)
         XCTAssertEqual(own.inInterfaceLanguage, own)
+        XCTAssertEqual(own.forStorage, own)
     }
 
     func testTheEnglishNamesAreTheOnesTheBuiltInsCarry() {

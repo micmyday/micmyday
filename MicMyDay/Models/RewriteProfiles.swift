@@ -38,18 +38,62 @@ struct RewriteProfile: Identifiable, Codable, Equatable {
         "email": "Email / message",
     ]
 
+    /// Every untouched name the app itself ships for each built-in profile,
+    /// across English and every bundled localisation.
+    ///
+    /// Built from the compiled `.lproj` tables once so it stays in step with
+    /// `Localizable.xcstrings` automatically. Recognising every shipped name
+    /// ensures a setup that previously ran (and saved) in German still follows
+    /// a later switch to English or French, while a name somebody typed
+    /// themselves stays untouched.
+    private static let allKnownBuiltinNames: [String: Set<String>] = {
+        var result: [String: Set<String>] = [:]
+        for (id, english) in englishBuiltinNames {
+            result[id] = [english]
+        }
+        for language in Bundle.main.localizations where language != "Base" {
+            guard let folder = Bundle.main.path(forResource: language, ofType: "lproj"),
+                  let table = NSDictionary(
+                    contentsOf: URL(fileURLWithPath: folder).appendingPathComponent("Localizable.strings")
+                  ) as? [String: String]
+            else { continue }
+            for (id, english) in englishBuiltinNames {
+                if let translated = table[english], !translated.isEmpty {
+                    result[id, default: []].insert(translated)
+                }
+            }
+        }
+        return result
+    }()
+
     /// The profile under the name the interface's language gives it, when it
-    /// is a built-in one still under its English name.
+    /// is a built-in one still under one of the app's own names.
     ///
     /// Profiles are stored with their names, because they can be renamed. A
-    /// setup made in English therefore says "Clean up dictation" for ever,
-    /// in the middle of an interface that has since become German. A name
+    /// setup made in English (or previously saved in German) would otherwise
+    /// stay stuck in that language after the interface switches. A name
     /// somebody gave a profile is theirs and is left alone; the test for that
-    /// is simply that it is no longer the name the app gave it.
+    /// is simply that it is no longer one of the names the app gave it.
     var inInterfaceLanguage: RewriteProfile {
-        guard builtin, let english = Self.englishBuiltinNames[id], name == english else { return self }
+        guard builtin,
+              let english = Self.englishBuiltinNames[id],
+              Self.allKnownBuiltinNames[id]?.contains(name) == true
+        else { return self }
         var copy = self
         copy.name = L(key: english)
+        return copy
+    }
+
+    /// Canonical form for persistence: an untouched built-in is written under
+    /// its English name so editing another profile in German or French does
+    /// not freeze the built-in names into that language on disk.
+    var forStorage: RewriteProfile {
+        guard builtin,
+              let english = Self.englishBuiltinNames[id],
+              name == L(key: english) || Self.allKnownBuiltinNames[id]?.contains(name) == true
+        else { return self }
+        var copy = self
+        copy.name = english
         return copy
     }
 

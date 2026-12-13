@@ -419,13 +419,12 @@ struct OnboardingView: View {
             if setupSatisfied { return L("Continue") }
             switch settings.provider {
             case .whisper, .parakeet, .nemotron, .cohere:
-                // The selected model's progress, not an arbitrary one: several
-                // downloads can be in flight at once.
+                // The selected model's progress only: `needsModelDownload` and
+                // the footer click act on the selected model, so showing a
+                // different model's percentage here would label an active
+                // "Download and continue" button as "Downloading…".
                 if let progress = whisperModels.downloadProgress[settings.whisperModelID] {
                     return L("Downloading\u{2026} \(Int(progress * 100))%")
-                }
-                if let other = whisperModels.downloadProgress.values.max() {
-                    return L("Downloading\u{2026} \(Int(other * 100))%")
                 }
                 return L("Download and continue")
             case .openAI: return L("Paste an API key to continue")

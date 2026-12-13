@@ -63,19 +63,28 @@ final class TextReplacementFileTests: XCTestCase {
     /// Some other JSON file picked by mistake must be refused, not read as an
     /// empty list of corrections and reported as a successful import.
     func testAnotherKindOfFileIsRefused() {
-        for text in ["[]", "{}", "not json", #"{"format":"something-else","version":1,"corrections":[]}"#] {
+        for text in [
+            "[]", "{}", "not json",
+            #"{"format":"something-else","version":1,"corrections":[]}"#,
+            #"{"format":"micmyday-corrections","version":0,"corrections":[]}"#,
+        ] {
             XCTAssertThrowsError(try TextReplacementExchange.merge(Data(text.utf8), into: rules), text) { error in
                 XCTAssertEqual(error as? TextReplacementExchange.Failure, .notACorrectionsFile)
             }
         }
     }
 
-    /// A later format may mean something by a field this version ignores, so
-    /// the file is refused whole rather than half-read.
+    /// A later format may mean something by a field this version ignores — or
+    /// even change the entry layout — so the file is refused whole with
+    /// `.newerFormat` rather than half-read or misreported as another file type.
     func testAFileFromANewerVersionIsRefusedAndNothingIsChanged() {
-        let newer = #"{"format":"micmyday-corrections","version":2,"corrections":[{"spoken":"a","written":"b","isEnabled":true}]}"#
-        XCTAssertThrowsError(try TextReplacementExchange.merge(Data(newer.utf8), into: rules)) { error in
-            XCTAssertEqual(error as? TextReplacementExchange.Failure, .newerFormat(2))
+        for newer in [
+            #"{"format":"micmyday-corrections","version":2,"corrections":[{"spoken":"a","written":"b","isEnabled":true}]}"#,
+            #"{"format":"micmyday-corrections","version":2,"entries":[{"heard":"a","written":"b"}]}"#,
+        ] {
+            XCTAssertThrowsError(try TextReplacementExchange.merge(Data(newer.utf8), into: rules), newer) { error in
+                XCTAssertEqual(error as? TextReplacementExchange.Failure, .newerFormat(2))
+            }
         }
     }
 

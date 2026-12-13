@@ -55,6 +55,36 @@ final class AudioEngineExceptionTests: XCTestCase {
         XCTAssertTrue(fallback.isDefault)
     }
 
+    // MARK: Saying which microphone was used
+
+    /// The commonest way to end up on another microphone: the chosen one is
+    /// unplugged. It is then not among the candidates at all, so the Mac's
+    /// own input is the first attempt, and that used to go unmentioned.
+    func testAnUnpluggedChoiceIsAnnouncedEvenThoughTheFirstAttemptStarted() {
+        XCTAssertTrue(AudioRecorder.shouldAnnounce(startedUID: "built-in", attemptIndex: 0, chosenUID: "headset"))
+    }
+
+    func testTheChosenMicrophoneStartingIsNotNews() {
+        XCTAssertFalse(AudioRecorder.shouldAnnounce(startedUID: "headset", attemptIndex: 0, chosenUID: "headset"))
+        // Refused when bound to directly, then opened by the unbound attempt:
+        // still the microphone that was chosen.
+        XCTAssertFalse(AudioRecorder.shouldAnnounce(startedUID: "headset", attemptIndex: 1, chosenUID: "headset"))
+    }
+
+    func testAnotherMicrophoneAfterTheChosenOneRefusedIsAnnounced() {
+        XCTAssertTrue(AudioRecorder.shouldAnnounce(startedUID: "built-in", attemptIndex: 1, chosenUID: "headset"))
+        XCTAssertTrue(AudioRecorder.shouldAnnounce(startedUID: "usb", attemptIndex: 2, chosenUID: "headset"))
+    }
+
+    /// With the choice left to the Mac there is nothing to differ from. It is
+    /// said only when the Mac's own input would not start and another did.
+    func testWithNoChoiceOnlyAFallbackIsAnnounced() {
+        for none in [nil, "", "  "] as [String?] {
+            XCTAssertFalse(AudioRecorder.shouldAnnounce(startedUID: "built-in", attemptIndex: 0, chosenUID: none))
+            XCTAssertTrue(AudioRecorder.shouldAnnounce(startedUID: "usb", attemptIndex: 1, chosenUID: none))
+        }
+    }
+
     func testMicrophoneRecoversAfterEngineStopsAndDeviceChanges() async throws {
         guard ProcessInfo.processInfo.environment["MMD_HARDWARE_TEST"] == "1",
               AudioRecorder.microphoneAuthorizationStatus == .authorized else {

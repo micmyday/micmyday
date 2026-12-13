@@ -1,5 +1,5 @@
 MicMyDay Privacy
-Last updated: 8 September 2026
+Last updated: 11 December 2026
 Developer: Alexander Liesenfeld
 
 Your choice of processing
@@ -35,6 +35,7 @@ Microphone access enables recording. Speech Recognition permission is only neede
 Third-party services
 
 Provider terms and privacy practices are controlled by the service you choose. Relevant policies include:
+Anthropic: https://www.anthropic.com/legal/privacy
 Apple: https://www.apple.com/legal/privacy/
 OpenAI: https://openai.com/policies/privacy-policy/
 Google Gemini API: https://ai.google.dev/gemini-api/terms

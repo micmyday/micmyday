@@ -38,6 +38,12 @@ final class VoiceActivationListener {
 
     private var engine = AVAudioEngine()
     private var configurationObserver: NSObjectProtocol?
+
+    deinit {
+        if let configurationObserver {
+            NotificationCenter.default.removeObserver(configurationObserver)
+        }
+    }
     /// What `start` was last given, so a rebuild asks for exactly the same
     /// thing rather than a set of defaults nobody chose.
     private var activeDeviceUID: String?
@@ -81,11 +87,11 @@ final class VoiceActivationListener {
         self.activeDeviceUID = inputDeviceUID
         self.requestedSegmentSeconds = maximumSegmentSeconds
         self.requestedSilenceSeconds = silenceSeconds
-        if configurationObserver == nil { observeConfigurationChanges() }
         self.silenceSeconds = min(10, max(0.3, silenceSeconds))
 
         removeTapIfNeeded()
         engine = AVAudioEngine()
+        observeConfigurationChanges()
         let selectedDevice = try AudioInputDeviceManager.resolveInputDevice(uid: inputDeviceUID)
         let input = engine.inputNode
         guard let audioUnit = input.audioUnit else {
@@ -132,8 +138,13 @@ final class VoiceActivationListener {
             try engine.start()
         } catch {
             Self.logger.error("Voice activation startup failed: \(error.localizedDescription, privacy: .public)")
+            if engine.isRunning { engine.stop() }
+            removeTapIfNeeded()
+            if let configurationObserver {
+                NotificationCenter.default.removeObserver(configurationObserver)
+                self.configurationObserver = nil
+            }
             engine = AVAudioEngine()
-            tapInstalled = false
             throw error
         }
         isListening = true
@@ -153,14 +164,16 @@ final class VoiceActivationListener {
     /// The notification arrives on an arbitrary thread, so the work is hopped
     /// to the main actor where every other transition in this class happens.
     private func observeConfigurationChanges() {
+        if let configurationObserver {
+            NotificationCenter.default.removeObserver(configurationObserver)
+        }
+        // Filtered by `object: engine` so the recorder's engine cannot restart
+        // the listener and this block never reads `self.engine` across threads.
         configurationObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange,
-            object: nil, queue: nil
-        ) { [weak self] notification in
+            object: engine, queue: nil
+        ) { [weak self] _ in
             guard let self else { return }
-            // Our engine only. Each `AVAudioEngine` posts its own, and the
-            // recorder's must not restart the listener.
-            guard (notification.object as AnyObject?) === self.engine else { return }
             Task { @MainActor in self.restartAfterConfigurationChange() }
         }
     }
@@ -170,6 +183,14 @@ final class VoiceActivationListener {
         guard isListening else { return }
         Self.logger.notice("Audio configuration changed; rebuilding the listener")
         let uid = activeDeviceUID
+        // Detach the tap first so the audio thread cannot race with detector
+        // state, then finish any in-flight segment rather than wiping it out
+        // silently and leaving AppState stuck in `.recording`.
+        if engine.isRunning { engine.stop() }
+        removeTapIfNeeded()
+        if inSpeech {
+            endSegment(discard: segmentBuffers.isEmpty, format: activeFormat)
+        }
         stop()
         do {
             try start(inputDeviceUID: uid,

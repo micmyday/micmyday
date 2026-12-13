@@ -107,6 +107,11 @@ enum CohereEngine {
     /// The model takes 35 seconds at a time; the package cuts longer audio
     /// into overlapping windows and joins the text where they agree.
     static func transcribe(fileURL: URL, language: String) async throws -> String {
+        guard isReady else {
+            throw TranscriptionError.invalidConfiguration(
+                L("The selected local model is not downloaded. Download it in Settings → Transcription.")
+            )
+        }
         let samples = try WhisperCppTranscriber.monoSamples16kHz(from: fileURL)
         guard !samples.isEmpty else { throw TranscriptionError.emptyResponse }
 
@@ -170,6 +175,7 @@ actor CohereModelStore {
     }
 
     func unload() {
+        loading?.cancel()
         loading = nil
     }
 }

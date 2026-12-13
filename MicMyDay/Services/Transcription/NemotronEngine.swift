@@ -154,6 +154,11 @@ enum NemotronEngine {
     private static let tailSilence = 16_000
 
     static func batchTranscribe(fileURL: URL, language: String, modelID: String) async throws -> String {
+        guard isReady(modelID) else {
+            throw TranscriptionError.invalidConfiguration(
+                L("The selected local model is not downloaded. Download it in Settings → Transcription.")
+            )
+        }
         var samples = try WhisperCppTranscriber.monoSamples16kHz(from: fileURL)
         guard !samples.isEmpty else { throw TranscriptionError.emptyResponse }
         // Appended only while the padded whole still fits the model's
