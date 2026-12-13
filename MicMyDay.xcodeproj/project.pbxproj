@@ -1624,7 +1624,7 @@
 			repositoryURL = "https://github.com/FluidInference/FluidAudio";
 			requirement = {
 				kind = revision;
-				revision = ec07aabfa6990133fee483705432b4cbd4dbe7d5;
+				revision = c95fd7a2b744a70d6c58631093d5b6f8eabc81cd;
 			};
 		};
 		CC4A0F1940C0667A7794A634 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
