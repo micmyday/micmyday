@@ -118,15 +118,21 @@ enum EngineCatalog {
         case (.openAI, "gpt-transcribe"):
             return TranscriptionAssessment(speed: 3, accuracy: 3,
                 note: "A strong all-round choice for multilingual dictation, with fewer errors than OpenAI's older transcription models in recent benchmarks.")
+        // OpenAI gave notice on 26 August 2026 that the next three stop on
+        // 26 February 2027, with gpt-transcribe as the replacement. The notes
+        // say so because the picker lists whatever the account offers, and
+        // until that day it offers these: somebody choosing one should learn
+        // it has an end date before their dictation finds out for them. The
+        // ratings are left as they were, since the models are unchanged.
         case (.openAI, "gpt-4o-transcribe"):
             return TranscriptionAssessment(speed: 2, accuracy: 3,
-                note: "Good accuracy across languages. Choose Mini for faster, lower-cost transcription, or gpt-transcribe for the newer model.")
+                note: "Good accuracy across languages. OpenAI retires this model on 26 February 2027; gpt-transcribe replaces it.")
         case (.openAI, "gpt-4o-mini-transcribe"):
             return TranscriptionAssessment(speed: 3, accuracy: 3,
-                note: "A faster, lower-cost alternative to GPT-4o Transcribe, with a small accuracy trade-off in published benchmarks.")
+                note: "A faster, lower-cost alternative to GPT-4o Transcribe, with a small accuracy trade-off in published benchmarks. OpenAI retires this model on 26 February 2027; gpt-transcribe replaces it.")
         case (.openAI, "whisper-1"):
             return TranscriptionAssessment(speed: 2, accuracy: 3,
-                note: "OpenAI's hosted Whisper model. Choose gpt-transcribe for stronger accuracy in recent benchmarks.")
+                note: "OpenAI's hosted Whisper model. OpenAI retires it on 26 February 2027; gpt-transcribe replaces it, with stronger accuracy in recent benchmarks.")
         case (.gemini, "gemini-3.5-transcribe"):
             return TranscriptionAssessment(speed: 4, accuracy: 4,
                 note: "Supports over 85 languages. The strongest combination of accuracy and speed among the Gemini models compared in recent transcription benchmarks.")
