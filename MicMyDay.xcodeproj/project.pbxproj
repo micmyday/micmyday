@@ -79,6 +79,7 @@
 		480BB7DDFE57734ECD2E150C /* MultipartFormDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F214F1E9457EE28CEC752D2 /* MultipartFormDataTests.swift */; };
 		48A64E54541DA33E665B6E6B /* VoiceEdit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF4FD4411384A2F51B30517 /* VoiceEdit.swift */; };
 		4B7F626E1A564AF575320156 /* RewriteModelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 649412D0C9B35B3AA785D230 /* RewriteModelCatalog.swift */; };
+		4D2CBCBE488B7D898E7CA5A7 /* DisplayWakeLockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B16C496C83AFDED7F58ADB7F /* DisplayWakeLockTests.swift */; };
 		4ED26EEAA7798AC34C9B061B /* ActionHotKeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48D102591DF3617F893C447C /* ActionHotKeyManager.swift */; };
 		4F1DC87F723A4D405253F77F /* ReadyChapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CB530517D7434E7DABD31C3 /* ReadyChapter.swift */; };
 		51B96267C866E671E472F06D /* TranscriptCleanerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75EAA57E70BDBFCA5DD39F67 /* TranscriptCleanerTests.swift */; };
@@ -115,6 +116,7 @@
 		6ADD6B3EFC15B21CD589921A /* ProviderModelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55E6DC1EA8B96DA6C6460346 /* ProviderModelCatalog.swift */; };
 		6B7F45C7397E5F4EA20C4D7D /* TranscriptEnvelopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 851B3E563C71CF335D7CAF98 /* TranscriptEnvelopeTests.swift */; };
 		6B94DDED4817CE53CBB8E9C8 /* LicenseState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 883043F85C576BF0FAEE5E90 /* LicenseState.swift */; };
+		6BA6A473586B16C328B83CEE /* DisplayWakeLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6575748A348F895B1F72B6B6 /* DisplayWakeLock.swift */; };
 		6E33737F4A3778550DA18296 /* LlamaCppEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E50CAA64E77289B2472B0E5 /* LlamaCppEngine.swift */; };
 		6E7852973A432F8AB8AAB746 /* MicMyDayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48367A3C39AC37C99F75BD28 /* MicMyDayApp.swift */; };
 		6F6508DEA0B245005FAA1BC8 /* RewriteModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D4FEA2990D5E19253E0013 /* RewriteModelManager.swift */; };
@@ -264,6 +266,7 @@
 		E27512B2ADE6793F4EDAA519 /* PermissionReturnFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41E727926DBFB2DE4A62BDFF /* PermissionReturnFlow.swift */; };
 		E2FEC7852E36194277907087 /* PermissionIssue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8EF9740E12E3606C8B3301 /* PermissionIssue.swift */; };
 		E417C476141CDB8E755DA59E /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 477E3AE2F8336178E11BD293 /* KeychainStore.swift */; };
+		E6D6F103CA6511AF3E95D4D4 /* DisplayWakeLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6575748A348F895B1F72B6B6 /* DisplayWakeLock.swift */; };
 		E6DE8CC4BB347E6C477AE62D /* CancelHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 451403E25C8DEBDB64558705 /* CancelHotKey.swift */; };
 		E7C86D41464983699EF976B5 /* InputMonitoringPermissionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 819158044EBAF0DAB89E8E57 /* InputMonitoringPermissionTests.swift */; };
 		E8425DD3C0E795E3BF5B0A90 /* WirelessCueSounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 762F710351E14FDA75014767 /* WirelessCueSounds.swift */; };
@@ -398,6 +401,7 @@
 		606F50FA06DEC5DCBC674010 /* ChunkedLocalLiveTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkedLocalLiveTranscriber.swift; sourceTree = "<group>"; };
 		649412D0C9B35B3AA785D230 /* RewriteModelCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteModelCatalog.swift; sourceTree = "<group>"; };
 		652258A0B55CC8D2F0AEFEC5 /* GeminiConnectSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiConnectSection.swift; sourceTree = "<group>"; };
+		6575748A348F895B1F72B6B6 /* DisplayWakeLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayWakeLock.swift; sourceTree = "<group>"; };
 		66850195E92141CD202C8A99 /* AppleOnDeviceRewriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleOnDeviceRewriter.swift; sourceTree = "<group>"; };
 		68333D1B87FAE10AA6384FF9 /* LlamaBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LlamaBridge.h; sourceTree = "<group>"; };
 		686E2B8CBB470DE11B9678EE /* PrivacyPolicyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicyView.swift; sourceTree = "<group>"; };
@@ -449,6 +453,7 @@
 		AEDA3C0E814455C72B470EA4 /* OverlaySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlaySettings.swift; sourceTree = "<group>"; };
 		AF32EF3E39E18D2526A750E3 /* HandsFreeKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandsFreeKey.swift; sourceTree = "<group>"; };
 		AFD0AC5A11E521D36A7735C1 /* EnginePane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnginePane.swift; sourceTree = "<group>"; };
+		B16C496C83AFDED7F58ADB7F /* DisplayWakeLockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayWakeLockTests.swift; sourceTree = "<group>"; };
 		B3B38752A28EB190F1CA8307 /* llama.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = llama.xcframework; path = Vendor/llama.xcframework; sourceTree = "<group>"; };
 		B9F84E7A5DCF9BADEE4733EB /* FillerWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FillerWords.swift; sourceTree = "<group>"; };
 		BA2A63694B49424C30F596D6 /* TextReplacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextReplacement.swift; sourceTree = "<group>"; };
@@ -573,6 +578,7 @@
 				0561491A2F095294D1726497 /* AudioRecorder.swift */,
 				451403E25C8DEBDB64558705 /* CancelHotKey.swift */,
 				18C805D6AB85B6B7A92BCAB1 /* DataSharingConsent.swift */,
+				6575748A348F895B1F72B6B6 /* DisplayWakeLock.swift */,
 				FFD02A4456D8620C875AD490 /* FeedbackSoundPlayer.swift */,
 				AF32EF3E39E18D2526A750E3 /* HandsFreeKey.swift */,
 				3259970B85A625F5018A986C /* HotKeyManager.swift */,
@@ -616,6 +622,7 @@
 				23A874F4780815F2F47157FE /* ClipboardRewriteTests.swift */,
 				F4E6AB624DFA426A90A34CEF /* DataSharingConsentTests.swift */,
 				EE4020CD7EABC414A7E52B1D /* DictationCancellationTests.swift */,
+				B16C496C83AFDED7F58ADB7F /* DisplayWakeLockTests.swift */,
 				34A75D6E8EE93C2759A18E18 /* DockStyleTests.swift */,
 				FC66F5665318471778AB7099 /* EngineLanguageSupportTests.swift */,
 				A0211EFF891A10683C1071D1 /* FillerWordsTests.swift */,
@@ -991,6 +998,7 @@
 				C73A0A9A9D7096AEE68C6B0F /* DSComponents.swift in Sources */,
 				3C44876461E17998EF41F1D6 /* DataSharingConsent.swift in Sources */,
 				9FD88C208FD9C21F290F1301 /* DesignTokens.swift in Sources */,
+				E6D6F103CA6511AF3E95D4D4 /* DisplayWakeLock.swift in Sources */,
 				93395DDAC00008EFC66ED504 /* DockStyle.swift in Sources */,
 				A28DAB3DFF41F55D81EFF544 /* EngineCatalog.swift in Sources */,
 				34A30BA87E6DADF37C4C3E6C /* EngineChapter.swift in Sources */,
@@ -1099,6 +1107,7 @@
 				7DA2064E98B86C06A568DD15 /* DSComponents.swift in Sources */,
 				CF62C906B66BEA95A249DBA0 /* DataSharingConsent.swift in Sources */,
 				572BDC90696319FC39A428D4 /* DesignTokens.swift in Sources */,
+				6BA6A473586B16C328B83CEE /* DisplayWakeLock.swift in Sources */,
 				C3B9B05B7450FCEF05136DD1 /* DockStyle.swift in Sources */,
 				23D4BBFE0267931FE9BC2795 /* EngineCatalog.swift in Sources */,
 				FA0F69F8A97DB14A0546104D /* EngineChapter.swift in Sources */,
@@ -1199,6 +1208,7 @@
 				DF4F2C34FE7F6E693C76D2C4 /* ClipboardRewriteTests.swift in Sources */,
 				B2236F71B27695007E5B1FDE /* DataSharingConsentTests.swift in Sources */,
 				8958B7AE49CEEE0C929933E1 /* DictationCancellationTests.swift in Sources */,
+				4D2CBCBE488B7D898E7CA5A7 /* DisplayWakeLockTests.swift in Sources */,
 				310096A357E3A369F2D03416 /* DockStyleTests.swift in Sources */,
 				8B153EF53780AFBFEB7B854B /* EngineLanguageSupportTests.swift in Sources */,
 				938F30D70222209AC020C03B /* FillerWordsTests.swift in Sources */,

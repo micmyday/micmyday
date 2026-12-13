@@ -192,6 +192,10 @@ final class AppState: ObservableObject {
             // than to each exit path, so no route out of processing — cancel,
             // failure, dismissal — can leave it ticking forever.
             if !phase.isBusy { feedbackSoundPlayer.stopWaiting() }
+            // Tied to the phase for the same reason: whichever way a recording
+            // ends, the display is given back, and nothing is left holding it
+            // awake over an idle app.
+            displayWakeLock.hold(phase.isRecording)
             // The safety net for the hands-free key: its arm/disarm sites
             // all assume the shortcut's release event arrives, and a release
             // can be lost — an event tap disabled under load, a settings
@@ -568,6 +572,7 @@ final class AppState: ObservableObject {
     /// developer had copied, which is a test reaching out of the test.
     private let textInjector: TextInjector
     private let feedbackSoundPlayer = FeedbackSoundPlayer()
+    private let displayWakeLock = DisplayWakeLock()
     private var settingsCancellable: AnyCancellable?
     private var preloadCancellables: Set<AnyCancellable> = []
     private var maximumDurationTask: Task<Void, Never>?
