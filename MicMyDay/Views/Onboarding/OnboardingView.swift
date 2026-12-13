@@ -296,9 +296,9 @@ struct OnboardingView: View {
         case .access:
             var granted: [String] = []
             if appState.microphoneGranted { granted.append(L("Mic")) }
-            if appState.speechGranted { granted.append("speech") }
-            if appState.inputMonitoringGranted { granted.append("shortcut") }
-            if appState.accessibilityGranted { granted.append("auto-paste") }
+            if appState.speechGranted { granted.append(L("speech")) }
+            if appState.inputMonitoringGranted { granted.append(L("shortcut")) }
+            if appState.accessibilityGranted { granted.append(L("auto-paste")) }
             return granted.isEmpty ? L("Nothing granted yet") : granted.joined(separator: ", ")
         case .engine:
             return settings.provider.title

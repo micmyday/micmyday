@@ -23,7 +23,11 @@ enum LicenseError: LocalizedError, Equatable {
         case .otherProduct:
             return L("That is a valid key, but not for MicMyDay. Check that you copied the key from the right receipt.")
         case let .seatsExhausted(limit):
-            return L("This key is already in use on \(limit) \(limit == 1 ? "Mac" : "Macs"). Open MicMyDay's Licence settings on one of them and press Deactivate. If you no longer have that Mac, reply to your purchase receipt and we will free it for you.")
+            // Two sentences, not one with the noun filled in: other languages
+            // do not make a plural by adding a letter.
+            return limit == 1
+                ? L("This key is already in use on 1 Mac. Open MicMyDay's Licence settings on it and press Deactivate. If you no longer have that Mac, reply to your purchase receipt and we will free it for you.")
+                : L("This key is already in use on \(limit) Macs. Open MicMyDay's Licence settings on one of them and press Deactivate. If you no longer have that Mac, reply to your purchase receipt and we will free it for you.")
         case .revoked:
             return L("This licence is no longer active. If that is unexpected, reply to your purchase receipt and we will sort it out.")
         case .offline:

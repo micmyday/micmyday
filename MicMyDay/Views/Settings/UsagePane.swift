@@ -356,8 +356,8 @@ private struct ModelRow: View {
             // reader to work out which number is which, and the answer is the
             // whole point of showing both.
             HStack(alignment: .top, spacing: 18) {
-                side("IN", incoming, tint: .mfAccent)
-                side("OUT", outgoing, tint: .mfRecord)
+                side(L("IN"), incoming, tint: .mfAccent)
+                side(L("OUT"), outgoing, tint: .mfRecord)
                 Spacer(minLength: 0)
             }
         }
@@ -453,8 +453,8 @@ private struct ProfileRow: View {
                     .foregroundStyle(Color.mfTextPrimary.opacity(0.45))
             }
             HStack(alignment: .top, spacing: 18) {
-                side("IN", L("\(UsageFormat.compact(totals.wordsIn)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensIn)) tokens"), tint: .mfAccent)
-                side("OUT", L("\(UsageFormat.compact(totals.wordsOut)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensOut)) tokens"), tint: .mfRecord)
+                side(L("IN"), L("\(UsageFormat.compact(totals.wordsIn)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensIn)) tokens"), tint: .mfAccent)
+                side(L("OUT"), L("\(UsageFormat.compact(totals.wordsOut)) words \u{00B7} \(mark)\(UsageFormat.compact(totals.tokensOut)) tokens"), tint: .mfRecord)
                 Spacer(minLength: 0)
             }
         }

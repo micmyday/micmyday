@@ -2093,7 +2093,9 @@ final class AppState: ObservableObject {
                 guard let self, self.dictationSession == session, self.phase.isBusy else { return }
                 Self.workLogger.error("\(name, privacy: .public) gave up after \(limit.components.seconds, privacy: .public)s")
                 self.abandonWorkInFlight()
-                self.enterFailedState(RecoveryAdvice.tookTooLong(name))
+                // The step is named in English for the log above, and in the
+                // interface's language for the person reading the message.
+                self.enterFailedState(RecoveryAdvice.tookTooLong(L(key: name)))
             }
         }
     }

@@ -1,0 +1,129 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay verbindet sich mit KI-Anbietern, die du in deinem lokalen Netzwerk einrichtest, zum Beispiel Ollama oder vLLM auf deinem Heimserver."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay connects to AI providers you configure on your local network, such as Ollama or vLLM running on your home server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay se conecta a los proveedores de IA que configures en tu red local, como Ollama o vLLM en tu servidor doméstico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay se connecte aux fournisseurs d’IA que vous configurez sur votre réseau local, comme Ollama ou vLLM exécutés sur votre serveur domestique."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDayは、自宅サーバで動作するOllamaやvLLMなど、ローカルネットワーク上に設定したAIプロバイダに接続します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay 会连接你在本地网络中配置的 AI 服务商，例如在家用服务器上运行的 Ollama 或 vLLM。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay nimmt deine Stimme auf, solange das Diktat aktiv ist, um deine Sprache in Text umzuwandeln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay records your voice while dictation is active so it can turn your speech into text."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay graba tu voz mientras el dictado está activo para convertir lo que dices en texto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay enregistre votre voix pendant que la dictée est active, afin de convertir vos paroles en texte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDayは、音声入力中に声を録音して、話した内容をテキストに変換します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写进行时，MicMyDay 会录下你的声音，以便把语音转成文字。"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay nutzt die Spracherkennung von Apple, wenn der Anbieter Apple Speech ausgewählt ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay uses Apple Speech Recognition when the Apple Speech provider is selected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay usa el reconocimiento de voz de Apple cuando está seleccionado el proveedor Apple Speech."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MicMyDay utilise la reconnaissance vocale d’Apple lorsque le fournisseur Apple Speech est sélectionné."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Speechプロバイダが選択されている場合、MicMyDayはAppleの音声認識を使用します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 Apple Speech 作为服务商时，MicMyDay 会使用 Apple 语音识别。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
