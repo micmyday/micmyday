@@ -60,6 +60,14 @@ enum SettingsIndex {
             "appearance", "dark mode", "light mode", "colour", "color", "look",
             "system appearance", "night mode",
         ]),
+        // The names of the languages are deliberately not here. "German"
+        // and "deutsch" belong to the card where the language being dictated
+        // is chosen, which is what somebody typing a language's name is
+        // looking for nine times out of ten.
+        SettingsEntry(pane: .general, card: "Interface language", aliases: [
+            "interface language", "app language", "display language", "ui language",
+            "menu language", "change language", "translation", "localisation", "localization",
+        ]),
         SettingsEntry(pane: .general, card: "Startup", aliases: [
             "open at login", "launch at login", "start automatically", "autostart",
             "boot", "login item", "run on startup",

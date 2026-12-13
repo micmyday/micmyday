@@ -21,6 +21,29 @@ struct GeneralPane: View {
             }
         }
 
+        SettingsCard(eyebrow: "Interface language") {
+            SettingsRow(
+                title: L("Language"),
+                detail: L("The language of MicMyDay’s windows and menus. It is not the language you dictate in.")
+            ) {
+                Picker("", selection: $settings.interfaceLanguage) {
+                    ForEach(InterfaceLanguage.allCases) { language in
+                        Text(language.title).tag(language)
+                    }
+                }
+                .dsMenuPicker(width: 170)
+            }
+            // macOS reads an app's language once, as the app starts. Saying so
+            // beside a button that does it beats a picker that seems broken.
+            if settings.interfaceLanguage != settings.interfaceLanguageAtLaunch {
+                Divider().overlay(Color.mfHairline)
+                SettingsRow(title: L("Restart MicMyDay to change the language.")) {
+                    Button(L("Restart MicMyDay")) { appState.relaunch() }
+                        .buttonStyle(.beaconQuiet)
+                }
+            }
+        }
+
         // A build from source has no updater to configure; it updates by
         // being built again.
         if UpdateController.updatesItself {

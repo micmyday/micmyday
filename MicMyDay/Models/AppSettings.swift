@@ -80,6 +80,56 @@ enum TranscriptionProviderKind: String, CaseIterable, Identifiable {
     }
 }
 
+/// The language the interface is shown in.
+///
+/// macOS already lets an app be given its own language, under System Settings
+/// → General → Language & Region. Almost nobody knows that, and the place
+/// somebody looks for an app's language is the app's settings. Both lead to
+/// the same thing: the list of languages macOS keeps in the app's own
+/// settings and reads once, when the app starts.
+enum InterfaceLanguage: String, CaseIterable, Identifiable {
+    case system
+    case english = "en"
+    case german = "de"
+    case french = "fr"
+    case spanish = "es"
+    case chinese = "zh-Hans"
+    case japanese = "ja"
+
+    var id: String { rawValue }
+
+    /// Each language under its own name and never translated: this list is
+    /// what somebody uses who cannot read the language the interface is in.
+    var title: String {
+        switch self {
+        case .system: return L("Same as this Mac")
+        case .english: return "English"
+        case .german: return "Deutsch"
+        case .french: return "Français"
+        case .spanish: return "Español"
+        case .chinese: return "简体中文"
+        case .japanese: return "日本語"
+        }
+    }
+
+    /// Where macOS keeps an app's languages, in the app's own settings.
+    static let defaultsKey = "AppleLanguages"
+
+    /// The choice that a list of languages in the app's settings amounts to.
+    ///
+    /// Such a list is there when the language was chosen here, and also when
+    /// it was chosen for MicMyDay in System Settings, which writes the same
+    /// key with a region attached ("de-DE"). A language the interface does
+    /// not come in means the Mac's own setting decides.
+    static func chosen(in languages: [String]?) -> InterfaceLanguage {
+        guard let first = languages?.first else { return .system }
+        if let exact = InterfaceLanguage(rawValue: first) { return exact }
+        if first.hasPrefix("zh-Hans") { return .chinese }
+        let base = String(first.split(separator: "-").first ?? "")
+        return InterfaceLanguage(rawValue: base) ?? .system
+    }
+}
+
 /// How loud the sound cues are, relative to the levels they were tuned at.
 ///
 /// Three steps rather than a slider. The cues are short, and there is nothing
@@ -252,6 +302,7 @@ final class SettingsStore: ObservableObject {
         static let appendTrailingSpace = "appendTrailingSpace"
         static let playFeedbackSounds = "playFeedbackSounds"
         static let soundCueLevel = "soundCueLevel"
+        static let interfaceLanguage = "interfaceLanguage"
         static let legacyPlayCompletionSound = "playCompletionSound"
         static let maximumRecordingSeconds = "maximumRecordingSeconds"
         static let voiceActivationEnabled = "voiceActivationEnabled"
@@ -411,6 +462,23 @@ final class SettingsStore: ObservableObject {
     @Published var soundCueLevel: SoundCueLevel {
         didSet { defaults.set(soundCueLevel.rawValue, forKey: Key.soundCueLevel) }
     }
+
+    /// Takes effect at the next launch: macOS decides an app's language once,
+    /// as it starts, from the list this writes.
+    @Published var interfaceLanguage: InterfaceLanguage {
+        didSet {
+            defaults.set(interfaceLanguage.rawValue, forKey: Key.interfaceLanguage)
+            if interfaceLanguage == .system {
+                defaults.removeObject(forKey: InterfaceLanguage.defaultsKey)
+            } else {
+                defaults.set([interfaceLanguage.rawValue], forKey: InterfaceLanguage.defaultsKey)
+            }
+        }
+    }
+
+    /// What was chosen when this launch began, which is the language on
+    /// screen. A different choice since then is waiting for a restart.
+    let interfaceLanguageAtLaunch: InterfaceLanguage
 
     @Published var maximumRecordingSeconds: Int {
         didSet { defaults.set(maximumRecordingSeconds, forKey: Key.maximumRecordingSeconds) }
@@ -991,6 +1059,18 @@ final class SettingsStore: ObservableObject {
         preferOnDevice = defaults.object(forKey: Key.preferOnDevice) as? Bool ?? true
         appendTrailingSpace = defaults.object(forKey: Key.appendTrailingSpace) as? Bool ?? true
         soundCueLevel = SoundCueLevel(rawValue: defaults.string(forKey: Key.soundCueLevel) ?? "") ?? .normal
+        // Its own key when the language was chosen here. Otherwise whatever
+        // list the app's settings hold, so a language given to MicMyDay in
+        // System Settings shows as chosen rather than as "Same as this Mac".
+        // Only the app's own settings are asked: read through the usual call,
+        // the key also answers with the Mac's languages.
+        let ownLanguages = defaults === UserDefaults.standard
+            ? defaults.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?[InterfaceLanguage.defaultsKey] as? [String]
+            : nil
+        let launchLanguage = InterfaceLanguage(rawValue: defaults.string(forKey: Key.interfaceLanguage) ?? "")
+            ?? InterfaceLanguage.chosen(in: ownLanguages)
+        interfaceLanguage = launchLanguage
+        interfaceLanguageAtLaunch = launchLanguage
         let legacySoundPreference = defaults.object(forKey: Key.legacyPlayCompletionSound) as? Bool
         playFeedbackSounds = defaults.object(forKey: Key.playFeedbackSounds) as? Bool
             ?? legacySoundPreference
