@@ -133,12 +133,28 @@ enum RewriteProviderKind: String, CaseIterable, Identifiable, Codable {
     }
 
     /// Preselected in the model list; used until the user picks another.
+    ///
+    /// Only a preselection: it is matched against what the account actually
+    /// lists, and a name the provider no longer offers falls through to the
+    /// first model it does. Somebody who has already connected a key keeps the
+    /// model that was stored then, so changing a name here moves nobody.
+    ///
+    /// Reviewed 2026-12-11 against each provider's own model and deprecation
+    /// pages. None of the three has been rewritten with from this app yet:
+    /// - Claude Sonnet 5.5 is the current Sonnet, at the price of the one
+    ///   before it.
+    /// - Gemini 3.5 Flash-Lite is where Google already sends requests for the
+    ///   deprecated 2.5 Flash that stood here, so naming it changes which
+    ///   model is asked for and not which one answers.
+    /// - GPT-6 Luna is the smallest of OpenAI's current family, as 5.6 Luna
+    ///   was of the last. It reasons at medium effort unless told otherwise,
+    ///   and nothing here tells it, so a rewrite may take longer than it did.
     var defaultModel: String? {
         switch self {
         case .onDevice: return nil
-        case .anthropic: return "claude-sonnet-5"
-        case .gemini: return "gemini-2.5-flash"
-        case .openai: return "gpt-5.6-luna"
+        case .anthropic: return "claude-sonnet-5-5"
+        case .gemini: return "gemini-3.5-flash-lite"
+        case .openai: return "gpt-6-luna"
         case .custom: return nil
         }
     }
