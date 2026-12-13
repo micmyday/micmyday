@@ -258,6 +258,15 @@ final class AppState: ObservableObject {
         if settings.playFeedbackSounds { feedbackSoundPlayer.prewarm() }
     }
 
+    /// Applies the level chosen in Settings and plays the closing chime once,
+    /// because "Quiet" and "Loud" mean nothing until one has been heard. Not
+    /// during a dictation, where that chime would say the dictation was over.
+    func soundCueLevelChanged() {
+        feedbackSoundPlayer.gain = settings.soundCueLevel.gain
+        guard settings.playFeedbackSounds, phase == .idle else { return }
+        feedbackSoundPlayer.playCompletion()
+    }
+
     @Published private(set) var voiceActivationArmed = false
     @Published private(set) var voiceActivationError: String?
     /// The transcript as it arrives, while streaming is on. Empty otherwise.
@@ -660,6 +669,8 @@ final class AppState: ObservableObject {
             isPersistenceEnabled: settings.keepRecentTranscripts
         )
         launchAtLoginEnabled = SMAppService.mainApp.status == .enabled
+
+        feedbackSoundPlayer.gain = settings.soundCueLevel.gain
 
         actionHotKeys.onTriggered = { [weak self] action in
             self?.handleActionShortcut(action)

@@ -50,6 +50,22 @@ struct GeneralPane: View {
                 Toggle("", isOn: $settings.playFeedbackSounds)
                     .labelsHidden().toggleStyle(.switch).tint(.mfAccent)
             }
+            if settings.playFeedbackSounds {
+                SettingsRow(
+                    title: "Volume",
+                    detail: "How loud the cues are, on top of your Mac’s own volume."
+                ) {
+                    Picker("", selection: Binding(
+                        get: { settings.soundCueLevel },
+                        set: { settings.soundCueLevel = $0; appState.soundCueLevelChanged() }
+                    )) {
+                        ForEach(SoundCueLevel.allCases) { level in
+                            Text(level.title).tag(level)
+                        }
+                    }
+                    .dsMenuPicker(width: 110)
+                }
+            }
         }
 
         SettingsCard(

@@ -59,6 +59,34 @@ final class FeedbackSoundPlayer {
     private var waitingTimer: Timer?
     private var waitingGeneration = 0
 
+    /// The levels the cues were tuned at, against each other.
+    private static let chimeLevel: Float = 0.55
+    private static let processingLevel: Float = 0.42
+    private static let waitingLevel: Float = 0.18
+    private static let countdownLevel: Float = 1
+
+    /// Multiplies every cue's own level; see `SoundCueLevel`. One factor for
+    /// all of them, so the opening chime, the tick and the closing chime keep
+    /// the balance they were tuned to.
+    var gain: Float = 1 {
+        didSet {
+            guard gain != oldValue else { return }
+            recordingStartSound?.volume = Self.volume(tuned: Self.chimeLevel, gain: gain)
+            completionSound?.volume = Self.volume(tuned: Self.chimeLevel, gain: gain)
+            failureSound?.volume = Self.volume(tuned: Self.chimeLevel, gain: gain)
+            processingStartSound?.volume = Self.volume(tuned: Self.processingLevel, gain: gain)
+            waitingPulseSound?.volume = Self.volume(tuned: Self.waitingLevel, gain: gain)
+            countdownSound?.volume = Self.volume(tuned: Self.countdownLevel, gain: gain)
+            wirelessSounds.setGain(gain)
+        }
+    }
+
+    /// A cue's level at a given gain. Never above full: the players accept
+    /// more than one and distort.
+    nonisolated static func volume(tuned: Float, gain: Float) -> Float {
+        min(1, max(0, tuned * gain))
+    }
+
     init() {
         let recordingStartTones = [
             Tone(frequency: 523.25, duration: 0.12),
@@ -123,17 +151,17 @@ final class FeedbackSoundPlayer {
             // The wireless opening cue carries its own moment of quiet in
             // front, so anything left over from the wake lands there rather
             // than on the note.
-            .recordingStart: (Self.makeWaveData(tones: [Tone(frequency: 0, duration: 0.1)] + recordingStartTones), 0.55),
-            .completion: (Self.makeWaveData(tones: completionTones), 0.55),
-            .failure: (Self.makeWaveData(tones: failureTones), 0.55),
-            .processingStart: (Self.makeWaveData(tones: processingStartTones), 0.42),
-            .waitingPulse: (Self.makeWaveData(tones: waitingPulseTones), 0.18),
+            .recordingStart: (Self.makeWaveData(tones: [Tone(frequency: 0, duration: 0.1)] + recordingStartTones), Self.chimeLevel),
+            .completion: (Self.makeWaveData(tones: completionTones), Self.chimeLevel),
+            .failure: (Self.makeWaveData(tones: failureTones), Self.chimeLevel),
+            .processingStart: (Self.makeWaveData(tones: processingStartTones), Self.processingLevel),
+            .waitingPulse: (Self.makeWaveData(tones: waitingPulseTones), Self.waitingLevel),
         ])
-        recordingStartSound?.volume = 0.55
-        completionSound?.volume = 0.55
-        failureSound?.volume = 0.55
-        processingStartSound?.volume = 0.42
-        waitingPulseSound?.volume = 0.18
+        recordingStartSound?.volume = Self.chimeLevel
+        completionSound?.volume = Self.chimeLevel
+        failureSound?.volume = Self.chimeLevel
+        processingStartSound?.volume = Self.processingLevel
+        waitingPulseSound?.volume = Self.waitingLevel
     }
 
     /// Acknowledges the stop press immediately, then ticks quietly until the

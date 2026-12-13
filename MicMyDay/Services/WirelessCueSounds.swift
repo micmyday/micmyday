@@ -96,6 +96,9 @@ final class WirelessCueSounds: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.micmyday.app.wireless-cues", qos: .userInitiated)
 
     private var players: [Cue: AVAudioPlayer] = [:]
+    /// Each cue's own level, kept so that a change of gain starts from it
+    /// rather than from whatever the last change left behind.
+    private var tunedVolumes: [Cue: Float] = [:]
     private var finishedHandlers: [ObjectIdentifier: @Sendable () -> Void] = [:]
     private let delegate = CueDelegate()
 
@@ -117,11 +120,25 @@ final class WirelessCueSounds: @unchecked Sendable {
                     continue
                 }
                 player.volume = sound.volume
+                tunedVolumes[cue] = sound.volume
                 player.delegate = delegate
                 // The whole point: buffers allocated and hardware readied now,
                 // not in the middle of the first tone.
                 player.prepareToPlay()
                 players[cue] = player
+            }
+        }
+    }
+
+    /// Sets how loud the cues are; see `SoundCueLevel`.
+    ///
+    /// The wake tone is left alone. It is not a cue. It is a signal far below
+    /// hearing whose whole job is to be a signal, and turning it down with
+    /// the cues would let a Bluetooth speaker sleep through it again.
+    func setGain(_ gain: Float) {
+        queue.async { [self] in
+            for (cue, player) in players where cue != .silentWake {
+                player.volume = FeedbackSoundPlayer.volume(tuned: tunedVolumes[cue] ?? player.volume, gain: gain)
             }
         }
     }

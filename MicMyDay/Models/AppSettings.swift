@@ -77,6 +77,38 @@ enum TranscriptionProviderKind: String, CaseIterable, Identifiable {
     }
 }
 
+/// How loud the sound cues are, relative to the levels they were tuned at.
+///
+/// Three steps rather than a slider. The cues are short, and there is nothing
+/// to judge a slider's position by except playing one, so a continuous control
+/// would be set by trial and error to one of about three places anyway.
+enum SoundCueLevel: String, CaseIterable, Identifiable {
+    case quiet
+    case normal
+    case loud
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .quiet: return "Quiet"
+        case .normal: return "Normal"
+        case .loud: return "Loud"
+        }
+    }
+
+    /// What every cue's own level is multiplied by. Normal is one, so
+    /// somebody who never opens this setting hears exactly what they heard
+    /// before it existed.
+    var gain: Float {
+        switch self {
+        case .quiet: return 0.45
+        case .normal: return 1
+        case .loud: return 1.7
+        }
+    }
+}
+
 enum ShortcutActivationMode: String, CaseIterable, Identifiable {
     /// Tap toggles; holding past a threshold turns the press into push-to-talk.
     case tapAndHold
@@ -216,6 +248,7 @@ final class SettingsStore: ObservableObject {
         static let preferOnDevice = "preferOnDevice"
         static let appendTrailingSpace = "appendTrailingSpace"
         static let playFeedbackSounds = "playFeedbackSounds"
+        static let soundCueLevel = "soundCueLevel"
         static let legacyPlayCompletionSound = "playCompletionSound"
         static let maximumRecordingSeconds = "maximumRecordingSeconds"
         static let voiceActivationEnabled = "voiceActivationEnabled"
@@ -368,6 +401,12 @@ final class SettingsStore: ObservableObject {
 
     @Published var playFeedbackSounds: Bool {
         didSet { defaults.set(playFeedbackSounds, forKey: Key.playFeedbackSounds) }
+    }
+
+    /// Kept apart from whether the cues play at all, so turning them off and
+    /// on again does not lose the level somebody settled on.
+    @Published var soundCueLevel: SoundCueLevel {
+        didSet { defaults.set(soundCueLevel.rawValue, forKey: Key.soundCueLevel) }
     }
 
     @Published var maximumRecordingSeconds: Int {
@@ -947,6 +986,7 @@ final class SettingsStore: ObservableObject {
         prompt = defaults.string(forKey: Key.prompt) ?? ""
         preferOnDevice = defaults.object(forKey: Key.preferOnDevice) as? Bool ?? true
         appendTrailingSpace = defaults.object(forKey: Key.appendTrailingSpace) as? Bool ?? true
+        soundCueLevel = SoundCueLevel(rawValue: defaults.string(forKey: Key.soundCueLevel) ?? "") ?? .normal
         let legacySoundPreference = defaults.object(forKey: Key.legacyPlayCompletionSound) as? Bool
         playFeedbackSounds = defaults.object(forKey: Key.playFeedbackSounds) as? Bool
             ?? legacySoundPreference

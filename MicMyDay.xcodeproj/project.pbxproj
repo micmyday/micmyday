@@ -225,6 +225,7 @@
 		C2EF4839B670EA73B5DFF32A /* PreviewStabilizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F2A88D646DD335E1091050 /* PreviewStabilizer.swift */; };
 		C3B9B05B7450FCEF05136DD1 /* DockStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2B34DC01AF86E7314C45734 /* DockStyle.swift */; };
 		C3E1ED9381DCC6BF5D456295 /* RewriteModelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 649412D0C9B35B3AA785D230 /* RewriteModelCatalog.swift */; };
+		C41524632B6FA158DE0D9430 /* SoundCueLevelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F300E1C9D7E8E2A9B2C54CC6 /* SoundCueLevelTests.swift */; };
 		C6BDBB3738B6157C88C50FC5 /* UsageStatisticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58123F3BD80A5D5F3ECC9D6 /* UsageStatisticsTests.swift */; };
 		C71337F558E7B4BC73CCF871 /* NeverPasteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6D23A2890F23BD0092FBBE /* NeverPasteTests.swift */; };
 		C73A0A9A9D7096AEE68C6B0F /* DSComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 605B5C57278797F7F5135979 /* DSComponents.swift */; };
@@ -495,6 +496,7 @@
 		F258F125838A75F4A4D0BB92 /* CoachingTipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTipView.swift; sourceTree = "<group>"; };
 		F279BA40189254B7DAC3E28D /* UsagePane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsagePane.swift; sourceTree = "<group>"; };
 		F27B8CFB0501087783F8E69B /* SettingsSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSearch.swift; sourceTree = "<group>"; };
+		F300E1C9D7E8E2A9B2C54CC6 /* SoundCueLevelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundCueLevelTests.swift; sourceTree = "<group>"; };
 		F39CFAFBC81047CBFAC881ED /* ProfileIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileIcon.swift; sourceTree = "<group>"; };
 		F4E6AB624DFA426A90A34CEF /* DataSharingConsentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSharingConsentTests.swift; sourceTree = "<group>"; };
 		F5415890FA6FEF70D7D7B6EE /* ProviderModelCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderModelCatalogTests.swift; sourceTree = "<group>"; };
@@ -656,6 +658,7 @@
 				9AB81D9E085A6A5D6E72F511 /* SettingsSearchTests.swift */,
 				195E2798F69405F4738247C7 /* SettingsStoreMigrationTests.swift */,
 				2BDC65C823CB4C669FA23E48 /* ShortcutReleaseActionTests.swift */,
+				F300E1C9D7E8E2A9B2C54CC6 /* SoundCueLevelTests.swift */,
 				FB7E838D5BA9F3EA8F4A762D /* StreamingModeTests.swift */,
 				D5B5DE64F4FD12B0A22E8DBD /* StreamingTransportTests.swift */,
 				252F5490E30451BBBFA08D7B /* SystemAudioDuckerTests.swift */,
@@ -1242,6 +1245,7 @@
 				CD57471BFE11903AB5AB2437 /* SettingsSearchTests.swift in Sources */,
 				BED85C094699468FD7F1C6AD /* SettingsStoreMigrationTests.swift in Sources */,
 				97ED523B27D6CE050DE0DF92 /* ShortcutReleaseActionTests.swift in Sources */,
+				C41524632B6FA158DE0D9430 /* SoundCueLevelTests.swift in Sources */,
 				1306F97C884C339815F8E568 /* StreamingModeTests.swift in Sources */,
 				9DABECC1059A008D84FF82A9 /* StreamingTransportTests.swift in Sources */,
 				8A6C517D50B0E1B303AAE1D8 /* SystemAudioDuckerTests.swift in Sources */,

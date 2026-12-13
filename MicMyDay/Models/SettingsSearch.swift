@@ -67,6 +67,14 @@ enum SettingsIndex {
         SettingsEntry(pane: .general, card: "Sounds", aliases: [
             "play sound cues", "feedback tones", "feedback sounds", "beep", "chime",
             "audio cues", "cue sounds", "transcription sounds", "recording sounds", "error sounds",
+            // "volume" and "quieter" by themselves belong to the Microphone
+            // card: somebody typing those wants other audio turned down while
+            // they record, far more often than a softer chime. So the plural
+            // here is deliberate. It still answers "volume", one tier lower,
+            // which puts this card second for the bare word and first for
+            // "sound volume".
+            "sound volumes", "cue volumes", "quiet cues", "quieter cues",
+            "loud", "louder", "loudness", "too loud",
         ]),
         // MARK: Output
         SettingsEntry(pane: .output, card: "After you speak", aliases: [
