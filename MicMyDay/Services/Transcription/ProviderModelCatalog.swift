@@ -71,9 +71,19 @@ enum ProviderModelCatalog {
     /// on the list would fail at /audio/transcriptions.
     static func transcriptionModels(in ids: [String]) -> [String] {
         let wanted = ["transcribe", "whisper"]
+        // Speech models that only exist on a realtime session, such as
+        // OpenAI's gpt-live-transcribe and gpt-realtime-whisper. Their names
+        // pass the test above and they are refused at /audio/transcriptions,
+        // which takes a finished recording, so offering one would hand the
+        // user a model that fails on the first dictation. Matched as whole
+        // words of the name so that a model merely containing the letters,
+        // "olive-whisper" say, is left alone.
+        let realtimeOnly: Set<String> = ["live", "realtime"]
         let filtered = ids.filter { id in
             let lowered = id.lowercased()
-            return wanted.contains { lowered.contains($0) }
+            guard wanted.contains(where: { lowered.contains($0) }) else { return false }
+            let words = lowered.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+            return !words.contains { realtimeOnly.contains(String($0)) }
         }
         return filtered.isEmpty ? ids : filtered
     }

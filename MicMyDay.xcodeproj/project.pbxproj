@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		024D088ABC1DBAD61BB1B72D /* ProviderModelCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5415890FA6FEF70D7D7B6EE /* ProviderModelCatalogTests.swift */; };
 		04429A2EDD5537074F0995EA /* LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = C89F9DC3804F8E6D7233A57E /* LICENSE.txt */; };
 		08339FB06F85A333AC020780 /* WhisperModelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73FFB469DFA601D589D97AC5 /* WhisperModelCatalog.swift */; };
 		0B35433D3E8B7BBCC9D5D452 /* TextInjectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94973530497A974DF6F2EFD7 /* TextInjectorTests.swift */; };
@@ -366,6 +367,7 @@
 		F27B8CFB0501087783F8E69B /* SettingsSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSearch.swift; sourceTree = "<group>"; };
 		F39CFAFBC81047CBFAC881ED /* ProfileIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileIcon.swift; sourceTree = "<group>"; };
 		F4E6AB624DFA426A90A34CEF /* DataSharingConsentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSharingConsentTests.swift; sourceTree = "<group>"; };
+		F5415890FA6FEF70D7D7B6EE /* ProviderModelCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderModelCatalogTests.swift; sourceTree = "<group>"; };
 		F5CBF4EBB528CA7E6E6A6F34 /* TranscriptEnhancer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptEnhancer.swift; sourceTree = "<group>"; };
 		FA12BAC8ED995030E59246C3 /* MicMyDay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MicMyDay.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB7E838D5BA9F3EA8F4A762D /* StreamingModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingModeTests.swift; sourceTree = "<group>"; };
@@ -495,6 +497,7 @@
 				752B4CEAE85BF5ACC26D6281 /* PermissionIssueTests.swift */,
 				BC16DCE103AF061C2A244D9C /* PermissionReturnFlowTests.swift */,
 				5348F0956ED75DC5D54A94E1 /* PreviewStabilizerTests.swift */,
+				F5415890FA6FEF70D7D7B6EE /* ProviderModelCatalogTests.swift */,
 				A3CE26449D3EDC5C2D22668B /* ProviderNetworkingTests.swift */,
 				A1395D58AE88077F2D15D370 /* RewriteCorrectionProbeTests.swift */,
 				7B5E19E4531FCC8EAA32CEB6 /* RewriteReadinessTests.swift */,
@@ -930,6 +933,7 @@
 				4041E812B2BD9EA5F36176F8 /* PermissionIssueTests.swift in Sources */,
 				55C93250410A9730542B196F /* PermissionReturnFlowTests.swift in Sources */,
 				52AFC21F3135FB4DFE2EB411 /* PreviewStabilizerTests.swift in Sources */,
+				024D088ABC1DBAD61BB1B72D /* ProviderModelCatalogTests.swift in Sources */,
 				0D3D7BD5D68494F4834D896B /* ProviderNetworkingTests.swift in Sources */,
 				D81D5384302133A0B83F6938 /* RewriteCorrectionProbeTests.swift in Sources */,
 				F608F060733453A05A40918B /* RewriteReadinessTests.swift in Sources */,
