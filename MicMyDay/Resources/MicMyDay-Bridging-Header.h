@@ -2,3 +2,4 @@
 //  llama.cpp is not imported as a module.
 
 #import "LlamaBridge.h"
+#import "ObjCException.h"

@@ -43,7 +43,8 @@ final class AudioRecorder {
     )
     private static let minimumUsableAmplitude: Float = 0.001
 
-    private let engine = AVAudioEngine()
+    private var engine = AVAudioEngine()
+    private var configurationObserver: NSObjectProtocol?
     private var audioFile: AVAudioFile?
     private var outputURL: URL?
     private var writingError: Error?
@@ -95,6 +96,22 @@ final class AudioRecorder {
 
     /// Called from the audio render thread with a normalized 0...1 meter value.
     var onInputLevel: ((Float) -> Void)?
+
+    /// The audio hardware changed while a recording was running.
+    ///
+    /// The engine has already stopped itself by the time this fires, so no more
+    /// audio is coming. Finishing the take with what was captured is the only
+    /// outcome that keeps the words somebody already said; waiting for a stop
+    /// that will never produce more loses the whole dictation.
+    var onCaptureInterrupted: (() -> Void)?
+
+    /// The chosen microphone was gone and another was used instead.
+    ///
+    /// Worth telling somebody about: the recording works, but it was not made
+    /// with the device they picked, and a dictation captured on the laptop lid
+    /// microphone instead of a headset sounds like the transcription got worse
+    /// for no reason.
+    var onInputFellBack: ((String) -> Void)?
 
     /// Every captured buffer, as it arrives, for anything that transcribes
     /// while the user is still speaking.
@@ -149,16 +166,8 @@ final class AudioRecorder {
         }
     }
 
-    /// Brings the audio graph up to the point where only `start()` is left.
-    ///
-    /// Everything here happens on the first press otherwise, and it is the
-    /// expensive part: resolving the device, handing it to the audio unit and
-    /// asking CoreAudio for the input format all talk to the audio daemon, and
-    /// a cold one is slow. Doing it while idle is why a second dictation
-    /// started right after the first feels instant and the first one does not.
-    ///
-    /// Best effort throughout: a failure here is not an error, it only means
-    /// `start()` pays the cost as before.
+    /// Warms Core Audio's device lookup. The capture graph is built at start,
+    /// once the current device format and the recording tap are configured.
     func prewarm(inputDeviceUID: String?) {
         guard !engine.isRunning, Self.microphoneAuthorizationStatus == .authorized else { return }
         guard let device = try? AudioInputDeviceManager.resolveInputDevice(uid: inputDeviceUID),
@@ -178,13 +187,87 @@ final class AudioRecorder {
             UInt32(MemoryLayout<AudioDeviceID>.size)
         ) == noErr else { return }
         _ = engine.inputNode.inputFormat(forBus: 0)
-        engine.prepare()
     }
 
     /// silenceAutoStopSeconds: 0 disables silence auto-stop; a positive value
     /// fires onSilenceAutoStop after speech is followed by that much silence.
+    ///
+    /// **Works down a list of microphones rather than failing on the first.**
+    /// Audio hardware on a Mac is not stable: device IDs are renumbered when
+    /// anything is plugged in, a headset renegotiates its sample rate entering
+    /// and leaving its communication profile, and a laptop in clamshell keeps
+    /// advertising a built-in microphone it cannot actually use. Any of those
+    /// makes one device refuse to start — `-10868`, format not supported — and
+    /// treating that as "dictation is broken" put an error in front of somebody
+    /// who had a working microphone attached the whole time.
+    ///
+    /// So the preferred device is tried, twice because Core Audio needs a
+    /// moment to settle mid-change, and then every other input in turn. The
+    /// user is told when the microphone that ended up being used is not the one
+    /// they chose, because a recording made on the wrong device is otherwise
+    /// just a transcription that got mysteriously worse.
     @discardableResult
     func start(inputDeviceUID: String?, silenceAutoStopSeconds: Double = 0) async throws -> AudioInputDevice {
+        let candidates = Self.candidates(preferring: inputDeviceUID)
+        guard !candidates.isEmpty else { throw AudioRecorderError.unavailableInput }
+
+        var lastError: Error?
+        for (index, device) in candidates.enumerated() {
+            let label = device?.name ?? "the system microphone"
+            // The preferred device gets a second go: a failure during a
+            // configuration change is usually gone a quarter of a second later,
+            // and silently moving to another microphone because of a transient
+            // would be the wrong cure.
+            let attempts = index == 0 ? 2 : 1
+            for attempt in 0..<attempts {
+                do {
+                    let started = try await attemptStart(
+                        device: device, silenceAutoStopSeconds: silenceAutoStopSeconds)
+                    if index > 0 { onInputFellBack?(started.name) }
+                    return started
+                } catch {
+                    lastError = error
+                    Self.logger.notice(
+                        "\(label, privacy: .public) would not start (\(error.localizedDescription, privacy: .public))")
+                    if attempt + 1 < attempts {
+                        try? await Task.sleep(nanoseconds: 250_000_000)
+                    }
+                }
+            }
+        }
+        throw lastError ?? AudioRecorderError.unavailableInput
+    }
+
+    /// Every way of getting a microphone, best first.
+    ///
+    /// `nil` means "do not bind a device" — the engine's own aggregate, which
+    /// is the only thing that can open hardware it otherwise refuses. It sits
+    /// second rather than first so an explicit choice in Settings is still
+    /// honoured, and first when there is no explicit choice, because then it is
+    /// simply the better way of saying "the system microphone".
+    private static func candidates(preferring uid: String?) -> [AudioInputDevice?] {
+        let all = (try? AudioInputDeviceManager.inputDevices()) ?? []
+        let chosen = try? AudioInputDeviceManager.resolveInputDevice(uid: uid)
+        let wantsSpecificDevice = !(uid ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+
+        var ordered: [AudioInputDevice?] = []
+        var seen = Set<AudioDeviceID>()
+        func add(_ device: AudioInputDevice?) {
+            guard let device else { return }
+            guard seen.insert(device.deviceID).inserted else { return }
+            ordered.append(device)
+        }
+
+        if wantsSpecificDevice { add(chosen) }
+        // The unbound attempt. Always present, always before the scattergun.
+        ordered.append(nil)
+        all.forEach { add($0) }
+        return ordered
+    }
+
+    @discardableResult
+    private func attemptStart(device requested: AudioInputDevice?,
+                              silenceAutoStopSeconds: Double) async throws -> AudioInputDevice {
         guard await Self.requestMicrophoneAccess() else {
             throw AudioRecorderError.microphoneDenied
         }
@@ -199,29 +282,59 @@ final class AudioRecorder {
         } else if engine.isRunning {
             _ = try stop()
         }
-        engine.reset()
+        // A hardware change can stop the engine without removing its tap.
+        // Rebuild the graph so neither that tap nor the old device format survives.
+        removeInputTapIfNeeded()
+        engine = AVAudioEngine()
+        observeConfigurationChanges()
 
-        let selectedDevice = try AudioInputDeviceManager.resolveInputDevice(uid: inputDeviceUID)
         let input = engine.inputNode
         guard let audioUnit = input.audioUnit else {
             throw AudioRecorderError.unavailableInput
         }
 
-        var deviceID = selectedDevice.deviceID
-        let deviceStatus = AudioUnitSetProperty(
-            audioUnit,
-            kAudioOutputUnitProperty_CurrentDevice,
-            kAudioUnitScope_Global,
-            0,
-            &deviceID,
-            UInt32(MemoryLayout<AudioDeviceID>.size)
-        )
-        guard deviceStatus == noErr else {
-            throw AudioRecorderError.deviceConfigurationFailed(selectedDevice.name, deviceStatus)
+        // **`nil` means: do not bind a device, let the engine choose.**
+        //
+        // Binding `kAudioOutputUnitProperty_CurrentDevice` is the ordinary way
+        // to record from a particular microphone, and for most devices it is
+        // right. But it bypasses the private aggregate device AVAudioEngine
+        // builds for itself, and that aggregate is what makes awkward hardware
+        // usable: a headset's communication endpoint is fixed at 16 kHz and
+        // carries both an input and an output stream, which the engine refuses
+        // outright — `-10868`, format not supported — while the same device
+        // reached through the engine's own aggregate records perfectly at
+        // 48 kHz because the aggregate resamples it.
+        //
+        // So an unbound attempt is not a lesser fallback; for the system's
+        // current input it is the path that works.
+        let selectedDevice: AudioInputDevice
+        if let requested {
+            var deviceID = requested.deviceID
+            let deviceStatus = AudioUnitSetProperty(
+                audioUnit,
+                kAudioOutputUnitProperty_CurrentDevice,
+                kAudioUnitScope_Global,
+                0,
+                &deviceID,
+                UInt32(MemoryLayout<AudioDeviceID>.size)
+            )
+            guard deviceStatus == noErr else {
+                throw AudioRecorderError.deviceConfigurationFailed(requested.name, deviceStatus)
+            }
+            selectedDevice = requested
+        } else {
+            // Named for the log and the interface by what macOS is actually
+            // using, since the aggregate the engine builds has a name of its
+            // own that would mean nothing to anybody.
+            selectedDevice = (try? AudioInputDeviceManager.resolveInputDevice(uid: nil))
+                ?? AudioInputDevice.systemDefaultPlaceholder
         }
 
-        let format = input.inputFormat(forBus: 0)
-        guard format.channelCount > 0, format.sampleRate > 0 else {
+        // Kept only as a liveness check on the input: a node reporting no
+        // channels has nothing behind it. Its sample rate is deliberately not
+        // used for anything — see the tap.
+        let probe = input.inputFormat(forBus: 0)
+        guard probe.channelCount > 0, probe.sampleRate > 0 else {
             throw AudioRecorderError.unavailableInput
         }
 
@@ -231,42 +344,75 @@ final class AudioRecorder {
 
         writingError = nil
         outputURL = url
-        audioFile = try AVAudioFile(forWriting: url, settings: format.settings)
         activeDeviceName = selectedDevice.name
-        activeSampleRate = format.sampleRate
+        // Both of these wait for the first buffer; see the tap below for why.
+        audioFile = nil
+        activeSampleRate = 0
         resetMetering()
 
         captureLock.lock()
         capturing = true
         captureLock.unlock()
-        input.installTap(onBus: 0, bufferSize: 1_024, format: format) { [weak self] buffer, _ in
-            guard let self else { return }
-            self.captureLock.lock()
-            defer { self.captureLock.unlock() }
-            guard self.capturing, self.writingError == nil else { return }
-            if !self.sawFirstBuffer, let announce = self.onFirstBuffer {
-                self.sawFirstBuffer = true
-                self.onFirstBuffer = nil
-                Task { @MainActor in announce() }
-            }
-            self.observe(buffer)
-            // Before the file write, so live recognition is not held up by
-            // disk, and outside any concern about the write failing: the file
-            // is the fallback, not the only path.
-            self.bufferHandler?(buffer)
-            do {
-                try self.audioFile?.write(from: buffer)
-            } catch {
-                self.writingError = error
-            }
-        }
-        tapInstalled = true
-
         do {
-            engine.prepare()
+            // AVAudioEngine raises Objective-C exceptions for tap/graph failures;
+            // a Swift do/catch alone cannot catch them.
+            try ObjCException.catching {
+                // **`nil`, never a format read a moment ago.** `inputFormat`
+                // is read before the engine runs and can still describe the
+                // previous device: measured at 48 kHz while the hardware had
+                // already moved to 24 kHz. `installTap` checks what it is given
+                // against the live hardware and raises when they disagree, so
+                // connecting AirPods between two dictations broke every
+                // recording that followed. Passing `nil` makes the node use its
+                // own current format, and two formats that can disagree stop
+                // existing.
+                input.installTap(onBus: 0, bufferSize: 1_024, format: nil) { [weak self] buffer, _ in
+                    guard let self else { return }
+                    self.captureLock.lock()
+                    defer { self.captureLock.unlock() }
+                    guard self.capturing, self.writingError == nil else { return }
+                    // Opened here, in the format the audio actually arrived in
+                    // rather than one predicted before it started flowing.
+                    if self.audioFile == nil {
+                        do {
+                            self.audioFile = try AVAudioFile(
+                                forWriting: url, settings: buffer.format.settings)
+                            self.activeSampleRate = buffer.format.sampleRate
+                            Self.logger.info(
+                                "Capture format: sampleRate=\(buffer.format.sampleRate), channels=\(buffer.format.channelCount)")
+                        } catch {
+                            self.writingError = error
+                            return
+                        }
+                    }
+                    if !self.sawFirstBuffer, let announce = self.onFirstBuffer {
+                        self.sawFirstBuffer = true
+                        self.onFirstBuffer = nil
+                        Task { @MainActor in announce() }
+                    }
+                    self.observe(buffer)
+                    // Before the file write, so live recognition is not held up by
+                    // disk, and outside any concern about the write failing: the file
+                    // is the fallback, not the only path.
+                    self.bufferHandler?(buffer)
+                    do {
+                        try self.audioFile?.write(from: buffer)
+                    } catch {
+                        self.writingError = error
+                    }
+                }
+            }
+            tapInstalled = true
+            try ObjCException.catching { engine.prepare() }
             try engine.start()
         } catch {
-            removeInputTapIfNeeded()
+            Self.logger.error("Microphone startup failed: \(error.localizedDescription, privacy: .public)")
+            captureLock.lock()
+            capturing = false
+            captureLock.unlock()
+            // The failed graph may be partly configured; never reuse it.
+            engine = AVAudioEngine()
+            tapInstalled = false
             audioFile = nil
             outputURL = nil
             activeDeviceName = nil
@@ -277,7 +423,10 @@ final class AudioRecorder {
         }
 
         Self.logger.info(
-            "Recording started: device=\(selectedDevice.name, privacy: .public), deviceID=\(selectedDevice.deviceID), sampleRate=\(format.sampleRate), channels=\(format.channelCount)"
+            // The rate is deliberately absent. What is readable here is exactly
+            // the value that proved untrustworthy; the real one is logged by
+            // the tap, from the first buffer that arrives.
+            "Recording started: device=\(selectedDevice.name, privacy: .public), deviceID=\(selectedDevice.deviceID)"
         )
 
         return selectedDevice
@@ -380,6 +529,35 @@ final class AudioRecorder {
             engine.stop()
         }
         removeInputTapIfNeeded()
+    }
+
+    /// Notices the hardware changing underneath a running recording.
+    ///
+    /// **AVAudioEngine stops itself on a configuration change and tells nobody
+    /// who did not ask.** Connecting AirPods mid-sentence stops the engine, the
+    /// tap goes quiet, and the dictation runs on against a microphone that is
+    /// no longer delivering anything — ending in "no audio frames" for a take
+    /// the user watched being recorded.
+    private func observeConfigurationChanges() {
+        if let configurationObserver {
+            NotificationCenter.default.removeObserver(configurationObserver)
+        }
+        configurationObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange,
+            object: nil, queue: nil
+        ) { [weak self] notification in
+            guard let self else { return }
+            // This engine only: every `AVAudioEngine` posts its own, and the
+            // voice listener's must not end a dictation.
+            guard (notification.object as AnyObject?) === self.engine else { return }
+            self.captureLock.lock()
+            let wasCapturing = self.capturing
+            self.captureLock.unlock()
+            Self.logger.notice(
+                "Audio configuration changed while capturing=\(wasCapturing, privacy: .public)")
+            guard wasCapturing else { return }
+            self.onCaptureInterrupted?()
+        }
     }
 
     private func removeInputTapIfNeeded() {

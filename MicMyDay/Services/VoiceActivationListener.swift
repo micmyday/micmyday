@@ -36,7 +36,15 @@ final class VoiceActivationListener {
     var onSpeechDiscarded: ((Int) -> Void)?
     var onInputLevel: ((Float) -> Void)?
 
-    private let engine = AVAudioEngine()
+    private var engine = AVAudioEngine()
+    private var configurationObserver: NSObjectProtocol?
+    /// What `start` was last given, so a rebuild asks for exactly the same
+    /// thing rather than a set of defaults nobody chose.
+    private var activeDeviceUID: String?
+    private var requestedSegmentSeconds = 120
+    private var requestedSilenceSeconds = 1.2
+    /// Voice activation stopped and could not be resumed.
+    var onUnavailable: ((Error) -> Void)?
     private let writeQueue = DispatchQueue(label: "com.micmyday.app.vad-write", qos: .userInitiated)
     private var tapInstalled = false
     private var maximumSegmentSeconds: Double = 120
@@ -67,11 +75,17 @@ final class VoiceActivationListener {
     private(set) var isListening = false
 
     func start(inputDeviceUID: String?, maximumSegmentSeconds: Int, silenceSeconds: Double = 1.2) throws {
-        guard !isListening else { return }
+        guard !isListening || !engine.isRunning else { return }
+        isListening = false
         self.maximumSegmentSeconds = Double(max(5, maximumSegmentSeconds))
+        self.activeDeviceUID = inputDeviceUID
+        self.requestedSegmentSeconds = maximumSegmentSeconds
+        self.requestedSilenceSeconds = silenceSeconds
+        if configurationObserver == nil { observeConfigurationChanges() }
         self.silenceSeconds = min(10, max(0.3, silenceSeconds))
 
-        engine.reset()
+        removeTapIfNeeded()
+        engine = AVAudioEngine()
         let selectedDevice = try AudioInputDeviceManager.resolveInputDevice(uid: inputDeviceUID)
         let input = engine.inputNode
         guard let audioUnit = input.audioUnit else {
@@ -90,27 +104,84 @@ final class VoiceActivationListener {
             throw AudioRecorderError.deviceConfigurationFailed(selectedDevice.name, deviceStatus)
         }
 
-        let format = input.inputFormat(forBus: 0)
-        guard format.channelCount > 0, format.sampleRate > 0 else {
+        // A liveness check on the input only. Its sample rate is not used: read
+        // before the engine runs, it can still describe the previous device.
+        let probe = input.inputFormat(forBus: 0)
+        guard probe.channelCount > 0, probe.sampleRate > 0 else {
             throw AudioRecorderError.unavailableInput
         }
 
         resetDetectorState()
-        activeFormat = format
-        input.installTap(onBus: 0, bufferSize: 1_024, format: format) { [weak self] buffer, _ in
-            self?.process(buffer, format: format)
-        }
-        tapInstalled = true
-
+        // Set for real by the tap, from the first buffer that arrives.
+        activeFormat = nil
         do {
-            engine.prepare()
+            try ObjCException.catching {
+                // `nil` for the same reason as in `AudioRecorder`: a format read
+                // beforehand can disagree with the live hardware after a device
+                // change, and `installTap` raises on that. A buffer carries the
+                // format its own audio is in, which is the only one that cannot
+                // be wrong.
+                input.installTap(onBus: 0, bufferSize: 1_024, format: nil) { [weak self] buffer, _ in
+                    guard let self else { return }
+                    self.activeFormat = buffer.format
+                    self.process(buffer, format: buffer.format)
+                }
+            }
+            tapInstalled = true
+            try ObjCException.catching { engine.prepare() }
             try engine.start()
         } catch {
-            removeTapIfNeeded()
+            Self.logger.error("Voice activation startup failed: \(error.localizedDescription, privacy: .public)")
+            engine = AVAudioEngine()
+            tapInstalled = false
             throw error
         }
         isListening = true
         Self.logger.info("Voice activation listening on \(selectedDevice.name, privacy: .public)")
+    }
+
+    /// Rebuilds the capture graph when the audio hardware changes underneath it.
+    ///
+    /// **AVAudioEngine stops itself on a configuration change and tells nobody
+    /// who did not ask.** Connecting AirPods, unplugging a headset, even macOS
+    /// switching the default device is enough. The engine is then stopped with
+    /// a graph describing hardware that is no longer there, `isListening`
+    /// still reads true, and voice activation is silently dead until the app is
+    /// relaunched — which is the "nothing works any more after a device change"
+    /// that no amount of fixing the tap would have cured.
+    ///
+    /// The notification arrives on an arbitrary thread, so the work is hopped
+    /// to the main actor where every other transition in this class happens.
+    private func observeConfigurationChanges() {
+        configurationObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange,
+            object: nil, queue: nil
+        ) { [weak self] notification in
+            guard let self else { return }
+            // Our engine only. Each `AVAudioEngine` posts its own, and the
+            // recorder's must not restart the listener.
+            guard (notification.object as AnyObject?) === self.engine else { return }
+            Task { @MainActor in self.restartAfterConfigurationChange() }
+        }
+    }
+
+    @MainActor
+    private func restartAfterConfigurationChange() {
+        guard isListening else { return }
+        Self.logger.notice("Audio configuration changed; rebuilding the listener")
+        let uid = activeDeviceUID
+        stop()
+        do {
+            try start(inputDeviceUID: uid,
+                      maximumSegmentSeconds: requestedSegmentSeconds,
+                      silenceSeconds: requestedSilenceSeconds)
+        } catch {
+            // Reported rather than swallowed: voice activation is off until
+            // something starts it again, and the user is entitled to know.
+            Self.logger.error(
+                "Could not resume voice activation: \(error.localizedDescription, privacy: .public)")
+            onUnavailable?(error)
+        }
     }
 
     func stop() {

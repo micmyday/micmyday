@@ -16,6 +16,12 @@ struct AudioInputDevice: Identifiable, Equatable {
     let isWireless: Bool
 
     var id: String { uid }
+
+    /// Stands in when the engine was left to choose its own input and macOS
+    /// could not name a default — rare, and better than an empty label.
+    static let systemDefaultPlaceholder = AudioInputDevice(
+        deviceID: 0, uid: "", name: "System microphone",
+        isDefault: true, isWireless: false)
 }
 
 enum AudioInputDeviceError: LocalizedError {

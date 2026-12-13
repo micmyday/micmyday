@@ -681,6 +681,27 @@ final class AppState: ObservableObject {
             self.stopAndTranscribe()
         }
 
+        // The microphone changed mid-dictation — AirPods connecting, a headset
+        // unplugged. No more audio is coming, so the take is finished with what
+        // was captured rather than left running against a dead engine until it
+        // ends in "no audio frames".
+        recorder.onCaptureInterrupted = { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, case .recording = self.phase,
+                      !self.voiceSegmentInFlight else { return }
+                self.stopAndTranscribe()
+            }
+        }
+
+        // The chosen microphone had gone away and another was used. Said once,
+        // because a transcription made on the wrong microphone otherwise just
+        // looks like the app got worse.
+        recorder.onInputFellBack = { [weak self] name in
+            Task { @MainActor [weak self] in
+                self?.announceProfile("Using “\(name)”")
+            }
+        }
+
         voiceListener.onSpeechStart = { [weak self] in
             // The token this segment will come back with. Handed out here and
             // compared on return, so a segment's late file delivery carries the
