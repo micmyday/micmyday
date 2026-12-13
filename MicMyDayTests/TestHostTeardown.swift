@@ -19,7 +19,7 @@ final class TestHostTeardown: NSObject, XCTestObservation {
         XCTestObservationCenter.shared.addTestObserver(self)
     }
 
-    func testBundleWillFinish(_ testBundle: Bundle) {
+    func testBundleDidFinish(_ testBundle: Bundle) {
         // Freed explicitly, before the C++ destructors run, which is the whole
         // point: by the time `atexit` handlers fire it is too late to do this
         // and the assert has already tripped.
