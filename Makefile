@@ -42,10 +42,12 @@ build-release: generate
 test: generate
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug -derivedDataPath $(TEST_DERIVED_DATA) test
 
-# Creates a local candidate archive only; does not export, validate remotely,
-# upload, or publish.
+# Creates a local Mac App Store candidate archive only; does not export,
+# validate remotely, upload, or publish. It builds the MicMyDayAppStore scheme,
+# the edition without Sparkle or licence keys. The DMG is made by `make
+# release`, which uses the MicMyDay scheme.
 archive: generate
-	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
+	xcodebuild -project $(PROJECT) -scheme MicMyDayAppStore -configuration Release \
 		-destination 'generic/platform=macOS' -derivedDataPath .build/app-store-release \
 		-archivePath .build/MicMyDay.xcarchive -allowProvisioningUpdates archive
 

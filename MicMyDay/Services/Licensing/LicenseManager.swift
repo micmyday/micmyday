@@ -46,7 +46,9 @@ final class LicenseManager: ObservableObject {
         static let trialStart = "licence-trial-start"
 
         static let environmentSuffix: String = {
-            #if DEBUG
+            // The Mac App Store edition has no licence server at all, sandbox
+            // or otherwise, so there is no environment for it to ask about.
+            #if DEBUG && !APP_STORE
             if PolarLicenseAPI.environment == .sandbox { return "-sandbox" }
             #endif
             return ""
@@ -62,7 +64,7 @@ final class LicenseManager: ObservableObject {
     }
 
     init(
-        api: LicenseAPI = PolarLicenseAPI(),
+        api: LicenseAPI = LiveLicenseAPI(),
         keychain: KeychainStore = KeychainStore(),
         defaults: UserDefaults = .standard
     ) {
@@ -94,6 +96,13 @@ final class LicenseManager: ObservableObject {
         // never asks for a key or counts a trial. What the paid download buys
         // is the prepared article: signed, notarised, installed by dragging,
         // updating itself, and supported. Not the right to run the code.
+        state = .licensed
+        return
+        #elseif APP_STORE
+        // The Mac App Store build is paid for through the store, which is the
+        // only licence mechanism its rules allow: an app may not run its own
+        // trial clock or unlock itself with a key (guideline 3.1.1). Having
+        // downloaded it from there is the entitlement, so nothing is checked.
         state = .licensed
         return
         #else
@@ -221,6 +230,13 @@ final class LicenseManager: ObservableObject {
     /// error: a failed background check simply leaves the last success standing
     /// until the grace period runs out.
     func revalidateIfDue() {
+        // Compiled out of the Mac App Store edition rather than left to find
+        // nothing. Both editions share a bundle identifier and a team, so a Mac
+        // that once ran the direct download can still hold its key where this
+        // one can read it. Left in, the store edition would send that key to a
+        // licence server it has no business talking to, and on a refunded key
+        // would erase a credential that belongs to the other edition.
+        #if !APP_STORE
         guard let key = storedKey, let activation = storedActivationId else { return }
         let since = lastValidated ?? .distantPast
         guard Date().timeIntervalSince(since) > LicenseTerms.revalidateEvery else { return }
@@ -242,6 +258,7 @@ final class LicenseManager: ObservableObject {
                 Self.logger.info("background licence check failed, grace period continues")
             }
         }
+        #endif
     }
 
     // MARK: - Storage

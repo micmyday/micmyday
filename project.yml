@@ -94,6 +94,71 @@ targets:
           - $(PRODUCT_BUNDLE_IDENTIFIER)-spks
           - $(PRODUCT_BUNDLE_IDENTIFIER)-spki
 
+  MicMyDayAppStore:
+    type: application
+    platform: macOS
+    sources:
+      - path: AppStore
+        excludes:
+          - Info.plist
+          - MicMyDay.entitlements
+      - path: MicMyDay
+        excludes:
+          - Resources/Info.plist
+          - Resources/LICENSE.txt
+          - Resources/MicMyDay-Bridging-Header.h
+    # The Mac App Store edition: the same sources, minus everything the store
+    # forbids. No Sparkle (stores update apps themselves), no Sparkle
+    # entitlement exception, and no trial or licence keys (the store is the
+    # licence). See AppStore/ for the files that differ.
+    dependencies:
+      - framework: Vendor/whisper.xcframework
+        embed: true
+      - framework: Vendor/llama.xcframework
+        embed: true
+      - package: FluidAudio
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.micmyday.app
+        PRODUCT_NAME: MicMyDay
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: AppStore/Info.plist
+        # The store keeps its own version line: its build numbers must climb
+        # on the store's terms, independently of the DMG's.
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_OBJC_BRIDGING_HEADER: MicMyDay/Resources/MicMyDay-Bridging-Header.h
+        USER_HEADER_SEARCH_PATHS: $(SRCROOT)/MicMyDay/Vendor
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Apple Development"
+        DEVELOPMENT_TEAM: 3RF6SSDYFS
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: YES
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+        # What makes this the store edition in code: the licence check and
+        # the updater both read it. Deliberately not shared with the direct
+        # target, so a DMG can never be built with it by accident.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APP_STORE"
+      configs:
+        # Release is provisioned by Xcode for team 3RF6SSDYFS. The archive
+        # itself is development-signed; `xcodebuild -exportArchive` with
+        # Distribution/ExportOptions-AppStore.plist re-signs it with the Apple
+        # Distribution identity and the Mac App Store profile, creating both in
+        # the developer account on first run thanks to
+        # -allowProvisioningUpdates (see the Makefile's archive target).
+        # Naming a distribution identity here instead would conflict with
+        # automatic signing and fail the archive.
+        Release:
+          CODE_SIGN_STYLE: Automatic
+    entitlements:
+      path: AppStore/MicMyDay.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.device.audio-input: true
+        com.apple.security.device.microphone: true
+        com.apple.security.network.client: true
+        com.apple.security.files.user-selected.read-only: true
+
   MicMyDayTests:
     type: bundle.unit-test
     platform: macOS
@@ -123,3 +188,7 @@ schemes:
     test:
       targets:
         - MicMyDayTests
+  MicMyDayAppStore:
+    build:
+      targets:
+        MicMyDayAppStore: all

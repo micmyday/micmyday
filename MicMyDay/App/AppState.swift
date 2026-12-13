@@ -4920,7 +4920,14 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .permissions:
             return "Manage macOS permissions and sharing choices for the features you use."
         case .licence:
+            // The Mac App Store edition has no trial and nothing to activate,
+            // so the heading must not promise either above a pane that offers
+            // neither.
+            #if APP_STORE
+            return "See how this copy of MicMyDay is licensed and updated."
+            #else
             return "Check your trial or licence status and manage activation on this Mac."
+            #endif
         case .states:
             return "Preview how the app looks during each stage of dictation."
         }

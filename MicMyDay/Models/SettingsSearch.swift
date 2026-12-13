@@ -40,7 +40,21 @@ struct SettingsEntry: Identifiable, Equatable {
 /// talk, which exists nowhere in the code. The cost is drift, and that is what
 /// `SettingsSearchCoverageTests` is for.
 enum SettingsIndex {
-    static let entries: [SettingsEntry] = [
+    static let entries: [SettingsEntry] = {
+        #if APP_STORE
+        // The store updates that edition itself, so it has no Updates card to
+        // find. Taken out here rather than left to scroll to nothing; the
+        // words for it are on the Licence entry below instead, whose card says
+        // where updates come from.
+        return (shared + licence).filter { !($0.pane == .general && $0.card == "Updates") }
+        #else
+        return shared + licence
+        #endif
+    }()
+
+    /// Every pane that reads the same in both editions, bar the one card the
+    /// filter above removes.
+    private static let shared: [SettingsEntry] = [
         // MARK: General
         SettingsEntry(pane: .general, card: "Theme", aliases: [
             "appearance", "dark mode", "light mode", "colour", "color", "look",
@@ -261,23 +275,44 @@ enum SettingsIndex {
             "these counters",
             "reset counters", "where counted", "privacy of usage", "clear stats",
         ]),
-
-        // MARK: Licence
-        SettingsEntry(pane: .licence, card: "Trial", aliases: [
-            "free", "days left", "expiry", "evaluation", "trial period",
-        ]),
-        SettingsEntry(pane: .licence, card: "Trial ended", aliases: [
-            "expired", "ran out", "trial over", "licence check needed", "blocked",
-        ], anchorOverride: "Trial ended"),
-        SettingsEntry(pane: .licence, card: "Activate a licence", aliases: [
-            "activate", "enter key", "licence key", "license key", "redeem",
-            "paste key", "unlock",
-        ], anchorOverride: "Activate a licence"),
-        SettingsEntry(pane: .licence, card: "Licence", aliases: [
-            "license", "activate", "licence key", "buy", "purchase", "unlock",
-            "subscription", "payment", "order", "registration",
-        ]),
     ]
+
+    /// The Licence pane, which is the one place the two editions differ.
+    ///
+    /// Kept apart from the rest because an array literal cannot hold a
+    /// compile-time condition, and this one needs it: the Mac App Store
+    /// edition has no trial and no key, so a search there must not offer
+    /// "Trial ended" or "Activate a licence" and then scroll to nothing. The
+    /// words people would type are kept all the same, and land on the one
+    /// card that edition has, which tells them no key is needed.
+    private static let licence: [SettingsEntry] = {
+        #if APP_STORE
+        return [
+            SettingsEntry(pane: .licence, card: "Licence", aliases: [
+                "license", "licence key", "license key", "activate", "purchase",
+                "app store", "mac app store", "registration", "trial",
+                "update", "updates", "new version", "check for updates",
+            ]),
+        ]
+        #else
+        return [
+            SettingsEntry(pane: .licence, card: "Trial", aliases: [
+                "free", "days left", "expiry", "evaluation", "trial period",
+            ]),
+            SettingsEntry(pane: .licence, card: "Trial ended", aliases: [
+                "expired", "ran out", "trial over", "licence check needed", "blocked",
+            ], anchorOverride: "Trial ended"),
+            SettingsEntry(pane: .licence, card: "Activate a licence", aliases: [
+                "activate", "enter key", "licence key", "license key", "redeem",
+                "paste key", "unlock",
+            ], anchorOverride: "Activate a licence"),
+            SettingsEntry(pane: .licence, card: "Licence", aliases: [
+                "license", "activate", "licence key", "buy", "purchase", "unlock",
+                "subscription", "payment", "order", "registration",
+            ]),
+        ]
+        #endif
+    }()
 }
 
 /// Ranks settings against what someone typed.

@@ -52,6 +52,35 @@ protocol LicenseAPI: Sendable {
     func deactivate(key: String, activationId: String) async throws
 }
 
+#if APP_STORE
+/// What the Mac App Store edition has where the licence server would be:
+/// nothing that can reach one.
+///
+/// That edition is paid for through the store and never checks a key, so the
+/// whole of Polar is compiled out of it, addresses included. This stands in so
+/// `LicenseManager` keeps one shape in both editions, and refuses every call
+/// rather than quietly succeeding: nothing in that edition should be asking,
+/// and a refusal is what shows up if something ever does.
+struct NoLicenseAPI: LicenseAPI {
+    func activate(key: String, deviceLabel: String) async throws -> LicenseActivation {
+        throw LicenseError.notConfigured
+    }
+
+    func validate(key: String, activationId: String) async throws {
+        throw LicenseError.notConfigured
+    }
+
+    func deactivate(key: String, activationId: String) async throws {
+        throw LicenseError.notConfigured
+    }
+}
+
+/// The licence backend a shipped build talks to.
+typealias LiveLicenseAPI = NoLicenseAPI
+#else
+/// The licence backend a shipped build talks to.
+typealias LiveLicenseAPI = PolarLicenseAPI
+
 /// Polar.sh, talked to directly from the app.
 ///
 /// There is no server of ours in between, which means there is no server of
@@ -333,3 +362,4 @@ private extension String {
     /// Keys get pasted with stray whitespace far more often than not.
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }
+#endif

@@ -16,6 +16,30 @@ struct LicencePane: View {
     @State private var draft = ""
     @FocusState private var keyFieldFocused: Bool
 
+    // The two editions are separated at compile time rather than by a check
+    // at run time, so that neither carries the other's interface. The store's
+    // rules forbid an app from offering its own purchase or pointing at one
+    // (guideline 3.1.1), and the surest way never to show a "Buy a licence"
+    // button there is for the button not to be in the binary.
+    #if APP_STORE
+    var body: some View {
+        storeBuildCard
+    }
+
+    /// What the Mac App Store edition says. The purchase and any refund go
+    /// through Apple, so there is no key to enter and no trial to count. It
+    /// says where the copy came from rather than that it was bought: a copy
+    /// shared with a family, redeemed from a code or under review was not.
+    private var storeBuildCard: some View {
+        SettingsCard(
+            eyebrow: "Mac App Store",
+            caption: "This copy is from the Mac App Store. It needs no licence key, and updates arrive through the App Store.",
+            anchor: "Licence"
+        ) {
+            StatusLabel(text: "Licensed", tone: .ok, symbol: "checkmark.seal")
+        }
+    }
+    #else
     var body: some View {
         if LicenseManager.isLocalBuild {
             sourceBuildCard
@@ -216,4 +240,5 @@ struct LicencePane: View {
         guard let url = URL(string: "https://micmyday.com/#pricing") else { return }
         NSWorkspace.shared.open(url)
     }
+    #endif
 }

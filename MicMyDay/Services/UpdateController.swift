@@ -1,5 +1,29 @@
-import Sparkle
 import SwiftUI
+#if !APP_STORE
+import Sparkle
+#endif
+
+#if APP_STORE
+/// The Mac App Store delivers updates itself, and a store app may not replace
+/// its own bundle (guideline 2.4.5), so this build carries no Sparkle at all:
+/// not the framework, not its installer services, not a feed address. The type
+/// exists only so the rest of the app compiles the same way in both builds.
+@MainActor
+final class UpdateController: ObservableObject {
+    @Published private(set) var canCheck = false
+    @Published var automaticallyChecks = false
+
+    func checkForUpdates() {}
+
+    nonisolated static var updatesItself: Bool { false }
+
+    static var currentVersion: String {
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        return "\(short) (\(build))"
+    }
+}
+#else
 
 /// In-app updates, for the direct download build.
 ///
@@ -71,5 +95,4 @@ final class UpdateController: ObservableObject {
         return "\(short) (\(build))"
     }
 }
-
-
+#endif

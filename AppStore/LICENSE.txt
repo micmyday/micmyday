@@ -1,0 +1,18 @@
+MicMyDay
+
+Copyright (c) 2026 Alexander Liesenfeld.
+
+MicMyDay is open source software. Its source code is published under the GNU
+General Public License, version 3, and is available at:
+
+    https://github.com/micmyday/micmyday
+
+This copy is the Mac App Store edition. It is licensed to you under Apple's
+standard Licensed Application End User License Agreement, which applies to
+every app from the Mac App Store, and not under the GPL. The author, as sole
+holder of the copyright, offers the same code under both licences. Anyone who
+obtains the source from the repository above, rather than this app from the
+store, has it under the GPL, version 3, whose full text is in the LICENSE file
+of that repository.
+
+Third-party components and their licences are listed in the Third-Party Notices.
