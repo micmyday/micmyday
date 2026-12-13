@@ -104,6 +104,46 @@ final class GeminiTests: XCTestCase {
         XCTAssertNil(transcription["custom_vocabulary"])
     }
 
+    /// Gemini Transcribe 1 is a second dedicated speech model. While the
+    /// request asked "is this the default?" rather than "is this a speech
+    /// model?", adding it to the catalogue alone would have sent it the
+    /// multimodal models' written prompt instead of its own configuration.
+    func testTranscribe1TakesTheSpeechRequestRatherThanAPrompt() throws {
+        let body = try jsonBody(GeminiTranscriber.request(audio: Data([1]), configuration: configuration(model: "gemini-transcribe-1", language: "de_DE", prompt: "MicMyDay")))
+        XCTAssertEqual(body["model"] as? String, "gemini-transcribe-1")
+        let input = try XCTUnwrap(body["input"] as? [[String: Any]])
+        XCTAssertEqual(input.count, 1)
+        XCTAssertEqual(input[0]["type"] as? String, "audio")
+        let generation = try XCTUnwrap(body["generation_config"] as? [String: Any])
+        let transcription = try XCTUnwrap(generation["transcription_config"] as? [String: Any])
+        XCTAssertEqual(transcription["mode"] as? [String: String], ["type": "verbatim"])
+        XCTAssertEqual(transcription["language_codes"] as? [String], ["de-DE"])
+        XCTAssertEqual(transcription["custom_vocabulary"] as? [String], ["MicMyDay"])
+    }
+
+    func testTranscribe1IsOfferedWithoutBecomingTheDefaultAndItsLiveSiblingIsNot() {
+        let models = GeminiModelCatalog.transcriptionModels(in: [
+            "models/gemini-transcribe-1", "models/gemini-transcribe-live-1", "models/gemini-3.5-transcribe",
+        ])
+        XCTAssertEqual(models.map(\.id), ["gemini-3.5-transcribe", "gemini-transcribe-1"])
+        XCTAssertEqual(GeminiModelCatalog.defaultModelID, "gemini-3.5-transcribe")
+    }
+
+    /// The Gemini 4 models are general models that happen to hear, so they are
+    /// asked the way the 3.x ones are, with a written instruction. Their live
+    /// siblings need a different transport and stay out.
+    func testGemini4ModelsAreOfferedLightestFirstAndAskedAsGeneralModels() throws {
+        let models = GeminiModelCatalog.transcriptionModels(in: [
+            "models/gemini-4-carbon", "models/gemini-4-neon", "models/gemini-4-hydrogen",
+            "models/gemini-4-live", "models/gemini-4-live-translate",
+        ])
+        XCTAssertEqual(models.map(\.id), ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"])
+        let body = try jsonBody(GeminiTranscriber.request(audio: Data([1]), configuration: configuration(model: "gemini-4-hydrogen")))
+        XCTAssertNil(body["generation_config"])
+        let input = try XCTUnwrap(body["input"] as? [[String: Any]])
+        XCTAssertEqual(input.map { $0["type"] as? String }, ["text", "audio"])
+    }
+
     func testMultimodalRequestUsesTranscriptionInstructionsAndAudio() throws {
         let body = try jsonBody(GeminiTranscriber.request(audio: Data([1]), configuration: configuration(model: "gemini-3.8-flash", language: "en", prompt: "MicMyDay")))
         XCTAssertNil(body["generation_config"])

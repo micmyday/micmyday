@@ -62,7 +62,7 @@ struct GeminiConnectSection: View {
                     Text("Choose a model to transcribe your recordings.")
                         .font(.system(size: 11))
                         .foregroundStyle(Color.mfTextPrimary.opacity(0.45))
-                    if settings.geminiModel == GeminiModelCatalog.defaultModelID {
+                    if GeminiModelCatalog.isSpeechModel(settings.geminiModel) {
                         Text("Optional rewriting is applied after transcription.")
                             .font(.system(size: 11))
                             .foregroundStyle(Color.mfTextPrimary.opacity(0.45))

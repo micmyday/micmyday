@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 
 /// Gemini accepts audio through Interactions, not /audio/transcriptions.
-/// Both the dedicated speech model and the documented multimodal models use
+/// Both the dedicated speech models and the documented multimodal models use
 /// this transport, with different instructions/configuration.
 final class GeminiTranscriber {
     private let session: URLSession
@@ -41,7 +41,7 @@ final class GeminiTranscriber {
         var body: [String: Any] = [
             "model": configuration.model, "input": [audioPart], "store": false,
         ]
-        if configuration.model == GeminiModelCatalog.defaultModelID {
+        if GeminiModelCatalog.isSpeechModel(configuration.model) {
             var transcription: [String: Any] = ["mode": ["type": "verbatim"]]
             let language = configuration.language.trimmingCharacters(in: .whitespacesAndNewlines)
             if !language.isEmpty {
