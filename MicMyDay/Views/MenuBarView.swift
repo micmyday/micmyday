@@ -64,8 +64,38 @@ struct MenuBarView: View {
     /// updated. Header, action and footer are pinned; everything that varies by
     /// phase lives in one flexible region that absorbs the difference, and
     /// scrolls in the rare case it cannot.
-    private static let panelWidth: CGFloat = 320
+    ///
+    /// Fixed, but not the same in every language. The footer's four actions
+    /// measure 279 of the 280 points that 320 leaves them in English, and
+    /// "Einstellungen" and "Beenden" are not as short as "Settings" and
+    /// "Quit". So the width is worked out once, from the footer's words in
+    /// the language the interface is in, which cannot change while the app
+    /// runs.
+    private static let panelWidth: CGFloat = panelWidth(
+        footerLabels: [L("Settings"), L("History"), L("More"), L("Quit")]
+    )
     private static let panelHeight: CGFloat = 360
+
+    /// The four words the widths above were measured with.
+    static let englishFooterLabels = ["Settings", "History", "More", "Quit"]
+    static let englishPanelWidth: CGFloat = 320
+    /// Wide enough for every language the interface comes in, and a stop for
+    /// one that would otherwise turn the panel into a banner.
+    static let widestPanel: CGFloat = 440
+
+    /// The panel as wide as the footer needs: the English width, plus
+    /// however much longer these labels are than the English ones.
+    static func panelWidth(footerLabels: [String]) -> CGFloat {
+        let font = NSFont.systemFont(ofSize: 12)
+        func width(_ labels: [String]) -> CGFloat {
+            labels.reduce(0) { $0 + ($1 as NSString).size(withAttributes: [.font: font]).width }
+        }
+        let extra = (width(footerLabels) - width(englishFooterLabels)).rounded(.up)
+        guard extra > 0 else { return englishPanelWidth }
+        // Four points over what was measured: text is drawn a fraction wider
+        // than it measures, and English has exactly one point to spare.
+        return min(widestPanel, englishPanelWidth + extra + 4)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -715,8 +745,10 @@ struct MenuBarView: View {
             .accessibilityLabel("Quit MicMyDay")
             .help("Quit MicMyDay")
         }
-        // A row of actions, so a label that outgrows the fixed panel width
-        // has to shorten rather than wrap the whole footer onto two lines.
+        // A row of actions, so a label that outgrows the panel has to shorten
+        // rather than wrap the whole footer onto two lines. The panel is made
+        // wide enough for these four words in the interface's language (see
+        // `panelWidth`), so this is for the language that reaches the limit.
         .lineLimit(1)
     }
 

@@ -49,6 +49,46 @@ final class LocalizationTests: XCTestCase {
         }
     }
 
+    // MARK: Shortcuts
+
+    /// In English a shortcut reads as it always did, and what is stored is
+    /// the English name whatever is shown.
+    func testAShortcutKeepsItsEnglishKeyNameInStorage() throws {
+        let shortcut = KeyboardShortcut.default
+        XCTAssertEqual(shortcut.keyLabel, "Right ⇧")
+        XCTAssertEqual(shortcut.displayString, "Right ⇧")
+        let stored = try JSONEncoder().encode(shortcut)
+        XCTAssertEqual(try JSONDecoder().decode(KeyboardShortcut.self, from: stored).keyLabel, "Right ⇧")
+        XCTAssertTrue(KeyboardShortcut.namedKeys.contains(shortcut.keyLabel))
+    }
+
+    /// A letter is a letter in every language. "V" must not be looked up, or
+    /// a table that happened to have an entry "V" would rename the key.
+    func testALetterKeyIsNotTreatedAsAName() {
+        XCTAssertFalse(KeyboardShortcut.namedKeys.contains(KeyboardShortcut.insertAgainDefault.keyLabel))
+        XCTAssertFalse(KeyboardShortcut.namedKeys.contains("→"))
+    }
+
+    // MARK: The menu bar panel
+
+    /// The panel was measured for English, where the footer's four words have
+    /// one point to spare.
+    func testThePanelIsAsWideAsItWasInEnglish() {
+        XCTAssertEqual(MenuBarView.panelWidth(footerLabels: MenuBarView.englishFooterLabels), MenuBarView.englishPanelWidth)
+    }
+
+    func testThePanelGrowsForALanguageWithLongerWords() {
+        let german = MenuBarView.panelWidth(footerLabels: ["Einstellungen", "Verlauf", "Mehr", "Beenden"])
+        XCTAssertGreaterThan(german, MenuBarView.englishPanelWidth + 40)
+        XCTAssertLessThan(german, MenuBarView.widestPanel)
+    }
+
+    func testThePanelDoesNotShrinkForShorterWordsOrGrowWithoutEnd() {
+        XCTAssertEqual(MenuBarView.panelWidth(footerLabels: ["设置", "历史", "更多", "退出"]), MenuBarView.englishPanelWidth)
+        let absurd = Array(repeating: "Donaudampfschifffahrtsgesellschaft", count: 4)
+        XCTAssertEqual(MenuBarView.panelWidth(footerLabels: absurd), MenuBarView.widestPanel)
+    }
+
     // MARK: Search
 
     private let german = [

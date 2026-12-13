@@ -101,6 +101,25 @@ final class TranslationTableTests: XCTestCase {
         XCTAssertEqual(try table("ja")["Cancel"], "キャンセル")
     }
 
+    /// A shortcut is stored with its key named in English and shown with the
+    /// key named in the interface's language. Every key that has a name needs
+    /// one in every language, and a modifier must keep its symbol, which is
+    /// what is printed on the key.
+    func testEveryNamedKeyHasANameInEveryLanguage() throws {
+        for language in languages {
+            let names = try table(language)
+            for key in KeyboardShortcut.namedKeys {
+                let name = try XCTUnwrap(names[key], "\(language) has no name for the key “\(key)”")
+                for symbol in ["⌘", "⇧", "⌥", "⌃"] where key.contains(symbol) {
+                    XCTAssertTrue(name.contains(symbol), "\(language): “\(key)” became “\(name)”")
+                }
+            }
+        }
+        XCTAssertEqual(try table("de")["Right ⇧"], "Rechte ⇧")
+        XCTAssertEqual(try table("de")["Space"], "Leertaste")
+        XCTAssertEqual(try table("ja")["Left ⌘"], "左⌘")
+    }
+
     /// macOS shows these sentences itself, in its own dialogs, when it asks
     /// for a permission. They live in a table of their own.
     func testThePermissionQuestionsAreTranslated() throws {

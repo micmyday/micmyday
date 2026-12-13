@@ -260,13 +260,26 @@ struct KeyboardShortcut: Codable, Equatable {
         modifiers == 0 && Self.modifierKeyCodes.contains(keyCode)
     }
 
+    /// The keys that have a name rather than a character, as the shortcut
+    /// recorder writes them into `keyLabel`.
+    ///
+    /// They are stored in English, because a stored shortcut must mean the
+    /// same after the interface changes language, and translated only on the
+    /// way to the screen: "Right ⇧" is kept, "Rechte ⇧" is shown. A letter or
+    /// a digit is not in this list and is shown as it is.
+    static let namedKeys: Set<String> = [
+        "Right ⌘", "Left ⌘", "Right ⇧", "Left ⇧", "Right ⌥", "Left ⌥", "Right ⌃", "Left ⌃",
+        "Return", "Tab", "Space", "Delete", "Escape",
+        "Home", "End", "Page Up", "Page Down", "Forward Delete",
+    ]
+
     var displayString: String {
         var pieces: [String] = []
         if modifiers & UInt32(controlKey) != 0 { pieces.append("⌃") }
         if modifiers & UInt32(optionKey) != 0 { pieces.append("⌥") }
         if modifiers & UInt32(shiftKey) != 0 { pieces.append("⇧") }
         if modifiers & UInt32(cmdKey) != 0 { pieces.append("⌘") }
-        pieces.append(keyLabel)
+        pieces.append(Self.namedKeys.contains(keyLabel) ? L(key: keyLabel) : keyLabel)
         return pieces.joined()
     }
 }
