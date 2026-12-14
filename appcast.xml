@@ -5,6 +5,26 @@
         <description>Updates for MicMyDay.</description>
         <language>en</language>
         <item>
+            <title>0.10.0</title>
+            <pubDate>Tue, 15 Dec 2026 07:14:35 +0000</pubDate>
+            <sparkle:version>19</sparkle:version>
+            <sparkle:shortVersionString>0.10.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>MicMyDay 0.10.0</h3>
+<p>New local engines, five more interface languages, and reliability improvements.</p>
+<ul>
+  <li>Interface translations in German, French, Spanish, Simplified Chinese and Japanese, with an Interface language picker in Settings → General.</li>
+  <li>Cohere Transcribe 2 Nano as a fourth local engine on this Mac, covering 14 languages including Chinese, Japanese, Korean, Vietnamese and Arabic.</li>
+  <li>Parakeet Ultra alongside Parakeet v3 in the Parakeet model list, and an updated FluidAudio runtime for faster Neural Engine loading on Nemotron.</li>
+  <li>Gemini Transcribe 1 and Gemini 4 models in the Gemini picker, retirement notices on older OpenAI speech models, realtime-only OpenAI models kept out of the picker, and updated default rewrite models when connecting a new key.</li>
+  <li>Export and import word corrections as JSON files in Settings → Transcription.</li>
+  <li>Quiet, Normal and Loud sound cue volume options in Settings → General → Sounds.</li>
+  <li>The display stays awake while a recording is running so long dictations are not interrupted by screen sleep.</li>
+  <li>Dictation and voice activation recover when microphones connect, disconnect or switch profiles, falling back to a working microphone and announcing when a different device is used.</li>
+</ul>]]></description>
+            <enclosure url="https://github.com/micmyday/micmyday/releases/download/v0.10.0/MicMyDay.dmg" length="27331414" type="application/octet-stream" sparkle:edSignature="UT3sTDJsoYzkFt8lG3FI+VYztAMVC3LNGUwhsuG/e1yC0WDgY+sPWGTB9cmKfsXBHh/HmXiB0c9ucrzqofuvCQ==" />
+        </item>
+        <item>
             <title>0.9.9</title>
             <pubDate>Tue, 29 Sep 2026 20:14:47 +0000</pubDate>
             <sparkle:version>18</sparkle:version>
